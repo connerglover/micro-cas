@@ -89,7 +89,7 @@ def view():                                                     #@L 2
                         blocks.append((mk, lay, (), lay[2] + lay[3] + 4))
                     else:
                         d = 0
-                        cut = -1
+                        cut = eq = cm = -1
                         for j in range(1, len(p)):
                             ch = p[j]
                             if ch == '(':
@@ -98,14 +98,18 @@ def view():                                                     #@L 2
                                 d -= 1
                             elif d:
                                 pass
-                            elif ch == '=' and p is s:
-                                cut = j
-                                break
+                            elif ch == ',' and cm < 0:
+                                cm = j
+                            elif ch == '=' and eq < 0:
+                                eq = j
                             elif (ch == '+' or ch == '-') and p[j - 1] not in '(*/^,=E' and (
                                     cut < 0 or abs(2 * j - len(p)) < abs(2 * cut - len(p))):
                                 cut = j
-                        if cut > 0 and p[cut] == '=':
-                            parts = [p[:cut], 0, p[cut + 1:], 1]
+                        if cm > 0:
+                            parts[0:0] = [p[:cm], mk, p[cm + 1:], 2]
+                            continue
+                        if eq > 0 and p is s:
+                            parts = [p[:eq], 0, p[eq + 1:], 1]
                             continue
                         if cut > 0:
                             parts[0:0] = [p[:cut], mk, p[cut:], 2]

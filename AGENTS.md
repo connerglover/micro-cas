@@ -45,7 +45,7 @@ acceptance clearly distinguished.
 | Engine algorithms, representation, parser, UI architecture | Relevant sections of [docs/DESIGN.md](docs/DESIGN.md), then the affected module and its tests |
 | Device syntax, builtins, stack limits, TI-specific assumptions | [docs/reference/device-python.md](docs/reference/device-python.md); retain its evidence tags |
 | Loader, packs, minification, heap, bytecode, transfer formats | [docs/notes/FASTBOOT.md](docs/notes/FASTBOOT.md), [docs/notes/PACKAGING.md](docs/notes/PACKAGING.md), relevant `build/` code and the build workflow |
-| Step-by-step working (the steps job, its walks, screen and name pool) | [docs/notes/STEPS.md](docs/notes/STEPS.md), `src/sdiff.py`, `src/sint.py`, `src/salg.py`, `src/stepview.py`, `tests/test_steps.py` |
+| Step-by-step working (the steps job, its walks, screen and name pool) | [docs/notes/STEPS.md](docs/notes/STEPS.md), `src/sdiff.py`, `src/sint.py`, `src/sintb.py`, `src/sintc.py`, `src/salg.py`, `src/stepview.py`, `tests/test_steps.py` |
 | Calculator installation or user-reported device failure | [docs/INSTALL.md](docs/INSTALL.md) and [docs/STATUS.md](docs/STATUS.md) |
 | Website layout, copy, interaction or visual review | [PRODUCT.md](PRODUCT.md), root [DESIGN.md](DESIGN.md), and [.impeccable/surfaces/website-index-html.md](.impeccable/surfaces/website-index-html.md) |
 | Browser transfer or package migration | `website/installer.js`, `website/transport.js`, `website/tests/installer.test.js`, vendor provenance and packaging notes |
@@ -124,8 +124,8 @@ Desktop build scripts can use the modern Python version pinned in CI.
 The user download is **`dist/microcas-calculator.zip`** (CI artifact
 `microcas-calculator`; on a GitHub Release `microcas-<tag>.zip`; the release version is
 `build/manifest.py` `VERSION`, recorded in `release.json` and `archive.json`). Its format is **packs-v1**
-([docs/notes/FASTBOOT.md](docs/notes/FASTBOOT.md)): **25 compiled `.8mp2`
-packs for Archive** and the **`CAS.8xpy2` launcher for RAM**, 26 files. The
+([docs/notes/FASTBOOT.md](docs/notes/FASTBOOT.md)): **27 compiled `.8mp2`
+packs for Archive** and the **`CAS.8xpy2` launcher for RAM**, 28 files. The
 user runs CAS from the Python app (source `src/casevo.py`; `manifest.ENTRY`
 names it, and no pack may share its name). `build/manifest.py` `PACKS` defines each pack and its kind (ui, core,
 family, soft, view, aux); `PACKMAX` caps a pack's bytecode at 60,000 bytes. Read

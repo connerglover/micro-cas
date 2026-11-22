@@ -82,8 +82,10 @@ MODULES = (
     ('odeb',      'CVODEB',    'L',   145,       5),
     ('odec',      'CVODEC',    'L',   134,       6),
     ('oded',      'CVODED',    'L',   120,       4),
-    ('sdiff',     'CVSDIFF',   'L',   150,       5),   # step-by-step working (notes/STEPS.md)
-    ('sint',      'CVSINT',    'L',   140,       5),
+    ('sdiff',     'CVSDIFF',   'L',   155,       6),   # step-by-step working (notes/STEPS.md)
+    ('sint',      'CVSINT',    'L',   200,       9),
+    ('sintb',     'CVSINTB',   'L',   200,       10),
+    ('sintc',     'CVSINTC',   'L',   200,       10),
     ('salg',      'CVSALG',    'L',   190,       7),
     ('stepview',  'CVSVIEW',   'U',   120,       4),   # the steps screen
     ('menu',      'CVMENU',    'U',   170,       7),
@@ -195,6 +197,8 @@ PACKS = (
     # no code but its own beside the command's.
     ('CASSTD', ('sdiff',), 'family'),
     ('CASSTI', ('sint',), 'family'),
+    ('CASSTB', ('sintb',), 'family'),
+    ('CASSTC', ('sintc',), 'family'),
     ('CASSTA', ('salg',), 'family'),
     ('CASSTV', ('stepview',), 'family'),
 )

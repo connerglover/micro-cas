@@ -127,6 +127,9 @@ def g_walk(args, ctx):                                          #@L 2
                     new.append(p)
             else:
                 title = 'Logarithmic differentiation'
+                q = K.mul_(K.ONE, [(p, K.ONE), (K.fn_(K.LN, b), K.ONE)])
+                r = K.mul_(K.ONE, [(u, K.ONE), (call('diff', (q, x)), K.ONE)])
+                new.append(q)
         elif op == K.MUL:
             top = []
             bot = []

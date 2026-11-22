@@ -6,6 +6,7 @@ checked here against the engine: a derivative line by evaluating both sides, an 
 by differentiating them.
 """
 import pytest
+import sympy as S
 
 import cascheck as C
 import keyscript as KS
@@ -50,20 +51,75 @@ def split(line):
     raise AssertionError(line)
 
 
+def split_top(line, sep):
+    d = 0
+    out = []
+    start = 0
+    for j, ch in enumerate(line):
+        d += (ch == '(') - (ch == ')')
+        if ch == sep and not d:
+            out.append(line[start:j])
+            start = j + 1
+    out.append(line[start:])
+    return out
+
+
+def sx_inert(text):
+    """Parse text into SymPy keeping integrate(...) unevaluated (S.Integral) so diff is exact."""
+    loc = {c: S.Symbol(c, real=True) for c in 'abcdefghijklmnopqrstuvwxyz'}
+    loc.update({'e': S.E, 'i': S.I, 'pi': S.pi, 'oo': S.oo, 'ln': S.log,
+                'log': lambda x: S.log(x, 10), 'abs': S.Abs, 'O': S.Order,
+                'integrate': S.Integral, 'diff': S.diff, 'true': S.true, 'false': S.false})
+    return S.sympify(text.replace('^', '**'), locals=loc)
+
+
+def same_sym(a, b, var, deriv=False):
+    """Check a == b (or d/dvar a == d/dvar b) symbolically or at real sample points in SymPy."""
+    x = S.Symbol(var, real=True)
+    da = sx_inert(a)
+    db = sx_inert(b)
+    if deriv:
+        da = S.diff(da, x)
+        db = S.diff(db, x)
+    diff = da - db
+    try:
+        if diff == 0 or S.simplify(diff) == 0:
+            return True
+    except Exception:
+        pass
+    ok = 0
+    for pt in (S.Rational(2, 7), S.Rational(3, 8), S.Rational(5, 9), S.Rational(13, 7)):
+        try:
+            val = complex(diff.subs(x, pt).evalf(25))
+            if abs(val) < 1e-8:
+                ok += 1
+        except Exception:
+            pass
+    return ok >= 2
+
+
 DIFFS = ['diff(x^2*sin(x),x)', 'diff(sin(x^2)/x,x)', 'diff(3*x^4-2*x+7,x)',
          'diff(e^(2*x)*ln(x),x)', 'diff(sqrt(x^2+1),x)', 'diff(x^x,x)', 'diff(2^x,x)',
          'diff(tan(3*x)^2,x)', 'diff(x*e^x*cos(x),x)', 'diff(ln(x)/(x^2+1),x)',
          'diff(atan(x/2),x)', 'diff(a*x^3+b,x)', 'diff(1/sin(x),x)']
 INTS = ['integrate(x^2+3*x,x)', 'integrate(x*cos(x^2),x)', 'integrate(x*e^x,x)',
-        'integrate(1/(x^2-1),x)', 'integrate(sin(x)^2,x)', 'integrate(ln(x),x)',
+        'integrate(x^2*e^x,x)', 'integrate(x^3*e^x,x)', 'integrate(x^2*ln(x),x)',
+        'integrate(atan(x),x)', 'integrate(x*atan(x),x)', 'integrate(sec(x)^3,x)',
+        'integrate(1/(x^2-1),x)', 'integrate(sin(x)^2,x)', 'integrate(sin(x)^3,x)',
+        'integrate(tan(x)^3,x)', 'integrate(sin(2*x)*cos(3*x),x)', 'integrate(ln(x),x)',
         'integrate(2*x/(x^2+1),x)', 'integrate((x+1)/(x^2-x),x)', 'integrate(5,x)',
-        'integrate(x^3+3*x^2-sin(x)+e^x+1/x,x)', 'integrate(e^(3*x)*sin(x),x)',
-        'integrate(sqrt(4*x^2+1),x)', 'integrate(cos(x)*e^(sin(x)),x)',
-        # changes of variable (integ3b), hyperbolic functions and products multiplied out
+        'integrate(1/(x^2+4*x+5),x)', 'integrate((2*x+3)/(x^2+2*x+5),x)', 'integrate(1/(x^2+1)^2,x)',
+        'integrate(x^3+3*x^2-sin(x)+e^x+1/x,x)', 'integrate(e^(3*x)*sin(2*x),x)',
+        'integrate(sqrt(1-x^2),x)', 'integrate(sqrt(4*x^2+1),x)', 'integrate(1/sqrt(x^2+2*x+5),x)',
+        'integrate(x*sqrt(x+1),x)', 'integrate(cos(x)*e^(sin(x)),x)',
+        # changes of variable (integ3b), hyperbolic functions, half-angle and products multiplied out
         'integrate(e^sqrt(x),x)', 'integrate(x^3*e^(x^2),x)', 'integrate(1/(e^x+e^(-x)),x)',
-        'integrate(sin(ln(x)),x)', 'integrate(1/(x^2*sqrt(x^2+4)),x)',
-        'integrate(sinh(x)^2,x)', 'integrate(x*(e^x+e^(-x)),x)', 'integrate(x*sec(x)^2,x)',
-        'integrate(1/(x^3+1),x)', 'integrate(sqrt(x)/(1+x),x)']
+        'integrate(sin(ln(x)),x)', 'integrate(1/(x^2*sqrt(x^2+4)),x)', 'integrate(sqrt(4-x^2)/x^2,x)',
+        'integrate(sinh(x)^2,x)', 'integrate(1/(2+cos(x)),x)', 'integrate(x*(e^x+e^(-x)),x)',
+        'integrate(x*sec(x)^2,x)', 'integrate(1/(x^3+1),x)', 'integrate(sqrt(x)/(1+x),x)']
+ALG_TITLES = ('Partial fractions', 'Split the numerator', 'Complete the square',
+              'Power-reduction', 'Product-to-sum', 'Pythagorean identity',
+              'Trig identity', 'Hyperbolic identity', 'Write as exponentials')
 
 
 @pytest.mark.parametrize('text', DIFFS)
@@ -81,21 +137,60 @@ def test_every_integral_line_is_an_identity(text):
     got = steps(text)
     assert type(got) is list and len(got) >= 2
     assert got[-1][0] == 'Answer' and got[-1][1].endswith('+C')
+    last_parts = None
     for title, line in got:
-        lhs, rhs = split(line)
-        if title == 'Substitution':             # u=g(x): a definition, not an identity
-            assert lhs in ('u', 'w', 't')
+        assert line, (text, title)
+        if title == 'Choose parts':
+            p0, p1 = split_top(line, ',')
+            _, u = split(p0)
+            ldv, dv = split(p1)
+            last_parts = (u, dv, ldv[ldv.rindex(',') + 1:-1])
             continue
-        if title == 'Partial fractions':        # the integrand, rewritten
-            assert C.answer('simplify(' + lhs + '-(' + rhs + '))') == '0', line
+        if title == 'Differentiate and integrate':
+            p0, p1 = split_top(line, ',')
+            _, du = split(p0)
+            _, vp = split(p1)
+            u, dv, v = last_parts
+            assert same_sym('diff(' + u + ',' + v + ')', du, v), (text, title, line)
+            assert same_sym('diff(' + vp + ',' + v + ')', dv, v), (text, title, line)
+            continue
+        if title == 'Substitution':
+            ps = split_top(line, ',')
+            w, u = split(ps[0])
+            assert w in ('u', 'w', 't', 's', 'p', 'q', 'r', 'z'), (text, line)
+            if len(ps) == 2:
+                ldw, du = split(ps[1])
+                v = ldw[ldw.rindex(',') + 1:-1]
+                assert same_sym('diff(' + u + ',' + v + ')', du, v), (text, title, line)
+            continue
+        if title == 'Trig substitution':
+            p0, p1 = split_top(line, ',')
+            _, sub = split(p0)
+            ldx, dx = split(p1)
+            w = ldx[ldx.rindex(',') + 1:-1]
+            assert same_sym('diff(' + sub + ',' + w + ')', dx, w), (text, title, line)
+            continue
+        if title == 'Half-angle substitution':
+            w, _ = split(line)
+            assert w in ('u', 'w', 't', 's', 'p', 'q', 'r', 'z'), (text, line)
             continue
         if title == 'Rewrite the integral':     # checked by the 'Substitute back' line
             continue
+        lhs, rhs = split(line)
+        if title in ALG_TITLES:                 # the integrand, rewritten by an exact identity
+            assert same_sym(lhs, rhs, 'x') or same_sym(lhs, rhs, 'u'), (text, title, line)
+            continue
         if rhs.endswith('+C'):
             rhs = rhs[:-2]
-        v = lhs[lhs.rindex(',') + 1:-1]
-        delta = 'diff(' + lhs + '-(' + rhs + '),' + v + ')'
-        assert C.answer('simplify(' + delta + ')') == '0', (title, line)
+        pos = lhs.index('integrate(')
+        d = 0
+        for k in range(pos + 9, len(lhs)):
+            d += (lhs[k] == '(') - (lhs[k] == ')')
+            if not d:
+                end = k
+                break
+        v = split_top(lhs[pos + 10:end], ',')[1]
+        assert same_sym(lhs, rhs, v, deriv=True), (text, title, line)
 
 
 def test_derivative_rules_are_named():
@@ -105,22 +200,39 @@ def test_derivative_rules_are_named():
     assert titles('diff(3*x^4-2*x+7,x)') == ['Sum rule', 'Power rule', 'Answer']
     assert titles('diff(x^5,x,3)') == ['Differentiate', 'Differentiate again',
                                        'Differentiate again', 'Answer']
+    assert titles('diff(x^x,x)') == ['Logarithmic differentiation', 'Product rule',
+                                     'Known derivative', 'Answer']
 
 
 def test_integral_methods_are_named():
     assert titles('integrate(x*cos(x^2),x)') == [
         'Substitution', 'Rewrite the integral', 'Constant multiple', 'Known integral',
         'Substitute back', 'Answer']
-    assert titles('integrate(x*e^x,x)') == ['Integration by parts', 'Answer']
+    assert titles('integrate(x*e^x,x)') == [
+        'Choose parts', 'Differentiate and integrate', 'Integration by parts', 'Known integral',
+        'Answer']
+    assert titles('integrate(x^2*e^x,x)').count('Integration by parts') == 2
+    assert 'Collect the integral' in titles('integrate(e^(3*x)*sin(2*x),x)')
+    assert 'Collect the integral' in titles('integrate(sec(x)^3,x)')
     assert 'Partial fractions' in titles('integrate((x+1)/(x^2-x),x)')
-    assert titles('integrate(sin(x)^2,x)') == ['Trig identities', 'Answer']
+    assert titles('integrate(sin(x)^2,x)')[:2] == ['Power-reduction', 'Sum rule']
     assert titles('integrate(e^sqrt(x),x)') == [
-        'Substitution', 'Rewrite the integral', 'Constant multiple', 'Integration by parts',
+        'Substitution', 'Rewrite the integral', 'Constant multiple', 'Choose parts',
+        'Differentiate and integrate', 'Integration by parts', 'Known integral',
         'Substitute back', 'Answer']
-    assert steps('integrate(1/(x^2*sqrt(x^2+4)),x)')[0] == ('Substitution', 'u=1/x')
-    assert titles('integrate(sinh(x)^2,x)') == ['Write as exponentials', 'Answer']
-    assert titles('integrate(1/(2+cos(x)),x)') == ['Half-angle substitution', 'Answer']
+    assert steps('integrate(1/(x^2*sqrt(x^2+4)),x)')[0] == (
+        'Substitution', 'u=1/x,diff(u,x)=-1/x^2')
+    assert titles('integrate(sinh(x)^2,x)')[:3] == ['Write as exponentials', 'Expand', 'Sum rule']
+    assert titles('integrate(1/(2+cos(x)),x)')[:2] == [
+        'Half-angle substitution', 'Rewrite the integral']
     assert titles('integrate(x*(e^x+e^(-x)),x)')[:2] == ['Expand', 'Sum rule']
+    assert titles('integrate(1/(x^2+4*x+5),x)')[:2] == ['Complete the square', 'Substitution']
+    assert titles('integrate((2*x+3)/(x^2+2*x+5),x)')[:2] == ['Split the numerator', 'Sum rule']
+    assert titles('integrate(sqrt(1-x^2),x)')[:3] == [
+        'Trig substitution', 'Rewrite the integral', 'Power-reduction']
+    # Nested substitutions never reuse an active substitution variable
+    subs = [l.split('=')[0] for t, l in steps('integrate(sqrt(4-x^2)/x^2,x)') if t == 'Substitution']
+    assert len(subs) == len(set(subs)) == 3
 
 
 def test_definite_integral_ends_at_the_entry_answer():

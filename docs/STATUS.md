@@ -1,12 +1,54 @@
 # Delivery status and evidence
 
-Last reviewed: 2026-11-16. Repository: connerglover/cas-evo (private).
+Last reviewed: 2026-11-21. Repository: connerglover/cas-evo (private).
 Use [AGENTS.md](../AGENTS.md) for operating instructions. This file records a
 dated snapshot; verify remote heads, build results and hosting before reporting
 them as current.
 
 ## Current delivery
 
+- **Proof-style integration steps (on `main`, local, 2026-11-21; not pushed, not tagged, version
+  still 1.1.1).** User request: improve the steps algorithm so integrals (especially integration by
+  parts and other techniques) produce real step-by-step proofs citing each rule rather than
+  printing a single technique name followed by the answer, while keeping memory consumption as low
+  as possible. Previously 94 of 127 classic calculus integrals gave <= 2 steps (a black-box dump +
+  Answer). Rewritten as a proof-building walk across three small on-demand family packs:
+  `CASSTI` (`src/sint.py`, 4,606 B: linearity, bare elementary table, linear substitution
+  `u=a*x+b, diff(u,x)=a`, u-sub with `diff(u,x)` and non-colliding nested variables, partial
+  fractions, `integ3c` changes of variable, expand, cheap preconditions `fits`), `CASSTB`
+  (`src/sintb.py`, 5,183 B: integration by parts with `Choose parts`, `Differentiate and
+  integrate`, `Integration by parts` `u*v - int(v*du)` recursing into the remainder; cyclic IBP
+  for `e^(ax+b)*sin/cos(cx+d)` and `sec^3`/`csc^3` with `Collect the integral` / `Solve for the
+  integral`; rational quadratics with `Split the numerator`, `Complete the square`, `Reduction
+  formula`), and `CASSTC` (`src/sintc.py`, 5,138 B: trig `tan/cot/tanh`, `Power-reduction`,
+  `Product-to-sum`, `Pythagorean identity`, `Reduction formula`, linear-radical sub, quadratic
+  radical complete-the-square shift and `Trig substitution` `x=r*sin/tan/sec(u)`, `Write as
+  exponentials` + `Expand`, `Half-angle substitution` `u=tan(arg/2)` + rewrite + solve in `u`).
+  `sint` drops `sintb`, `sintc`, `int2b`/`int2`/`fact`, `int3`, and `int3b` immediately after each
+  use so strategy packs are never simultaneously resident. Also: `sdiff.py` decomposes logarithmic
+  differentiation (`diff(b^p,x) = b^p*diff(p*ln(b),x)`), and `stepview.py` breaks wide
+  multi-assignment lines at top-level `,` before `=`. On the 127 classic integrals, only the 9
+  axiomatic elementary forms (`x^3`, `1/x`, `sqrt(x)`, `1/sqrt(x)`, `2^x`, `sec(x)`, `csc(x)`,
+  `1/(x^2+1)`, `1/sqrt(1-x^2)`) remain 2-step; all other 118 produce full multi-step proofs.
+  `tests/test_steps.py` expanded (80 tests, verifying every definition derivative, algebraic/trig
+  identity, and integral identity via SymPy); `build/micro_smoke.py` `STEPS_CASES` tightened
+  (`x*e^x` >= 5 steps, `1/(2+cos(x))` >= 9 steps); `docs/INSTALL.md`, `docs/notes/STEPS.md`,
+  `AGENTS.md`, `tests/test_archive_release.py` updated for 27 packs + CAS (28 files).
+  **Evidence** (host and pinned 1f37194 native runtime under WSL, not hardware): lint, framelint,
+  source tier 4,723 passed (`--strict-depth`, not slow), bundled tier 4,723 passed,
+  `check_release.py` 8/8, archive 28 files 224,958 B (was 26 files 212,222 B), 86 archive tests,
+  every 32-bit `build.yml` gate (startup 95,000: 27,344 B free; `ui` 173,360 shed: 63,232 B;
+  `ui_edit` 173,360: 59,664 B; `ui_calculus` 189,776 / 185,680: 72,288 / 68,256 B; `ui_definite`
+  177,456; `ui_steps` 189,776 and 193,872; `probe` 212,000: 55/55, 59,216 B final), `cas64`
+  500,000 all suites + 55/55. **Memory sweep (`cas32`):** `ui_steps` passes at every 1,000-byte
+  step from **176,000 B to 194,000 B** (6 KB lower than v1.1.1's 182,000 B floor), and a 12-case
+  hard integral stress test (`x^3*e^x`, `e^(3*x)*sin(2*x)`, `sec(x)^3`, `x^2*ln(x)`, `x*atan(x)`,
+  `sin(x)^3`, `tan(x)^3`, `(2*x+3)/(x^2+2*x+5)`, `1/(x^3+1)`, `sqrt(4*x^2+1)`,
+  `1/sqrt(x^2+2*x+5)`, `sinh(x)^2`) passes 12/12 at both 189,776 B and 185,680 B. TIVarsLib
+  packaging: `package_archive.mjs` (28 objects, 227,902 B), `archive_zip.py`
+  (`dist/microcas-calculator.zip`, 167,330 B); Windows Node installer tests 26 passed (the 4
+  failures are the pre-existing Windows CRLF `website/legacy-*.json` checks). Not run: EVO
+  hardware, `build/website.py`.
 - **v1.1.1 (on `main`, 2026-11-16; tagged at the user's request): integrals that came back
   unevaluated.** User report: a harder integral often returns as typed; is it memory, and
   would clearing memory between steps help? **Not memory.** On the pinned 1f37194 runtime a
