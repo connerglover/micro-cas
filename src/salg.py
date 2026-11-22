@@ -20,6 +20,23 @@ def call(name, args):                                           #@L 4
     return K.mk((K.CALL, K.sym(name)) + tuple(args))
 
 
+def frac(f):                                                    #@L 3
+    # f as (numerator, denominator): the factors with a negative integer power go below
+    t = K.N[f]
+    top, bot = [], []
+    for j in range(2, len(t), 2) if t[0] == K.MUL else ():
+        w = K.N[t[j + 1]]
+        if w[0] == K.NUM and not w[2] and w[1] < 0:
+            bot.append((t[j], K.neg_(t[j + 1])))
+        else:
+            top.append((t[j], t[j + 1]))
+    return (K.mul_(t[1], top), K.mul_(K.ONE, bot)) if t[0] == K.MUL else (f, K.ONE)
+
+
+def mul(a, b):                                                  #@L 4
+    return K.mul_(K.ONE, [(a, K.ONE), (b, K.ONE)])
+
+
 def done(out, title, lhs, ctx):                                 #@L 3
     """The end of a walk: the entry's own answer as the last step, and LST(lhs1, rhs1, ...)
     for printer.steps. No title (no walk) or no step is the message 'No steps'."""
@@ -110,6 +127,13 @@ def g_solve(args, ctx, out):                                    #@L 2
                 bases.append(t[j])
                 k += w[1] if w[0] == K.NUM and not w[2] and w[3] == 1 and w[1] > 0 else 1
     if k > 1:
+        for b in bases if d > 2 else ():     # a cubic or higher: one rational root first
+            ab = A.linear(b, x)
+            if ab is not None and ab[0] != K.ZERO:
+                add(out, 'Rational root test', x, K.neg_(K.mul_(K.ONE, [(ab[1], K.ONE), (ab[0], K.MONE)])))
+                NO = R.MODS['norm']
+                add(out, 'Divide by the factor', n, mul(b, NO.normal(NO.normal(K.mul_(K.ONE, [(n, K.ONE), (b, K.MONE)])), 1)))
+                break
         add(out, 'Factor', n, fa)
         for b in bases[:6]:
             add(out, 'A factor is zero', b, K.ZERO)
@@ -169,24 +193,24 @@ def g_limit(args, ctx, out):                                    #@L 2
             add(out, 'Direct substitution', x, a)
             yield 'Evaluate'
             return
-        t = K.N[f]
-        top = []
-        bot = []
-        if t[0] == K.MUL:
-            for j in range(2, len(t), 2):
-                w = K.N[t[j + 1]]
-                if w[0] == K.NUM and not w[2] and w[1] < 0:
-                    bot.append((t[j], K.neg_(t[j + 1])))
-                else:
-                    top.append((t[j], t[j + 1]))
-        if not bot:
+        n, d = frac(f)
+        if d == K.ONE:
             break
-        n = K.mul_(t[1], top)
-        d = K.mul_(K.ONE, bot)
         rn = yield LB.g_direct(n, x, a, q[1] or 1)
         rd = yield LB.g_direct(d, x, a, q[1] or 1)
         if rn is None or rd is None:
             break
+        if rn == rd == K.ZERO and A.degree(n, x) > 0 and A.degree(d, x) > 0:
+            g = R.MODS['norm'].normal(f)         # 0/0 of two polynomials: their common factor
+            gn, gd = frac(g)
+            c = R.MODS['norm'].normal(K.mul_(K.ONE, [(n, K.ONE), (gn, K.MONE)]))
+            if g != f and not K.free_of(c, x):
+                eq = K.mk((K.EQ, n, mul(c, gn)))
+                add(out, 'Factor', K.UNDEF, eq if K.free_of(gd, x) else K.mk((K.LST, eq, K.mk((K.EQ, d, mul(c, gd))))))
+                add(out, 'Cancel the common factor', call('limit', (f,) + tail),
+                    call('limit', (g,) + tail))
+                f = g
+                continue
         title = "L'Hopital's rule: 0/0"
         if rn != K.ZERO or rd != K.ZERO:
             if not ((rn == K.OO or K.isninf(rn)) and (rd == K.OO or K.isninf(rd))):

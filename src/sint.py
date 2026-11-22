@@ -200,9 +200,10 @@ def g_walk(args, ctx):                                          #@L 2
         qn = NO.normal(v)
         if not (M['normc'].kinds(qn) & 2 or K.V[qn] & ~K.V[x]):
             q = yield R.scoped(R.need('int2b').g_partfrac((v, x), ctx))
-            R.drop(('int2b', 'int2', 'fact'))
-            if q != v and K.N[q][0] == K.ADD:
-                prw(out, work, 'Partial fractions', v, q, x)
+            # the split, after its unknowns and their values (sintd, dropped with int2b)
+            ok = q != v and K.N[q][0] == K.ADD and R.need('sintd').pfrac(v, q, x, out, work)
+            R.drop(('int2b', 'int2', 'sintd'))      # g_decompose has dropped fact itself
+            if ok:
                 continue
         try:
             q = NO.normal(v, 1)

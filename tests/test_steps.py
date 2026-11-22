@@ -177,6 +177,8 @@ def test_every_integral_line_is_an_identity(text):
             continue
         if title == 'Rewrite the integral':     # checked by the 'Substitute back' line
             continue
+        if title in ('Set up partial fractions', 'Solve for the coefficients'):
+            continue                            # checked by test_partial_fraction_setup
         lhs, rhs = split(line)
         if title in ALG_TITLES:                 # the integrand, rewritten by an exact identity
             assert same_sym(lhs, rhs, 'x') or same_sym(lhs, rhs, 'u'), (text, title, line)
@@ -193,6 +195,29 @@ def test_every_integral_line_is_an_identity(text):
         v = split_top(lhs[pos + 10:end], ',')[1]
         assert same_sym(lhs, rhs, v, deriv=True), (text, title, line)
 
+
+
+@pytest.mark.parametrize('text', ['integrate((x+1)/(x^2-x),x)', 'integrate(1/(x*(x+1)^2),x)',
+                                  'integrate((x^3+1)/(x^2-1),x)', 'integrate(1/(x^3+1),x)',
+                                  'integrate((x^2+1)/(x^4+1),x)', 'integrate(1/(x^2-1),x,2,3)'])
+def test_partial_fraction_setup(text):
+    # the template with unknowns, their values, then the split: the values put into the
+    # template give the split, and the split is the integrand
+    got = steps(text)
+    names = [t for t, _ in got]
+    k = names.index('Set up partial fractions')
+    assert names[k + 1:k + 3] == ['Solve for the coefficients', 'Partial fractions']
+    v, pattern = split(got[k][1])
+    values = {}
+    for eq in split_top(got[k + 1][1], ','):
+        name, val = split(eq)
+        values[C.sx(name)] = C.sx(val)
+    v2, q = split(got[k + 2][1])
+    assert v2 == v
+    filled = C.sx(pattern).subs(values)
+    assert set(values) == C.sx(pattern).free_symbols - {C.sx('x')}
+    assert S.simplify(filled - C.sx(q)) == 0, (text, got[k:k + 3])
+    assert S.simplify(C.sx(q) - C.sx(v)) == 0
 
 def test_derivative_rules_are_named():
     assert titles('diff(x^2*sin(x),x)') == ['Product rule', 'Power rule', 'Known derivative',
@@ -321,6 +346,35 @@ def test_limits_direct_and_lhopital():
     assert got[-1][1].endswith('=1/2')
     assert titles('limit(e^x/x^2,x,oo)')[0] == "L'Hopital's rule: oo/oo"
 
+
+
+@pytest.mark.parametrize('text,root', [('solve(x^3-6*x^2+11*x-6=0,x)', 3),
+                                       ('solve(2*x^3-3*x^2-3*x+2=0,x)', -1),
+                                       ('solve(x^4-5*x^2+4=0,x)', -1), ('solve(x^3-x=0,x)', 0)])
+def test_a_cubic_or_higher_shows_a_rational_root_and_the_division(text, root):
+    got = steps(text)
+    assert [t for t, _ in got[:3]] == ['Rational root test', 'Divide by the factor', 'Factor']
+    assert got[0][1] == 'x=%d' % root
+    for _, line in got[1:3]:                       # each side expands to the same polynomial
+        lhs, rhs = split(line)
+        assert S.expand(C.sx(lhs) - C.sx(rhs)) == 0, line
+    p = C.sx(split(got[1][1])[0])
+    assert p.subs(C.sx('x'), root) == 0
+
+
+@pytest.mark.parametrize('text', ['limit((x^2-1)/(x-1),x,1)', 'limit((x^3-8)/(x-2),x,2)',
+                                  'limit((x^2-4)/(x^2-3*x+2),x,2)',
+                                  'limit((x^2-2*x+1)/(x^2-1),x,1)'])
+def test_a_polynomial_zero_over_zero_cancels_before_lhopital(text):
+    got = steps(text)
+    assert [t for t, _ in got] == ['Factor', 'Cancel the common factor', 'Direct substitution',
+                                   'Evaluate']
+    for eq in split_top(got[0][1], ','):
+        lhs, rhs = split(eq)
+        assert S.expand(C.sx(lhs) - C.sx(rhs)) == 0, eq
+    lhs, rhs = split(got[1][1])
+    f, g = (C.sx(side[len('limit('):side.index(',x,')]) for side in (lhs, rhs))
+    assert S.cancel(f - g) == 0, got[1]
 
 @pytest.mark.parametrize('text', ['integrate(e^(-x^2),x)', 'solve(sin(x)=0,x)', 'factor(x^2-1)',
                                   '2+3', 'solve([x+y=2,x-y=0],[x,y])', 'limit(abs(x)/x,x,0,1)',

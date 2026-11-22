@@ -87,7 +87,7 @@ MODULES = (
     ('sint',      'CVSINT',    'L',   200,       9),
     ('sintb',     'CVSINTB',   'L',   200,       10),
     ('sintc',     'CVSINTC',   'L',   200,       10),
-    ('sintd',     'CVSINTD',   'L',   60,        3),   # F(b)-F(a) of a definite integral
+    ('sintd',     'CVSINTD',   'L',   80,        3),   # F(b)-F(a); partial-fraction unknowns
     ('salg',      'CVSALG',    'L',   190,       7),
     ('stepview',  'CVSVIEW',   'U',   120,       4),   # the steps screen
     ('menu',      'CVMENU',    'U',   170,       7),
