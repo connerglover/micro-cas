@@ -1247,34 +1247,6 @@ def test_out_of_memory_is_retried_once_without_stale_families(env):
     clean()
 
 
-
-def test_out_of_memory_as_the_node_lists_grow_is_retried_on_grown_lists(env, monkeypatch):
-    # Long sessions failed on a 784-byte request: a node list grown from 128 to 192 slots beside
-    # the packs. With nothing stale loaded, such a failure is still retried, after all four
-    # lists grow to the failed peak while the heap is empty.
-    assert (K.NMAX, K.NINIT) == (768, 64)          # run.go's retry writes them as literals
-    if K.DEBUG_ARENA:
-        pytest.skip('the debug arena preallocates the whole table')
-    orig = K.mk
-    state = {'failed': 0, 'lens': None}
-
-    def mk(*a):
-        if not state['failed'] and K.NN >= len(K.N):
-            state['failed'] = K.NN
-            raise MemoryError()
-        if state['failed'] and state['lens'] is None:
-            state['lens'] = tuple(len(t) for t in (K.N, K.H, K.NX, K.V))
-        return orig(*a)
-
-    R.evict_all()
-    monkeypatch.setattr(K, 'mk', mk)
-    r = R.go(('eval', 'tnest(61)'))
-    monkeypatch.setattr(K, 'mk', orig)
-    assert r[0] == 'ans' and state['failed'] >= K.NINIT
-    assert state['lens'] == (state['failed'] + K.NINIT,) * 4
-    assert len(K.N) == K.NINIT                     # the reset after the command truncates again
-    clean()
-
 @pytest.mark.allow_internal_error
 def test_typeerror_injection(env, monkeypatch):
     orig = P.g_eval

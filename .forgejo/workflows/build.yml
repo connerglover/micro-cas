@@ -166,11 +166,14 @@ jobs:
 
       - name: Open the steps of the EVO hardware session's five integrals back to back at 173360 bytes
         # The 2026-11-21 hardware sequence (docs/STATUS.md): the third ran out of memory on
-        # 83acf70. 173360 is the lower measured EVO heap; 4 KiB above guards against layout luck.
+        # 83acf70. 173360 is the lower measured EVO heap; a second heap guards against layout
+        # luck. Every heap from 169360 to 177360 passes on bb64b1c and later, with ASLR on or
+        # off; 179360 and 183360 fail on all of them (layout, docs/STATUS.md), so the second
+        # gate is 4 KiB below, not above.
         run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 173360 --suite ui_steps_session
 
-      - name: Open the steps of the five hardware-session integrals 4 KiB above 173360 bytes
-        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 177456 --suite ui_steps_session
+      - name: Open the steps of the five hardware-session integrals 4 KiB below 173360 bytes
+        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 169264 --suite ui_steps_session
 
       - name: Run the 55-case diagnostic stress session (developer CVTEST) on a 212000-byte 32-bit heap
         run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 212000 --suite probe

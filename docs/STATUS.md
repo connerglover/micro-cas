@@ -7,33 +7,57 @@ them as current.
 
 ## Current delivery
 
-- **Long-session OOM retry and definite-integral theorem steps (on `main`, local, 2026-11-22;
-  written and host-tested only, no native or hardware run).** The WSL distribution holding the
-  pinned runtimes was gone, so the user asked for the code now and the native checks later.
-  1. **OOM retry at node-list growth** (`run.go`, 6545971): the open long-session failure was a
-     784-byte request (a node list 128 -> 192 slots) on a fragmented heap, and the retry rebuilt
-     the same layout. An attempt that fails just as the node lists must grow (`K.NN ==
-     len(K.N)`) is now retried even with nothing stale loaded, after `evict_all` and after all
-     four lists (`N`, `H`, `NX`, `V`) grow to the failed peak plus 64 on the emptied heap. Other
-     failures keep the old rule. Unlike the dropped fixed reserves (256/512 slots), it reserves
-     only what that command reached. `build/micro_smoke.py` `ui_long` (21 mixed commands,
-     mostly partial fractions; lists every failing command) is the reproducer, **not yet a
-     `build.yml` gate**. Assumption to check on cas32: MicroPython 1.12 keeps a list's
-     allocation after `del L[n:]`, so later commands reuse the grown lists.
-  2. **Definite integrals: `Antiderivative`, `Fundamental theorem` `F(b)-F(a)`, `Upper bound`,
-     `Lower bound`** before `Evaluate at the bounds` (`src/sintd.py`, new pack **CASSTF**, 28
-     packs + CAS = 29 files). A soft check (title `~4`, `printer.steps`) keeps the four lines only
-     when F(b)-F(a) prints as the entry's answer, so jumps of F (`1/(2+cos(x))` on 0..2*pi),
-     infinite bounds and undefined endpoints keep the old steps. `sint` is at 200/200 lines and
-     5,120 B of its 9 KB budget (x1.8). Not measured natively: the extra pack import at the end
-     of a definite walk (`ui_steps` holds `integrate(x/(x^2+1),x,0,1)` and
-     `integrate(1/(2+cos(x)),x,0,2*pi)`).
-  **Evidence (Windows host, Python 3.14 `.venv`):** lint, framelint, source tier and bundled
-  tier each 4,732 passed; 7 failed: 6 need `signal.SIGALRM`/`SIGVTALRM` (absent on Windows:
-  `test_sums` x4, `test_hugepow`, `test_norm`), 1 reads the stale compiled `dist/archive` (28
-  files; needs `build/archive.py` with the pinned mpy-cross). **Remaining:** rebuild the pinned
-  runtimes, `archive.py`, `test_archive_release.py`, every `build.yml` gate including
-  `ui_steps_session`, a `ui_long` heap scan before and after 6545971, packaging, hardware.
+- **Remaining improvements of 2026-11-22 (on `main`, local; not pushed, not tagged; version
+  1.2.0).** The six items the user listed after the 5/5 hardware pass; the code was written
+  while WSL was down, then checked natively once it was back (Ubuntu 26.04, toolchain rebuilt
+  from `build.yml` under `~/cas-native`: 1f37194 `mpy-cross`, cas32, cas64).
+  1. **Long-session Out of memory: diagnosed, not fixed.** `build/micro_smoke.py` `ui_long`
+     (21 mixed calculus commands, mostly partial fractions; lists each failing command) is the
+     reproducer, not a `build.yml` gate. With ASLR on, native runs of the same binary differ
+     from run to run (the 32-bit binary is PIE and the collector scans the C stack
+     conservatively); `setarch -R` makes them repeatable. Findings, cas32:
+     - The failures are **not** node-list growth: at every failure `K.NN` is 52-78 with
+       `len(K.N)` 64-128. They are 977-2,074-byte requests, mostly a strategy pack imported
+       mid-command (`norm`, `int`, `int2`, `int2b` loaded), or the first family with nothing
+       loaded, with 29-56 KB free. The heap map (`micropython.mem_info(1)` at the first
+       failure, 169,360 B) shows 36,240 B free with no run over 74 blocks (1,184 B): the upper
+       40 KB, where evicted packs were, is free but split every 1-2 KB by small tuples, lists
+       and strings, the command's own nodes. The retry meets the same pattern.
+     - So the node-list retry of 6545971 never triggered and was **removed** again (run.go is
+       as at 1fe4a37 apart from the loader tables). A second try, preloading the failed
+       attempt's families in the retry before the input pack and any node, measured worse
+       (48 failed commands over 16 heaps x 2 runs against 52, but two failures inside the
+       gated range at 177,360 and 181,360) and was not kept.
+     - With ASLR off, every build from 1fe4a37 to HEAD fails `ui_long` commands only below
+       171,360 B; above it, 0-1 command fails, but at some heaps (177,360-181,360,
+       187,360-189,360) the UI draws an `Out of memory` outside a command (a layout or menu
+       import) with every answer right. Both are layout-dependent and predate this work.
+       A real fix needs nodes kept out of the holes packs leave (an arena, or packs loaded
+       before a command's nodes exist); not attempted.
+  2. **Steps to the proof standard.** Definite integrals: `Antiderivative`, `Fundamental
+     theorem` `F(b)-F(a)`, `Upper bound`, `Lower bound` (7664732; `sintd.g_ftc`, pack CASSTF),
+     kept only when F(b)-F(a) prints as the stored answer (soft check `~4` in
+     `printer.steps`), so `1/(2+cos(x))` on 0..2*pi and infinite bounds keep the old lines.
+     7d8ee8c: `Set up partial fractions` / `Solve for the coefficients` (`sintd.pfrac`,
+     dropped with int2b), `Factor` / `Cancel the common factor` for 0/0 limits of two
+     polynomials before L'Hopital, `Rational root test` / `Divide by the factor` for degree 3
+     or more. `sdiff` lines were already one rule each.
+  3. **Native gate `ui_steps_session`** (1fe4a37): the five hardware-session integrals and
+     their steps back to back, at 173,360 and 169,264 B in `build.yml`. 177,456 was dropped: on
+     bb64b1c and every later build 179,360 and 183,360 fail (the fifth integral's steps, Out of
+     memory), ASLR on or off, while 169,360-177,360 pass.
+  4. **Steps screen** (a40a844): a scroll bar at x=316 when the steps do not fit, and the
+     footer `Up/dn: step  Lt/Rt: page  CLEAR`. `stepview` is at 120/120 lines, so smarter
+     breaking of wide fractions and radicals needs that budget raised (not done).
+  5. **Quartic denominators** (efca677): `integ2c`, pack **CASIN2C**, splits an irreducible
+     `x^4+p*x^2+q` (no real root, `q` a rational square) over R in closed form: `1/(x^4+1)`,
+     `(x^2+1)/(x^4+1)`, `1/(x^4+16)`, `1/(9*x^4+4)` integrate (SymPy checks in
+     `test_integ_advanced.py`), with full steps; odd numerators stay with `u = x^2`;
+     `1/(x^4+2)` stays unevaluated.
+  6. **Release prep** (96976a0): 1.2.0; the 5/5 hardware pass recorded below. Packages are now
+     **29 packs + CAS = 30 files** (CASSTF, CASIN2C); only additions since v1.1.1, so the
+     installer's legacy manifests are unchanged.
+  **Evidence:** see the native and Linux results recorded at the end of this entry.
 - **Proof-style integration steps & peak-RAM OOM fixes (on `main`, local, 2026-11-21; not pushed,
   not tagged, version still 1.1.1).** User request: improve the steps algorithm so integrals
   (especially integration by parts and other techniques) produce real step-by-step proofs citing
