@@ -140,6 +140,67 @@ DEFINITE_CASES = (
 )
 
 
+# The open long-session failure (docs/STATUS.md): about 20 mixed calculus commands, mostly
+# partial fractions, back to back. Before the node-list retry, sessions like this one reported
+# Out of memory for 1 to 4 of them at 173,360-185,680 bytes. Not yet a build.yml gate: it
+# reports every failing command, and becomes a gate once measured across heaps.
+LONG_CASES = (
+    ('integrate(1/(x^2-1),x)', 'ln(abs((x-1)/(x+1)))/2'),
+    ('diff(x^3*ln(x),x)', 'x^2+3*x^2*ln(x)'),
+    ('integrate((x+1)/(x^2-x),x)', '2*ln(abs(x-1))-ln(abs(x))'),
+    ('integrate(x^2*e^x,x)', 'x^2*e^x-2*x*e^x+2*e^x'),
+    ('integrate(1/(x^3+1),x)', 'sqrt(3)*atan(sqrt(3)*(2*x-1)/3)/3+ln(abs(x+1))/3-ln(abs(-x^2+x-1))/6'),
+    ('limit(sin(3*x)/x,x,0)', '3'),
+    ('integrate(x*atan(x),x)', 'x^2*atan(x)/2-x/2+atan(x)/2'),
+    ('integrate((3*x+5)/(x^2+3*x+2),x)', '2*ln(abs(x+1))+ln(abs(x+2))'),
+    ('solve(x^2-5*x+6=0,x)', 'x=2,x=3'),
+    ('integrate(1/(x*(x+1)^2),x)', '1/(x+1)+ln(abs(x))-ln(abs(x+1))'),
+    ('integrate(e^(3*x)*sin(2*x),x)', 'e^(3*x)*(3*sin(2*x)-2*cos(2*x))/13'),
+    ('integrate(sec(x)^3,x)', '(sec(x)*tan(x)+ln(abs(sec(x)+tan(x))))/2'),
+    ('integrate((x^2+1)/(x^3-x),x)', '-ln(abs(x))+ln(abs(x+1))+ln(abs(x-1))'),
+    ('diff(sin(x^2)/x,x)', '2*cos(x^2)-sin(x^2)/x^2'),
+    ('integrate(1/(x^2+2*x+5),x)', 'atan((x+1)/2)/2'),
+    ('integrate(x^3/(x^2+1),x)', 'x^2/2-ln(abs(x^2+1))/2'),
+    ('integrate(sqrt(4*x^2+1),x)', 'x*sqrt(4*x^2+1)/2+ln(4*abs(2*x+sqrt(4*x^2+1)))/4'),
+    ('integrate(1/(x^4-1),x)', '-atan(x)/2-ln(abs(x+1))/4+ln(abs(x-1))/4'),
+    ('integrate(x/(x^2+1),x,0,1)', 'ln(2)/2'),
+    ('integrate((2*x+3)/(x^2+2*x+5),x)', 'atan((x+1)/2)/2+ln(abs(x^2+2*x+5))'),
+    ('2+3', '5'),
+)
+
+
+def long_ui(names, cases=LONG_CASES, marker='UI LONG'):
+    """Type every case in one session; list each command whose answer differs, then fail."""
+    sys.path.insert(0, str(ROOT / 'tests/support'))
+    import keyscript
+    script = ''.join(command + '{enter}' for command, _ in cases) + '{2nd,mode}'
+    keys = tuple(keyscript.parse(script))
+    assert all(type(key) is int for key in keys)
+    return '''import gc
+import ti_system as TS
+import ti_draw as G
+TS.KEYS={keys}
+import CAS
+assert TS.POS==len(TS.KEYS), 'key replay did not finish'
+assert G.ERROR is None,G.ERROR
+history=getattr(CAS.R,{hist})
+expected={expected}
+commands={commands}
+assert len(history)==len(expected),history
+bad=0
+for i in range(len(expected)):
+ if history[i][2]!='ans' or history[i][1]!=expected[i]:
+  bad+=1
+  print('FAILED %d %s: %r' % (i+1,commands[i],history[i][1]))
+gc.collect()
+print('heap at end: %d' % gc.mem_free())
+assert not bad,'%d of %d commands failed' % (bad,len(expected))
+print({done})
+'''.format(keys=repr(keys), hist=repr(names.get('HIST', 'HIST')),
+           expected=repr(tuple(value for _, value in cases)),
+           commands=repr(tuple(command for command, _ in cases)),
+           done=repr('%s PASS: %d commands; normal quit' % (marker, len(cases))))
+
 def calculus_ui(names, cases=UI_CASES, marker='UI CALCULUS'):
     """Replay the heap-sensitive cases through real editing and result drawing."""
     sys.path.insert(0, str(ROOT / 'tests/support'))
@@ -364,6 +425,7 @@ def prepare(dist, output, archive=None):
         'ui_edit.py': edit_ui(names),
         'ui_steps.py': steps_ui(names),
         'ui_steps_session.py': steps_ui(names, SESSION_CASES, 'UI STEPS SESSION'),
+        'ui_long.py': long_ui(names),
     }
     for name, source in scripts.items():
         ast.parse(source, filename=name, feature_version=(3, 4))
@@ -414,7 +476,7 @@ def main(argv=None):
     parser.add_argument('--heap', type=int, default=512000,
                         help='native MicroPython heap bytes (default 512000 = 500 KiB)')
     parser.add_argument('--suite', choices=('all', 'ui', 'ui_calculus', 'ui_definite', 'ui_edit', 'ui_steps',
-                                                'ui_steps_session',
+                                                'ui_steps_session', 'ui_long',
                                                 'probe', 'startup'),
                         default='all')
     args = parser.parse_args(argv)

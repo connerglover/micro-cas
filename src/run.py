@@ -399,8 +399,9 @@ def go(job):                                                    #@L 1
             err = KBI                        # re-raised below, after the reset
         except Exception as e:               # a bug: report it, never lose the session
             err = (M_INTERNAL, type(e).__name__)
-        stack = g = val = top = y = None     # every path: drop the generator frames first (top:
-        del NEEDED[:]                        # the last one resumed), reset (18.6), then the message
+        stack = g = val = y = None           # every path: drop the generator frames first (top:
+        top = K.NN if K.NN >= len(K.N) else 0  # the last one resumed; now a full node table's
+        del NEEDED[:]                        # peak), reset (18.6), then the message
         LASTSOFT[0] = None
         LIVE.clear()
         spare = False                # an earlier command's families, or idle soft packs, may
@@ -418,8 +419,13 @@ def go(job):                                                    #@L 1
                 err = M_OOM          # a pack import cut short by memory caused this error
             if err is M_OOM:
                 evict_all()
-                if spare and attempt == 0:
-                    continue         # once more on a heap holding only what this command needs
+                if (spare or top) and attempt == 0:
+                    # once more on a heap holding only what this command needs. A failure as
+                    # the node lists had to grow (784 bytes at 192 slots on a fragmented heap,
+                    # STATUS.md) is retried too, with all four grown first on the emptied heap.
+                    for t in (K.N, K.H, K.NX, K.V):
+                        t.extend([t[-1]] * (min(K.NMAX, top + K.NINIT) - len(t)))
+                    continue
             else:
                 trim()
         except MemoryError:          # the cleanup itself ran out: still never raise

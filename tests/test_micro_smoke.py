@@ -62,3 +62,13 @@ def test_steps_session_suite_is_generated_and_named(monkeypatch, tmp_path):
     monkeypatch.setattr(MS.subprocess, 'run', lambda *a, **k:
                         subprocess.CompletedProcess(a[0], 0, 'UI STEPS SESSION PASS: 6 commands\n', ''))
     MS.main(['--run', 'micropython', '--suite', 'ui_steps_session'])
+
+
+def test_long_session_suite_is_generated_and_named(monkeypatch, tmp_path):
+    source = MS.long_ui({'HIST': 'HIST'})
+    compile(source, 'ui_long.py', 'exec')
+    assert 'UI LONG PASS' in source and len(MS.LONG_CASES) == 21 and MS.LONG_CASES[-1] == ('2+3', '5')
+    monkeypatch.setattr(MS, 'prepare', lambda *a: tmp_path)
+    monkeypatch.setattr(MS.subprocess, 'run', lambda *a, **k:
+                        subprocess.CompletedProcess(a[0], 0, 'UI LONG PASS: 21 commands' + chr(10), ''))
+    MS.main(['--run', 'micropython', '--suite', 'ui_long'])
