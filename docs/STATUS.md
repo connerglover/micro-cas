@@ -63,8 +63,14 @@ them as current.
   182,000 B; the 12-case hard integral stress suite passes **12/12** at both 173,360 B and
   185,680 B. Packaging & site: `package_archive.mjs` (28 objects, 229,259 B), `archive_zip.py`
   (`dist/microcas-calculator.zip`, 168,320 B), `build/website.py` and `check_pages.py` (32 files,
-  Cloudflare ready), served locally at `http://localhost:4173`. **Remaining external step:**
-  re-install from `http://localhost:4173` and re-test the 5 integrals on the physical TI-84 EVO.
+  Cloudflare ready), served locally at `http://localhost:4173`. **Hardware acceptance
+  (2026-11-21, `bb64b1c`, physical TI-84 EVO, installed from the local server):** all 5 test
+  integrals (`integrate(x^2*e^x,x)`, `integrate(e^(3*x)*sin(2*x),x)`, `integrate(x*atan(x),x)`,
+  `integrate((2*x+3)/(x^2+2*x+5),x)`, `integrate(sqrt(4*x^2+1),x)`) answered and opened their
+  steps back to back in one session, 5/5 (was 4/5 on `83acf70`). Prepared as **1.2.0**
+  (`build/manifest.py`, `src/menu.py`, `docs/INSTALL.md` and the two tests that repeat it); only
+  packs were added since v1.1.1 (CASSTB, CASSTC), so `website/legacy-*.json` is unchanged. Not
+  pushed or tagged.
 - **v1.1.1 (on `main`, 2026-11-16; tagged at the user's request): integrals that came back
   unevaluated.** User report: a harder integral often returns as typed; is it memory, and
   would clearing memory between steps help? **Not memory.** On the pinned 1f37194 runtime a
