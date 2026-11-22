@@ -87,6 +87,28 @@ def test_change_of_variable(f, points):
         assert abs(complex(delta.subs(x, point).evalf(30))) < 1e-8, (f, result, point)
 
 
+
+# Quartic denominators irreducible over Q (integ2c): x^4+p*x^2+q with no real root and q a
+# rational square splits over R as (x^2+s*x+r)(x^2-s*x+r), s = sqrt(2r-p).
+QUARTICS = ['1/(x^4+1)', '(x^2+1)/(x^4+1)', '(x+1)/(x^4+1)', 'x^2/(x^4+1)', '1/(x^4+16)',
+            '1/(9*x^4+4)', '(x^5+1)/(x^4+1)', '1/(x^4+x^2+4)', '1/(2*x^4+2)', '(x^2-1)/(x^4+1)']
+
+
+@pytest.mark.parametrize('f', QUARTICS)
+def test_quartic_denominator_over_the_reals(f):
+    result = C.answer('integrate(' + f + ',x)')
+    assert 'integrate(' not in result, (f, result)
+    x = S.Symbol('x', real=True)
+    delta = S.diff(C.sx(result), x) - C.sx(f)
+    for p in (-17, -3, 2, 11):
+        assert abs(complex(delta.subs(x, S.Rational(p, 7)).evalf(30))) < 1e-8, (f, result, p)
+
+
+def test_quartic_split_leaves_odd_numerators_and_other_quartics_alone():
+    assert C.answer('integrate(x/(x^4+1),x)') == 'atan(x^2)/2'            # u = x^2
+    assert C.answer('integrate(x^3/(x^4+1),x)') == 'ln(abs(x^4+1))/4'
+    assert 'integrate(' in C.answer('integrate(1/(x^4+2),x)')             # sqrt(2) not rational
+
 def test_a_change_valid_for_positive_x_keeps_no_abs():
     # t = x^2 and t = 1/x hold for x > 0; the primitive is written in x and the roots of the
     # integrand, never with sqrt(x^2) = abs(x), which is wrong left of 0

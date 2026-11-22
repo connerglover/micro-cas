@@ -68,6 +68,7 @@ DEV = {'cat': 'catalog',
  'int': 'integ',
  'int2': 'integ2',
  'int2b': 'integ2b',
+ 'int2c': 'integ2c',
  'int3': 'integ3',
  'int3b': 'integ3b',
  'int3c': 'integ3c',
@@ -155,6 +156,7 @@ CLOSURE = {'catb': ('catb',),
  'int': ('norm', 'int'),
  'int2': ('norm', 'int2'),
  'int2b': ('norm', 'int2', 'int2b'),
+ 'int2c': ('int2c',),
  'int3': ('norm', 'int3'),
  'int3b': ('norm', 'int3b'),
  'lim': ('norm', 'lim'),
@@ -426,7 +428,7 @@ def go(job):                                                    #@L 1
                     # the node lists had to grow (784 bytes at 192 slots on a fragmented heap,
                     # STATUS.md) is retried too, with all four grown first on the emptied heap.
                     for t in (K.N, K.H, K.NX, K.V):
-                        t.extend([t[-1]] * (min(K.NMAX, top + K.NINIT) - len(t)))
+                        t.extend([t[-1]] * (min(768, top + 64) - len(t)))   # K.NMAX, K.NINIT
                     continue
             else:
                 trim()

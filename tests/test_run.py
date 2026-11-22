@@ -1252,6 +1252,7 @@ def test_out_of_memory_as_the_node_lists_grow_is_retried_on_grown_lists(env, mon
     # Long sessions failed on a 784-byte request: a node list grown from 128 to 192 slots beside
     # the packs. With nothing stale loaded, such a failure is still retried, after all four
     # lists grow to the failed peak while the heap is empty.
+    assert (K.NMAX, K.NINIT) == (768, 64)          # run.go's retry writes them as literals
     if K.DEBUG_ARENA:
         pytest.skip('the debug arena preallocates the whole table')
     orig = K.mk

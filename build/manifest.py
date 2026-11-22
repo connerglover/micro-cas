@@ -68,6 +68,7 @@ MODULES = (
     ('itab',      'CVITAB',    'L',   2,         2),
     ('integ2',    'CVINT2',    'L',   150,       5),
     ('integ2b',   'CVINT2B',   'L',   134,       5),
+    ('integ2c',   'CVINT2C',   'L',   60,        3),   # x^4+p*x^2+q over R (partial fractions)
     ('integ3',    'CVINT3',    'L',   145,       5),
     ('integ3b',   'CVINT3B',   'L',   110,       5),   # + hyperbolic functions, the changes of integ3c
     ('integ3c',   'CVINT3C',   'L',   150,       6),   # changes of variable: t = root, x^n, e^(a*x), ln(x), 1/x
@@ -101,7 +102,7 @@ KEYS = {
     'fact': 'factor', 'factb': 'factorb', 'factc': 'factorc', 'factd': 'factord',
     'ser': 'series', 'serb': 'seriesb',
     'lim': 'limit', 'limb': 'limitb', 'limc': 'limitc', 'int': 'integ',
-    'int2': 'integ2', 'int2b': 'integ2b', 'int3': 'integ3', 'int3b': 'integ3b', 'int3c': 'integ3c',
+    'int2': 'integ2', 'int2b': 'integ2b', 'int2c': 'integ2c', 'int3': 'integ3', 'int3b': 'integ3b', 'int3c': 'integ3c',
     'def': 'defint', 'defb': 'defintb', 'defc': 'defintc', 'defd': 'defintd', 'sum': 'sums', 'sumb': 'sumsb', 'sumc': 'sumsc',
     'form': 'forms', 'cat': 'catalog', 'catb': 'catalogb',
     'stepv': 'stepview',
@@ -185,6 +186,7 @@ PACKS = (
     ('CASINT', ('itab', 'integ'), 'family'),
     ('CASIN2', ('integ2',), 'family'),
     ('CASIN2B', ('integ2b',), 'family'),
+    ('CASIN2C', ('integ2c',), 'family'),
     ('CASIN3', ('integ3',), 'family'),
     ('CASIN3B', ('integ3b', 'integ3c'), 'family'),
     ('CASLIM', ('series', 'seriesb', 'limit', 'limitb', 'limitc'), 'family'),

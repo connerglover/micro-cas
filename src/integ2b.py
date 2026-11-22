@@ -47,8 +47,10 @@ def g_decompose(f, x):                                          #@L 2
     columns = []
     specs = []
     for base, count in factors:
-        if len(base) > 3:
-            yield None
+        if len(base) > 3:           # one quartic factor: x^4+p*x^2+q over R (integ2c), or none
+            q4 = R.need('int2c').quartic(denominator, rem, m, x) if len(factors) == count == 1 else None
+            R.drop(('int2c',))
+            yield None if q4 is None else (polynomial, q4)
             return
         b = R.MODS['int2'].expr(base, 1, x)
         for power in range(1, count + 1):
