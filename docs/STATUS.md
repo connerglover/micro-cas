@@ -57,7 +57,22 @@ them as current.
   6. **Release prep** (96976a0): 1.2.0; the 5/5 hardware pass recorded below. Packages are now
      **29 packs + CAS = 30 files** (CASSTF, CASIN2C); only additions since v1.1.1, so the
      installer's legacy manifests are unchanged.
-  **Evidence:** see the native and Linux results recorded at the end of this entry.
+  **Evidence (a433b98, native runs not hardware):** Ubuntu WSL with the rebuilt 1f37194
+  toolchain: lint, framelint, `release.py`, `transfer.py`, `archive.py` (30 files, 229,450 B,
+  512 B launcher in RAM), `test_archive_release.py` 86 passed, `check_release.py` 8/8, every
+  32-bit `build.yml` gate (startup 95,000: 27,296 B free; `ui` and `ui_edit` 173,360;
+  `ui_calculus` 189,776 and 185,680; `ui_definite` 177,456; `ui_steps` 189,776 and 193,872;
+  `ui_steps_session` 173,360 and 169,264; probe 212,000: 55/55), cas64 500,000 all suites +
+  55/55. Linux source tier 4,767 passed and bundled 4,767 passed (at a40a844, the code before
+  the run.go revert), then at a433b98 `test_run`/`test_packs`/`test_micro_smoke`/
+  `test_workflow` 142 passed, bundled `test_run`/`test_steps`/`test_integ_advanced` 280
+  passed, slow 65 passed. Windows: the same tiers pass except tests that need
+  `signal.SIGALRM` (6) and, for `website/tests`, 4 legacy-record tests that compare against
+  the CRLF working copy (`core.autocrlf` off, `text=auto`); all 30 pass in an LF checkout.
+  Packaging on Windows: `package_archive.mjs` 30 objects 232,609 B, `archive_zip.py`
+  `dist/microcas-calculator.zip` 171,291 B, `website.py` 30 verified files, `check_pages.py`
+  32 files Cloudflare ready. **Not done:** EVO hardware run of this build; push and tag (wait
+  for the user's approval).
 - **Proof-style integration steps & peak-RAM OOM fixes (on `main`, local, 2026-11-21; not pushed,
   not tagged, version still 1.1.1).** User request: improve the steps algorithm so integrals
   (especially integration by parts and other techniques) produce real step-by-step proofs citing
