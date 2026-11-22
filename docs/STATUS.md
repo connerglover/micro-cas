@@ -79,7 +79,10 @@ them as current.
   (`R.M_NOSTEPS`, shared so CVSINT stays inside its 9 KB budget); both fit the 27-column
   status row. `.gitattributes` checks `website/` out with LF, so the legacy-record tests pass
   on Windows, and the three POSIX-timer tests (6 cases) skip where `signal.setitimer` is
-  missing.
+  missing. Evidence at 36f2a5c: every native check above passes (archive 30 files, 229,389 B;
+  startup 27,216 B free; probe 55/55), Linux targeted tiers 142 + 280 and slow 65 passed;
+  Windows not-slow 4,825 passed, 6 skipped, after the native `dist/` copy; `website/tests` 29
+  passed, 1 skipped (older release ZIPs not in `dist`).
 - **Proof-style integration steps & peak-RAM OOM fixes (on `main`, local, 2026-11-21; not pushed,
   not tagged, version still 1.1.1).** User request: improve the steps algorithm so integrals
   (especially integration by parts and other techniques) produce real step-by-step proofs citing
