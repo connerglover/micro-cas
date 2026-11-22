@@ -484,13 +484,27 @@ def test_enter_on_the_empty_line_opens_the_steps():
                '{clear}{snap:home}')
     one, two, back, home = [x[1] for x in s.snaps]
     assert one.startswith('Steps 1-1 of 4') and '1 Product rule' in one
-    assert 'CLEAR: back' in one
+    assert 'Up/dn: step  Lt/Rt: page  CLEAR' in one
     assert two.startswith('Steps 2-') and '2 Power rule' in two
     assert back == one
     assert 'ENTER: steps' in home and 'Alg Calc Trig More Forms' in home
     R = s.mods['run']
     assert R.STEPS == [] and len(R.HIST) == 1
 
+
+
+def test_a_scroll_bar_shows_the_page_place_only_when_the_steps_do_not_fit():
+    import ti_draw as G
+    def bar():
+        return [y for y in range(23, 188) if G.pixel(317, y) != G.pixel(1, 30)]
+    KS.run('diff(x^2*sin(x),x){enter}{enter}')          # 4 steps, more than one page
+    first = bar()
+    assert first and first[0] == 23
+    KS.run('diff(x^2*sin(x),x){enter}{enter}{right}{right}')
+    later = bar()
+    assert later and later[0] > first[0]
+    KS.run('diff(x^2,x){enter}{enter}')                 # all on one page: no bar
+    assert bar() == []
 
 def test_enter_still_repeats_an_entry_without_steps():
     s = KS.run('2+3{enter}{enter}')

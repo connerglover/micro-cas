@@ -51,9 +51,10 @@ def room():                                                     #@L 3
 
 
 def view():                                                     #@L 2
-    """Show U.R.STEPS[1:] until CLEAR or ENTER. Up/down move one step, left/right one page.
-    A line too long or too wide for the 2D layout is drawn as wrapped text. A key that moves
-    nothing repaints nothing."""
+    """Show U.R.STEPS[1:] until CLEAR or ENTER. Up/down move one step, left/right one page; a
+    bar at the right edge shows the page's place when the steps do not all fit. A line too
+    long or too wide for the 2D layout is drawn as wrapped text. A key that moves nothing
+    repaints nothing."""
     S = U.R.STEPS
     n = len(S) - 1
     room()
@@ -133,8 +134,10 @@ def view():                                                     #@L 2
                 y += 3
                 i += 1
             end = i
+            if top or end < n:          # where this page sits in the working, and how much
+                D.rect(316, TOP + 164 * top // n, 3, max(6, 164 * (end - top) // n), C['SUB'])
             D.text('Steps ' + str(top + 1) + '-' + str(end) + ' of ' + str(n), 5, 2, C['INK'])
-            D.text('Up/down: step   CLEAR: back', 5, 192, C['ACC'])
+            D.text('Up/dn: step  Lt/Rt: page  CLEAR', 5, 192, C['ACC'])
         was = top
         k = TS.wait_key()
         if k == 45 or k == 105 or k == 11:
