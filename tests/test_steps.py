@@ -240,7 +240,48 @@ def test_integral_methods_are_named():
 def test_definite_integral_ends_at_the_entry_answer():
     got = steps('integrate(x^2,x,0,1)')
     assert got == [('Power rule', 'integrate(x^2,x)=x^3/3'),
+                   ('Antiderivative', 'F(x)=x^3/3'),
+                   ('Fundamental theorem', 'integrate(x^2,x,0,1)=F(1)-F(0)'),
+                   ('Upper bound', 'F(1)=1/3'),
+                   ('Lower bound', 'F(0)=0'),
                    ('Evaluate at the bounds', 'integrate(x^2,x,0,1)=1/3')]
+
+
+FTC = ['integrate(x/(x^2+1),x,0,1)', 'integrate(1/x,x,1,2)', 'integrate(1/(1+x^2),x,0,1)',
+       'integrate(1/(x^2-1),x,2,3)', 'integrate(sqrt(1-x^2),x,0,1)', 'integrate(x^2,x,0,a)',
+       'integrate(1/sqrt(x),x,0,1)', 'integrate(x*e^x,x,0,1)', 'integrate(sin(x),x,0,pi)']
+
+
+@pytest.mark.parametrize('text', FTC)
+def test_definite_integral_shows_the_fundamental_theorem(text):
+    got = steps(text)
+    names = [t for t, _ in got]
+    k = names.index('Antiderivative')
+    assert names[k:] == ['Antiderivative', 'Fundamental theorem', 'Upper bound', 'Lower bound',
+                         'Evaluate at the bounds']
+    f, x, a, b = split_top(text[len('integrate('):-1], ',')
+    F = split(got[k][1])[1]
+    assert split(got[k][1])[0] == 'F(' + x + ')'
+    assert same_sym('diff(' + F + ',' + x + ')', f, x), (text, F)
+    assert got[k + 1][1].endswith(',' + a + ',' + b + ')=F(' + b + ')-F(' + a + ')')
+    for line, at in ((got[k + 2][1], b), (got[k + 3][1], a)):
+        lhs, rhs = split(line)
+        assert lhs == 'F(' + at + ')'
+        val = C.sx(F).subs(C.sx(x), C.sx(at))
+        assert S.simplify(val - C.sx(rhs)) == 0, line
+    hi, lo = split(got[k + 2][1])[1], split(got[k + 3][1])[1]
+    ans = split(got[-1][1])[1]
+    assert C.answer('simplify((' + hi + ')-(' + lo + ')-(' + ans + '))') == '0', text
+
+
+@pytest.mark.parametrize('text', ['integrate(1/(2+cos(x)),x,0,2*pi)', 'integrate(e^(-x),x,0,oo)'])
+def test_the_fundamental_theorem_is_left_out_when_it_does_not_give_the_answer(text):
+    # 1/(2+cos(x)): the primitive jumps at x=pi, so F(2*pi)-F(0)=0 is not the answer; oo: an
+    # improper bound. Both keep the antiderivative's steps and the answer line.
+    got = steps(text)
+    names = [t for t, _ in got]
+    assert 'Fundamental theorem' not in names and 'Antiderivative' not in names
+    assert names[-1] == 'Evaluate at the bounds' and not any(t.startswith('~') for t in names)
 
 
 def test_macros_explain_their_integral():

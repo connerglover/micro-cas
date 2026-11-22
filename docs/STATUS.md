@@ -7,6 +7,33 @@ them as current.
 
 ## Current delivery
 
+- **Long-session OOM retry and definite-integral theorem steps (on `main`, local, 2026-11-22;
+  written and host-tested only, no native or hardware run).** The WSL distribution holding the
+  pinned runtimes was gone, so the user asked for the code now and the native checks later.
+  1. **OOM retry at node-list growth** (`run.go`, 6545971): the open long-session failure was a
+     784-byte request (a node list 128 -> 192 slots) on a fragmented heap, and the retry rebuilt
+     the same layout. An attempt that fails just as the node lists must grow (`K.NN ==
+     len(K.N)`) is now retried even with nothing stale loaded, after `evict_all` and after all
+     four lists (`N`, `H`, `NX`, `V`) grow to the failed peak plus 64 on the emptied heap. Other
+     failures keep the old rule. Unlike the dropped fixed reserves (256/512 slots), it reserves
+     only what that command reached. `build/micro_smoke.py` `ui_long` (21 mixed commands,
+     mostly partial fractions; lists every failing command) is the reproducer, **not yet a
+     `build.yml` gate**. Assumption to check on cas32: MicroPython 1.12 keeps a list's
+     allocation after `del L[n:]`, so later commands reuse the grown lists.
+  2. **Definite integrals: `Antiderivative`, `Fundamental theorem` `F(b)-F(a)`, `Upper bound`,
+     `Lower bound`** before `Evaluate at the bounds` (`src/sintd.py`, new pack **CASSTF**, 28
+     packs + CAS = 29 files). A soft check (title `~4`, `printer.steps`) keeps the four lines only
+     when F(b)-F(a) prints as the entry's answer, so jumps of F (`1/(2+cos(x))` on 0..2*pi),
+     infinite bounds and undefined endpoints keep the old steps. `sint` is at 200/200 lines and
+     5,120 B of its 9 KB budget (x1.8). Not measured natively: the extra pack import at the end
+     of a definite walk (`ui_steps` holds `integrate(x/(x^2+1),x,0,1)` and
+     `integrate(1/(2+cos(x)),x,0,2*pi)`).
+  **Evidence (Windows host, Python 3.14 `.venv`):** lint, framelint, source tier and bundled
+  tier each 4,732 passed; 7 failed: 6 need `signal.SIGALRM`/`SIGVTALRM` (absent on Windows:
+  `test_sums` x4, `test_hugepow`, `test_norm`), 1 reads the stale compiled `dist/archive` (28
+  files; needs `build/archive.py` with the pinned mpy-cross). **Remaining:** rebuild the pinned
+  runtimes, `archive.py`, `test_archive_release.py`, every `build.yml` gate including
+  `ui_steps_session`, a `ui_long` heap scan before and after 6545971, packaging, hardware.
 - **Proof-style integration steps & peak-RAM OOM fixes (on `main`, local, 2026-11-21; not pushed,
   not tagged, version still 1.1.1).** User request: improve the steps algorithm so integrals
   (especially integration by parts and other techniques) produce real step-by-step proofs citing

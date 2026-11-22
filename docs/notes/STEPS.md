@@ -41,15 +41,22 @@ MicroCAS follows that shape. CalcPlex publishes no source; its page describes th
    Caps: 24 steps, 560 nodes in the table when a walk stops, 150 characters per line and 2,400
    in all (a line past a cap keeps its title).
 4. **The answer is not computed again.** The last step is the entry's own answer text. A
-   definite integral is explained by its antiderivative's steps and then `Evaluate at the
-   bounds` with the stored answer, so the definite-integral path (CASDEF, limits at the
-   endpoints, quadrature) never runs for steps.
+   definite integral is explained by its antiderivative's steps, then (`sintd.g_ftc`, pack
+   CASSTF) `Antiderivative` `F(x)=...`, `Fundamental theorem` `integrate(f,x,a,b)=F(b)-F(a)`,
+   `Upper bound` and `Lower bound` with F at each endpoint, and `Evaluate at the bounds` with
+   the stored answer. The definite-integral path (CASDEF, limits at the endpoints, quadrature)
+   never runs for steps; `g_ftc` integrates once more (the walk never assembles F). A soft
+   check pair (title `~4`) makes `printer.steps` drop the four theorem lines unless
+   F(b)-F(a) prints as the entry's answer: a primitive that jumps inside the interval
+   (`1/(2+cos(x))` on 0..2*pi), an infinite bound, or an endpoint where F is undefined keeps
+   the antiderivative's steps and the answer line only.
 5. **The session is untouched**: no history entry, no Ans, no store. `finish` returns at once
    for a steps job and empties `STEPS` on any failure.
-6. **Six small packs**, each a loader family of its own: CASSTD (`sdiff`), CASSTI (`sint`, the
+6. **Seven small packs**, each a loader family of its own: CASSTD (`sdiff`), CASSTI (`sint`, the
    integral walk driver), CASSTB (`sintb`: integration by parts, resident polynomial division and
    quadratic rationals), CASSTC (`sintc`: trig identities/reductions, `sec^3`/`csc^3` cyclic IBP,
-   radicals/trig-sub, hyperbolics and half-angle sub), CASSTA (`salg`: equations and limits) and
+   radicals/trig-sub, hyperbolics and half-angle sub), CASSTF (`sintd`: the fundamental theorem of a
+   definite integral, loaded once after the walk), CASSTA (`salg`: equations and limits) and
    the screen CASSTV (`stepview`). `sint` checks cheap preconditions (`fits`) before loading
    `sintb` or `sintc` and drops each immediately when done; neither `sintb` nor `sintc` calls
    `g_int`/`g_radical` while live (`sintc` defers heavy checks to `sint.g_apply` after

@@ -4,8 +4,8 @@ Use **microcas-calculator.zip**, the compiled EVO package: **MicroCAS 1.2.0**
 (format `packs-v1`). On a GitHub Release the same file is named
 `microcas-v1.2.0.zip`. Releases before 1.0.2 were named cas-evo
 (`cas-evo-calculator.zip`, `cas-evo-<tag>.zip`); they are the same program.
-It preserves all v1 features with **27 compiled library packs in archive**
-(`CAS*.8mp2`) and **one launcher in RAM** (`CAS.8xpy2`): 28 files, well below the 3.5 MB storage allowance. `archive.json` in the ZIP
+It preserves all v1 features with **28 compiled library packs in archive**
+(`CAS*.8mp2`) and **one launcher in RAM** (`CAS.8xpy2`): 29 files, well below the 3.5 MB storage allowance. `archive.json` in the ZIP
 lists each file's size. Runtime Python heap is a separate, smaller budget.
 
 This replaces the v1 package of 236 compiled libraries. On the EVO, v1 took

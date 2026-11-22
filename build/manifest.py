@@ -86,6 +86,7 @@ MODULES = (
     ('sint',      'CVSINT',    'L',   200,       9),
     ('sintb',     'CVSINTB',   'L',   200,       10),
     ('sintc',     'CVSINTC',   'L',   200,       10),
+    ('sintd',     'CVSINTD',   'L',   60,        3),   # F(b)-F(a) of a definite integral
     ('salg',      'CVSALG',    'L',   190,       7),
     ('stepview',  'CVSVIEW',   'U',   120,       4),   # the steps screen
     ('menu',      'CVMENU',    'U',   170,       7),
@@ -199,6 +200,7 @@ PACKS = (
     ('CASSTI', ('sint',), 'family'),
     ('CASSTB', ('sintb',), 'family'),
     ('CASSTC', ('sintc',), 'family'),
+    ('CASSTF', ('sintd',), 'family'),
     ('CASSTA', ('salg',), 'family'),
     ('CASSTV', ('stepview',), 'family'),
 )

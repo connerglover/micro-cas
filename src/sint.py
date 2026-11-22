@@ -235,8 +235,8 @@ def g_walk(args, ctx):                                          #@L 2
         if r is None or r[1] != K.ZERO:
             raise K.CasError('No steps for this one')
         add(out, title, lhs, (yield R.scoped(NB.g_polish(r[0], x, True))))
-    if not out:
-        raise K.CasError('No steps for this one')
-    add(out, 'Evaluate at the bounds' if len(args) == 4 else 'Answer', call('integrate', args), K.UNDEF)
+    if not out: raise K.CasError('No steps for this one')
+    if args[3:]: yield R.need('sintd').g_ftc(args, out)   # definite: F(b)-F(a), then the value
+    else: add(out, 'Answer', call('integrate', args), K.UNDEF)
     ctx[P.X_APPROX] = 0
     yield K.mk((K.LST,) + tuple(out))

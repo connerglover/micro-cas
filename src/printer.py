@@ -951,6 +951,10 @@ def steps(val, e, ctx, S):                                      #@L 2
             if b != ans:
                 return (R_MSG, 'No steps for this one', None, 0)
             continue
+        if S[k][0] == '~':           # a soft check: the n lines before it stay only when r
+            for i in range(k - int(S[k][1:]) if b != ans else k, k + 1):   # is the answer
+                S[i] = ''
+            continue
         a = '' if t[j] == K.UNDEF else text(t[j], ctx)
         line = ''
         if a is not None and b is not None:
