@@ -140,7 +140,7 @@ def g_apply(act, v, x, used, out, work):                        #@L 2
 def g_walk(args, ctx):                                          #@L 2
     x = args[1] if len(args) > 1 else K.sym('x')
     if len(args) == 3 or K.N[x][0] != K.SYM:
-        raise K.CasError('No steps for this one')
+        raise K.CasError(R.M_NOSTEPS)
     ctx[P.X_MV], IN, NO, M = x, R.need('int'), R.need('norm'), R.MODS
     NB, DF = M['normb'], M['diff']
     S, out, used, work = R.STEPS, [], [x], ['I', args[0], x, 0]
@@ -234,9 +234,9 @@ def g_walk(args, ctx):                                          #@L 2
                     break
                 r = None
         if r is None or r[1] != K.ZERO:
-            raise K.CasError('No steps for this one')
+            raise K.CasError(R.M_NOSTEPS)
         add(out, title, lhs, (yield R.scoped(NB.g_polish(r[0], x, True))))
-    if not out: raise K.CasError('No steps for this one')
+    if not out: raise K.CasError(R.M_NOSTEPS)
     if args[3:]: yield R.need('sintd').g_ftc(args, out)   # definite: F(b)-F(a), then the value
     else: add(out, 'Answer', call('integrate', args), K.UNDEF)
     ctx[P.X_APPROX] = 0

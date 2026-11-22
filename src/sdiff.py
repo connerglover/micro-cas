@@ -29,7 +29,7 @@ def done(out, title, lhs, ctx):                                 #@L 3
     """The end of a walk: the entry's own answer as the last step, and LST(lhs1, rhs1, ...)
     for printer.steps. No title (no walk) or no step is the message 'No steps'."""
     if not title or not out:
-        raise K.CasError('No steps for this one')
+        raise K.CasError(R.M_NOSTEPS)
     add(out, title, lhs, K.UNDEF)
     ctx[P.X_APPROX] = 0                 # a decimal in the input: the lines stay exact
     return K.mk((K.LST,) + tuple(out))
@@ -48,7 +48,7 @@ def g_walk(args, ctx):                                          #@L 2
     if K.N[e][0] == K.EQ:               # implicit: both sides, y a function of x, solve for y'
         y, n = DF.dep(args, x, xs)
         if n > 6:
-            raise K.CasError('No steps for this one')
+            raise K.CasError(R.M_NOSTEPS)
         ctx[P.X_MV] = x
         dy = call('diff', (y, x))
         t = K.N[e]
@@ -70,7 +70,7 @@ def g_walk(args, ctx):                                          #@L 2
         return
     n = K.N[args[2]] if len(args) > 2 else K.N[K.ONE]
     if K.N[x][0] != K.SYM or n[0] != K.NUM or n[2] or n[3] != 1 or not 1 <= n[1] <= 6:
-        raise K.CasError('No steps for this one')
+        raise K.CasError(R.M_NOSTEPS)
     ctx[P.X_MV] = x
     S = R.STEPS
     if n[1] > 1:

@@ -545,7 +545,7 @@ def test_memoryerror_path(env):
     assert txt('tval(1)') == '1'
     assert 'fk_tst' in sys.modules and R.MODS
     for s in ('tmem(x)', 'tcm(x)'):
-        assert ev(s) == ('msg', 'Out of memory', None, 0)
+        assert ev(s) == ('msg', 'Out of memory: restart CAS', None, 0)
         clean()
         assert R.MODS == {} and R.LOADED == []    # evict_all (18.6)
         assert 'fk_tst' not in sys.modules
@@ -570,7 +570,7 @@ def test_generator_frames_dropped_before_the_eviction(env, monkeypatch, exc):
     monkeypatch.setattr(K, 'ESC', esc)
     monkeypatch.setattr(R, 'evict_all', ev_all)
     r = ev('thold(1)')
-    assert r[1] == ('Out of memory' if exc is MemoryError else 'Interrupted')
+    assert r[1] == ('Out of memory: restart CAS' if exc is MemoryError else 'Interrupted')
     ((_, ref),) = [e for e in env.log if e[0] == 'hold']
     assert ref() is None                       # freed by the time go returns
     assert seen == ([True] if exc is MemoryError else [])
@@ -642,10 +642,10 @@ def test_memoryerror_after_the_reset(env, monkeypatch):
     text after the reset still gives the Out of memory record, and evicts (18.6)."""
     assert txt('tval(1)') == '1' and R.MODS
     monkeypatch.setattr(R, 'HIST', FullList(R.HIST))
-    assert ev('2+3') == ('msg', 'Out of memory', None, 0)
+    assert ev('2+3') == ('msg', 'Out of memory: restart CAS', None, 0)
     clean()
     assert R.MODS == {} and R.LOADED == [] and R.ANS == '1'
-    assert ev('1+') == ('msg', 'Out of memory', None, 0)      # a message record's path too
+    assert ev('1+') == ('msg', 'Out of memory: restart CAS', None, 0)      # a message record's path too
     monkeypatch.setattr(R, 'HIST', list(R.HIST))
     assert txt('2+3') == '5' and R.ANS == '5'
 
@@ -1101,7 +1101,7 @@ def test_suspended_parts_and_a_nested_need(heap, env):
     R.evict_all()                                  # again with nothing evictable
     heap.total = 20000
     env.imports.clear()
-    assert ev('xint(x)') == ('msg', 'Out of memory', None, 0)
+    assert ev('xint(x)') == ('msg', 'Out of memory: restart CAS', None, 0)
     assert env.imports.get('fk_xint3') == 1       # never evicted while live, never twice
     clean()
 
@@ -1132,7 +1132,7 @@ def test_trim_between_commands(heap, env, monkeypatch):
 def test_evict_all_after_a_cut_import(heap, env):
     env.src['fk_lpb'] = 'raise MemoryError()\n'
     R.CMDS['tlp'] = ('lp', 'g_x', 1, 1, NOAUTO, ())
-    assert ev('tlp(1)') == ('msg', 'Out of memory', None, 0)
+    assert ev('tlp(1)') == ('msg', 'Out of memory: restart CAS', None, 0)
     assert R.MODS == {} and R.LOADED == [] and 'fk_lp' not in sys.modules
     clean()
 
@@ -1217,9 +1217,9 @@ def test_memoryerror_injection(env, where):
             calls = TEXTCALLS[0] if box is None else box[0]
             clean()
             if calls < k:                              # the command needed fewer than k
-                assert r[1] != 'Out of memory', (s, k)
+                assert r[1] != 'Out of memory: restart CAS', (s, k)
                 break
-            assert r == ('msg', 'Out of memory', None, 0), (s, k, r)
+            assert r == ('msg', 'Out of memory: restart CAS', None, 0), (s, k, r)
             assert R.MODS == {} and R.LOADED == []
             assert 'a' not in R.VARS
             hits += 1
@@ -1243,7 +1243,7 @@ def test_out_of_memory_is_retried_once_without_stale_families(env):
         r = R.go(('eval', '2+3'))
     finally:
         setattr(K, 'mk', orig)
-    assert r == ('msg', 'Out of memory', None, 0)
+    assert r == ('msg', 'Out of memory: restart CAS', None, 0)
     clean()
 
 

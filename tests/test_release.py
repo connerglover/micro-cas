@@ -164,7 +164,7 @@ def test_tight_heap_evicts_clears_and_reloads(app):
 def test_out_of_memory_cleans_and_recovers(app):
     app.total = 0
     result = app.go('integrate(x^2,x,0,1)')
-    assert result[:2] == ('msg', 'Out of memory'), result
+    assert result[:2] == ('msg', 'Out of memory: restart CAS'), result
     app.assert_clean()
     app.total = None
     assert app.go('integrate(x^2,x,0,1)')[1] == '1/3'
@@ -278,7 +278,7 @@ def test_out_of_memory_cleanup_never_raises_when_dir_runs_out(app):
         app.builtins['dir'] = real
         app.observer = None
         app.total = None
-    assert result[:2] == ('msg', 'Out of memory') and calls, result
+    assert result[:2] == ('msg', 'Out of memory: restart CAS') and calls, result
     assert app.go('integrate(x^2,x,0,1)')[1] == '1/3'
     app.assert_clean()
 
@@ -336,7 +336,7 @@ def test_a_menu_without_memory_shows_out_of_memory_and_the_session_goes_on(relea
     app.observer = observe
     app.run('2+3{enter}{f1}{snap:low}{clear}{clear}6*7{enter}{2nd,mode}')
     app.observer = None
-    assert 'Out of memory' in app.snaps['low']
+    assert 'Out of memory: restart CAS' in app.snaps['low']
     assert app.ended == 'quit' and app.get('run', 'ANS') == '42'
     app.assert_clean()
 
@@ -416,7 +416,7 @@ def test_actual_entry_out_of_memory_shows_and_recovers(release_module):
     app.observer = observe
     app.run('2+3{enter}integrate(x^2,x,0,1){enter}{snap:low}{clear}2+3{enter}')
     app.observer = None
-    assert 'Out of memory' in app.snaps['low']
+    assert 'Out of memory: restart CAS' in app.snaps['low']
     assert app.get('run', 'ANS') == '5'
     app.assert_clean()
 
@@ -467,7 +467,7 @@ def test_engine_load_failure_rolls_back_and_the_next_enter_loads_it(release_modu
     run_pack = app.meta['owner'][app.device('run')]
     app.fail = {run_pack: MemoryError('engine')}
     app.run('2+3{enter}{snap:failed}{clear}2+3{enter}')
-    assert 'Out of memory' in app.snaps['failed']
+    assert 'Out of memory: restart CAS' in app.snaps['failed']
     assert app.loads.count(run_pack) == 2           # the half-run module was not reused
     assert app.get('run', 'ANS') == '5'
     app.assert_clean()

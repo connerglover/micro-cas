@@ -159,6 +159,8 @@ def test_loop_region_keeps_bounded_arena():
     assert K.NN - mark < 5
 
 
+@pytest.mark.skipif(not hasattr(__import__('signal'), 'setitimer'),
+                    reason='the time limit needs POSIX signal timers')
 @pytest.mark.parametrize('text', [
     'sum(1/k!,k,0,999)', 'sum(1/(k^2+1),k,1,1000)',
     'sum(1/(k^2+1)+x,k,1,1000)', 'riemann(1/(1+x^2),x,0,1,1000)'])

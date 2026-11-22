@@ -2220,8 +2220,8 @@ meaning. The sections below quote the earlier lowercase spellings where they des
 | `Undefined` | `CasSoft` | `0^-1`, `tan(π/2)`, `ln(0)` | as above. At top level (the root generator returns `None` and `LASTSOFT` is `Undefined`) the message is `undefined` |
 | `CasError` | `Exception` | syntax errors, bad arguments, caps (`Too long to compute`, `Too many terms`, `Number too large`) | aborts the command and shows the message. **Never used for a mathematical result.** |
 | `Cancel` | `BaseException` | the cancel poll | `Interrupted` |
-| `CasMemory` | `BaseException` | `mk` and `need` low-memory checks | `Out of memory` (§18.6) |
-| `MemoryError` | builtin | anywhere | `Out of memory` |
+| `CasMemory` | `BaseException` | `mk` and `need` low-memory checks | `Out of memory: restart CAS` (§18.6) |
+| `MemoryError` | builtin | anywhere | `Out of memory: restart CAS` |
 | `RuntimeError` | builtin | the device depth cap | `Expression too complex` (a bug: the tests should prevent it) |
 | `KeyboardInterrupt` | builtin | `[on]` (if the EVO raises it) | `R.go` resets, then re-raises; the event loop shows `Interrupted` (§16.2) |
 | any other `Exception` | builtin | a bug (`TypeError`, `KeyError`, `OverflowError`, ...) | `Internal error: TypeError`. The session survives; tests fail on any such record. |
@@ -3713,7 +3713,7 @@ CPython: an LRU victim that is live is skipped, and the next one is evicted [M].
 3. Evict every lazy module (every key in `MODS`, including a family whose import was cut short)
    and clear `MODS` and `LOADED`.
 4. `gc.collect()`.
-5. Only then build the record `('msg', 'Out of memory')`. The text is preallocated, so building the
+5. Only then build the record `('msg', 'Out of memory: restart CAS')`. The text is preallocated, so building the
    message allocates almost nothing, and it is never built with the node table still full.
 
 `R.go` follows the same order on every error path: drop references, reset, then build the message

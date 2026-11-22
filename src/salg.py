@@ -41,7 +41,7 @@ def done(out, title, lhs, ctx):                                 #@L 3
     """The end of a walk: the entry's own answer as the last step, and LST(lhs1, rhs1, ...)
     for printer.steps. No title (no walk) or no step is the message 'No steps'."""
     if not title or not out:
-        raise K.CasError('No steps for this one')
+        raise K.CasError(R.M_NOSTEPS)
     add(out, title, lhs, K.UNDEF)
     ctx[P.X_APPROX] = 0                 # a decimal in the input: the lines stay exact
     return K.mk((K.LST,) + tuple(out))

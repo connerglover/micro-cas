@@ -1,4 +1,6 @@
 # Auto detect text files; preserve downloaded assets byte-for-byte.
 * text=auto
+# The installer compares and hashes its manifests byte for byte: LF on every checkout.
+website/** text eol=lf
 website/vendor/* -text -whitespace
 website/fonts/* -text -whitespace

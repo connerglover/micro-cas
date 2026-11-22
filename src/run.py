@@ -247,13 +247,14 @@ F_SOLN = P.F_SOLN   # 16: the result of solve (the printer's sentinel messages)
 F_STEPS = 32        # the last command is one a steps job explains (set by start; read by the UI)
 
 M_INTERRUPTED = 'Interrupted'
-M_OOM = 'Out of memory'
+M_OOM = 'Out of memory: restart CAS'
 M_TOO_COMPLEX = 'Expression too complex'
 M_UNDEFINED = 'Undefined'
 M_INTERNAL = 'Internal error'
 M_TOO_LONG = 'Too long to compute'
 M_NOANS = 'No answer yet'
 M_NOSTORE = 'Not stored'
+M_NOSTEPS = 'No steps; the answer is OK'   # a steps job the walkers cannot explain
 M_MANYANS = 'Too many Ans'
 M_BADNAME = 'Invalid variable name'
 M_CIRC = 'Circular definition'
@@ -465,10 +466,10 @@ def start(job):                                                 #@L 2
         if job[0] != 'eval':             # steps: the entry's input again, in the entry's mode
             FORMINDEX = s
             if HIST[s][2] != R_ANS:      # a message has no working behind it
-                raise K.CasError('No steps for this one')
+                raise K.CasError(M_NOSTEPS)
             s = HIST[s][0]
             if 'ans()' in s:             # Ans has moved on since that entry
-                raise K.CasError('No steps for this one')
+                raise K.CasError(M_NOSTEPS)
         st = []                          # 1. autoclose (FlowCE console_autoclose)
         for ch in s:
             if ch == '(' or ch == '[' or ch == '{':
@@ -629,7 +630,7 @@ def start(job):                                                 #@L 2
                                  1, 6, P.F_NOAUTO, ())
                     code[i] = ('F', '?') + tuple(code[i][2:])
         if job[0] != 'eval' and not STEPS:
-            raise K.CasError('No steps for this one')
+            raise K.CasError(M_NOSTEPS)
         ctx = [1 if FLAGS & F_DEG else 0, None, 0, 0]
         for it in code:                  # the commands of the line
             if it[0] == 'F':

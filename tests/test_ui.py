@@ -118,8 +118,8 @@ def test_decimal_form_hides_approximation_until_exact_returns():
     assert 'F4' not in s.snap('exact')                  # the label alone, at the top right
 
 
-@pytest.mark.parametrize('reason, message', ((0, 'Out of memory'), (1, 'Interrupted'),
-    (2, 'Expression too complex'), (3, 'Display error')))
+@pytest.mark.parametrize('reason, message', ((0, 'Out of memory: restart CAS'),
+    (1, 'Interrupted'), (2, 'Expression too complex'), (3, 'Display error')))
 def test_panic_works_without_ui_or_layout_phase(monkeypatch, reason, message):
     s = KS.run('2/3{enter}x+1')
     u, d = s.mods['ui'], s.mods['draw']
@@ -156,4 +156,4 @@ def test_panic_never_retries_failing_layout(monkeypatch):
 
     monkeypatch.setattr(d, 'layout', failure)
     u.panic(0)
-    assert 'Out of memory' in TD.screen_text() and '2/3' in TD.screen_text()
+    assert 'Out of memory: restart CAS' in TD.screen_text() and '2/3' in TD.screen_text()

@@ -1653,7 +1653,8 @@ def panic(reason):                                             #@L 1
     if R is not None:
         R.sweep()           # a pack cut short by MemoryError would fail every later key
     gc.collect()
-    STATUS = ('Out of memory', 'Interrupted', 'Expression too complex', 'Display error')[reason]
+    STATUS = ('Out of memory: restart CAS', 'Interrupted', 'Expression too complex',
+              'Display error')[reason]
     D.reset()
     C = D.COLORS
     hist = R.HIST if R is not None else []

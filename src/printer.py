@@ -949,7 +949,7 @@ def steps(val, e, ctx, S):                                      #@L 2
         b = ans + ('+C' if e[4] & F_PLUSC else '') if t[j + 1] == K.UNDEF else text(t[j + 1], ctx)
         if not S[k]:
             if b != ans:
-                return (R_MSG, 'No steps for this one', None, 0)
+                return (R_MSG, 'No steps; the answer is OK', None, 0)
             continue
         if S[k][0] == '~':           # a soft check: the n lines before it stay only when r
             for i in range(k - int(S[k][1:]) if b != ans else k, k + 1):   # is the answer

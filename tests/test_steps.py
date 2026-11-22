@@ -15,7 +15,7 @@ import run as R
 import sdiff as SD
 
 
-NONE = 'No steps for this one'
+NONE = 'No steps; the answer is OK'
 
 
 @pytest.fixture(autouse=True)
@@ -515,7 +515,7 @@ def test_enter_still_repeats_an_entry_without_steps():
 
 def test_no_steps_is_shown_in_the_status_row():
     s = KS.run('integrate(e^(-x^2),x){enter}{enter}{snap}')
-    assert s.snaps[0][1].split('\n')[0].startswith('RAD No steps for this one')
+    assert s.snaps[0][1].split('\n')[0].startswith('RAD No steps; the answer is OK')
     assert len(s.mods['run'].HIST) == 1
 
 

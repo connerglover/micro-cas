@@ -73,6 +73,13 @@ them as current.
   `dist/microcas-calculator.zip` 171,291 B, `website.py` 30 verified files, `check_pages.py`
   32 files Cloudflare ready. **Not done:** EVO hardware run of this build; push and tag (wait
   for the user's approval).
+  **Pre-release polish (2026-11-22, after the above):** the memory message reads
+  `Out of memory: restart CAS` (a retry in the same session meets the same split heap; a
+  restart gets one free block back) and the steps message reads `No steps; the answer is OK`
+  (`R.M_NOSTEPS`, shared so CVSINT stays inside its 9 KB budget); both fit the 27-column
+  status row. `.gitattributes` checks `website/` out with LF, so the legacy-record tests pass
+  on Windows, and the three POSIX-timer tests (6 cases) skip where `signal.setitimer` is
+  missing.
 - **Proof-style integration steps & peak-RAM OOM fixes (on `main`, local, 2026-11-21; not pushed,
   not tagged, version still 1.1.1).** User request: improve the steps algorithm so integrals
   (especially integration by parts and other techniques) produce real step-by-step proofs citing

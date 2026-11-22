@@ -291,7 +291,7 @@ def test_panic_without_the_engine():
     assert u.R is None
     TD.reset()
     u.panic(0)
-    assert 'Out of memory' in TD.screen_text() and '1+2' in TD.screen_text()
+    assert 'Out of memory: restart CAS' in TD.screen_text() and '1+2' in TD.screen_text()
     assert TD.OFFSCREEN == [] and TD.OVERDRAW == []
     u.key(45)
     assert u.LINE == '' and u.STATUS == '' and 'Press math' in TD.screen_text()
@@ -320,8 +320,8 @@ def test_entry_loop_recovers_before_the_engine(monkeypatch):
 
     monkeypatch.setattr(TD, 'draw_text', flaky)
     s = KS.run('int({snap:panic}{clear}{snap:after}')
-    assert 'Out of memory' in s.snap('panic') and 'int(' in s.snap('panic')
-    assert 'Press math' in s.snap('after') and 'Out of memory' not in s.snap('after')
+    assert 'Out of memory: restart CAS' in s.snap('panic') and 'int(' in s.snap('panic')
+    assert 'Press math' in s.snap('after') and 'Out of memory: restart CAS' not in s.snap('after')
     assert 'run' not in s.mods and s.offscreen == []
 
 

@@ -173,7 +173,7 @@ cancel, then check that `2+3` still returns `5`.
 | VARS | Ans, stored variables, and functions |
 | Up/down | Up from the edit line scrolls the history; in the history, up/down move between entries (2nd: 5 at a time). `Press up for earlier entries` at the top means older entries are hidden above |
 | Left/right in the history | Left highlights the input, right the answer; a wide answer scrolls first |
-| ENTER on the empty line | After a derivative, integral, limit or solved equation, while the row above the entry reads `ENTER: steps`: show the working step by step (up/down one step, right a page, CLEAR back). The first time in a session takes longer. `No steps for this one` means the method has no steps yet. After any other answer, or after CLEAR dismissed the answer, ENTER repeats the last input |
+| ENTER on the empty line | After a derivative, integral, limit or solved equation, while the row above the entry reads `ENTER: steps`: show the working step by step (up/down one step, right a page, CLEAR back). The first time in a session takes longer. `No steps; the answer is OK` means the method has no steps yet; the answer is unaffected. After any other answer, or after CLEAR dismissed the answer, ENTER repeats the last input |
 | ENTER in the history | Copy the highlighted input or answer into the edit line at the caret |
 | CLEAR in the history | Delete the highlighted entry (input and answer); Ans and variables stay |
 | 2nd ENTER | Recall earlier inputs into the edit line |
@@ -220,8 +220,9 @@ bytes, the steps of nine commands at 189,776 bytes, and 55 diagnostic calculatio
 at 212,000 bytes. Steps need more memory than the answer did: the steps of the
 heaviest integrals may show `Out of memory` where their answers fit. Graphics are stubbed, so
 these are not calculator measurements. **MODE > About MicroCAS** shows the free
-heap, and a calculation that runs out of memory shows `Out of memory`; the next
-command should still work. The 55-case diagnostic program (`CVTEST`) is a
+heap, and a calculation that runs out of memory shows `Out of memory: restart CAS`;
+the next command usually still works, but a long session splits the free memory into
+small pieces, so quit (2nd MODE) and run CAS again to get it back in one piece. The 55-case diagnostic program (`CVTEST`) is a
 developer tool built and run in CI; it is not part of the package.
 
 If CAS fails before drawing its first screen, keep the complete traceback and

@@ -264,6 +264,8 @@ def test_commands_on_giant_powers():
             assert ans(s) == want, s
 
 
+@pytest.mark.skipif(not hasattr(__import__('signal'), 'setitimer'),
+                    reason='the time limit needs POSIX signal timers')
 def test_quotients_by_giant_sums_answer_at_once():
     # normc.dfac once took the base 2 of 2^100000+1 as a polynomial variable of degree 100000;
     # the alarm turns such a hang into a failure (the calculator is about 75 times slower).

@@ -780,6 +780,8 @@ def test_simplify_matches_sympy_and_never_grows():
     assert n > 30
 
 
+@pytest.mark.skipif(not hasattr(__import__('signal'), 'setitimer'),
+                    reason='the time limit needs POSIX signal timers')
 def test_high_degree_denominators_are_not_factored():
     # dfac's factoring is cubic in the degree: past 64 it would take minutes on the calculator
     import signal

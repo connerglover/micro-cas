@@ -10,7 +10,7 @@ manner of FlowCE, without spending the EVO's heap. Branch `steps`.
   result; a chain is shown only once checked.
 - A step is a rule number and its parts, with the math line built only when it is drawn.
 - `enter` on the empty input line opens a scrolling steps page: numbered rule titles with 2D
-  working, the answer last; an input it cannot explain reads "No steps for this one".
+  working, the answer last; an input it cannot explain reads "No steps; the answer is OK".
 
 MicroCAS follows that shape. CalcPlex publishes no source; its page describes the same entry
 (`ENTER: steps` under an answer, `clear` to return).
@@ -126,7 +126,7 @@ anywhere else shows nothing. Derivative lines are identities by construction.
 `tests/test_steps.py` checks every derivative line by evaluating both sides and every integral
 line by differentiating them.
 
-No steps (the status row reads `No steps for this one`): integrals with no elementary
+No steps (the status row reads `No steps; the answer is OK`): integrals with no elementary
 primitive, floor/ceil integrands, systems, inequalities, non-polynomial equations, polynomial
 equations of degree 3 or more that do not factor, limits that need series or one-sided
 analysis, approximate answers, and every other command.
