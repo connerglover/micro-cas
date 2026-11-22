@@ -117,9 +117,10 @@ INTS = ['integrate(x^2+3*x,x)', 'integrate(x*cos(x^2),x)', 'integrate(x*e^x,x)',
         'integrate(sin(ln(x)),x)', 'integrate(1/(x^2*sqrt(x^2+4)),x)', 'integrate(sqrt(4-x^2)/x^2,x)',
         'integrate(sinh(x)^2,x)', 'integrate(1/(2+cos(x)),x)', 'integrate(x*(e^x+e^(-x)),x)',
         'integrate(x*sec(x)^2,x)', 'integrate(1/(x^3+1),x)', 'integrate(sqrt(x)/(1+x),x)']
-ALG_TITLES = ('Partial fractions', 'Split the numerator', 'Complete the square',
-              'Power-reduction', 'Product-to-sum', 'Pythagorean identity',
-              'Trig identity', 'Hyperbolic identity', 'Write as exponentials')
+ALG_TITLES = ('Partial fractions', 'Polynomial division', 'Split the numerator',
+              'Complete the square', 'Power-reduction', 'Product-to-sum',
+              'Pythagorean identity', 'Trig identity', 'Hyperbolic identity',
+              'Write as exponentials')
 
 
 @pytest.mark.parametrize('text', DIFFS)
@@ -222,7 +223,8 @@ def test_integral_methods_are_named():
         'Substitute back', 'Answer']
     assert steps('integrate(1/(x^2*sqrt(x^2+4)),x)')[0] == (
         'Substitution', 'u=1/x,diff(u,x)=-1/x^2')
-    assert titles('integrate(sinh(x)^2,x)')[:3] == ['Write as exponentials', 'Expand', 'Sum rule']
+    assert titles('integrate(sinh(x)^2,x)')[:4] == ['Write as exponentials', 'Constant multiple', 'Expand', 'Sum rule']
+    assert 'Polynomial division' in titles('integrate(x*atan(x),x)')
     assert titles('integrate(1/(2+cos(x)),x)')[:2] == [
         'Half-angle substitution', 'Rewrite the integral']
     assert titles('integrate(x*(e^x+e^(-x)),x)')[:2] == ['Expand', 'Sum rule']

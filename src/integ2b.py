@@ -33,8 +33,17 @@ def g_decompose(f, x):                                          #@L 2
     if not rem:
         yield (polynomial, [])
         return
-    R.need('fact')
-    c, factors, complete = R.MODS['factb'].ufac(denominator)
+    factors = None
+    if len(denominator) == 2:
+        factors = [(PO.pprim(denominator), 1)]
+    elif len(denominator) == 3:
+        disc = denominator[1] * denominator[1] - 4 * denominator[0] * denominator[2]
+        if disc < 0 or 0 < disc < 1000000000 and int(disc ** 0.5 + 0.5) ** 2 != disc:  #@float-ok
+            factors = [(PO.pprim(denominator), 1)]
+    if factors is None:
+        R.need('fact')
+        c, factors, complete = R.MODS['factb'].ufac(denominator)
+        R.drop(('fact',))
     columns = []
     specs = []
     for base, count in factors:

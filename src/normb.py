@@ -21,9 +21,9 @@ def g_polish(e, x=None, drop=False):                            #@L 2
         t = K.N[n]
         if t[0] >= K.FN0 and A.size(t[1]) <= 40:
             arg = R.MODS['norm'].normal(t[1])
-            if A.size(arg) <= A.size(t[1]):
+            if arg != t[1] and A.size(arg) <= A.size(t[1]):
                 replacements[t[1]] = arg
-        if t[0] >= K.COMP:
+        if t[0] >= K.COMP and replacements:
             replacements[n] = A.rebuild(n, replacements)
     e = replacements.get(e, e)
     t = K.N[e]
@@ -48,14 +48,16 @@ def g_iszero(e):                                                #@L 2
         v = A.NO if t[0] == K.CON or t[1] or t[2] else YES
     else:
         try:
-            r = R.MODS['ident'].lnsplit(R.MODS['norm'].normal(e, 1))
+            r = R.MODS['norm'].normal(e, 1)
+            r = R.MODS['ident'].lnsplit(r) if r != K.ZERO else K.ZERO
         except K.CasError:
             r = e
-        if R.MODS['normc'].kinds(r) & 1:
-            x = yield R.MODS['rules'].g_rewrite(r, 'zbasis', 0, BUD)
-            if x is not None:
-                r = x
-        r = R.MODS['norm'].normal(r)
+        if r != K.ZERO:
+            if R.MODS['normc'].kinds(r) & 1:
+                x = yield R.MODS['rules'].g_rewrite(r, 'zbasis', 0, BUD)
+                if x is not None:
+                    r = x
+            r = R.MODS['norm'].normal(r)
         if r == K.ZERO:
             v = YES
         elif not K.HUGE and not R.MODS['normc'].kinds(r) & 2 or A.nprobe(e) == A.NO:

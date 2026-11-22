@@ -20,7 +20,7 @@ def scale(c, f):                                                #@L 3
 
 def g_check(F, rest, f, x):                                      #@L 2
     m = K.NN
-    d = yield R.MODS['diff'].g_deriv(F, x)
+    d = yield R.scoped(R.MODS['diff'].g_deriv(F, x))
     delta = K.add_([d, rest, K.neg_(f)])
     ok = yield R.MODS['normb'].g_iszero(delta)
     K.keep(m, None)
@@ -63,7 +63,7 @@ def g_usub(f, x, depth=0):                                      #@L 2
         if u == x or u == f or K.free_of(u, x) or A.linear(u, x) is not None:
             continue
         m = K.NN
-        du = yield R.MODS['diff'].g_deriv(u, x)
+        du = yield R.scoped(R.MODS['diff'].g_deriv(u, x))
         if du == K.ZERO:
             K.keep(m, None)
             continue
@@ -71,10 +71,10 @@ def g_usub(f, x, depth=0):                                      #@L 2
         q = R.MODS['norm'].normal(q)
         q = A.subst(q, u, temp)
         if K.free_of(q, x):
-            v = yield g_int(q, temp, depth + 1)
+            v = yield R.scoped(g_int(q, temp, depth + 1))
             if v is not None and v[1] == K.ZERO:
                 F = A.subst(v[0], temp, u)
-                good = yield g_check(F, K.ZERO, f, x)
+                good = yield R.scoped(g_check(F, K.ZERO, f, x))
                 if good:
                     USUB[0] = u
                     yield K.keep(m, (F, K.ZERO))

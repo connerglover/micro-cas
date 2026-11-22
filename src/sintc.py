@@ -1,5 +1,6 @@
 #@L 2
 # sint family: trig identities/reductions, radicals/trig-sub, hyperbolics and half-angle sub.
+# Never invokes g_int/int3 while this pack is live; defers heavy checks to sint.
 import node as K
 import alg as A
 import run as R
@@ -54,6 +55,24 @@ def g_trig(v, x, out, work):                                    #@L 2
         op, p = K.N[pairs[0]][0], K.N[pairs[1]]
         if p[0] == K.NUM and not p[2] and p[3] == 1 and 2 <= p[1] <= 12:
             n, b = p[1], pairs[0]
+            if op in (K.SEC, K.CSC) and n == 3:
+                tn = K.fn_(K.TAN if op == K.SEC else K.COT, x)
+                vp = tn if op == K.SEC else K.neg_(tn)
+                ua, vb = (K.sym('u'), K.sym('v')) if x not in (K.sym('u'), K.sym('v')) else (K.sym('p'), K.sym('q'))
+                lhs, isc, sv = SI.call('integrate', (v, x)), SI.call('integrate', (b, x)), SI.mul(b, vp)
+                st2 = SI.mul(b, SI.pw(tn, K.TWO))
+                SI.add(out, 'Choose parts', K.UNDEF, SI.pair(ua, b, SI.call('diff', (vb, x)), SI.pw(b, K.TWO)))
+                SI.add(out, 'Differentiate and integrate', K.UNDEF, SI.pair(SI.call('diff', (ua, x)), sv, vb, vp))
+                SI.add(out, 'Integration by parts', lhs, K.add_([sv, K.neg_(SI.call('integrate', (st2, x)))]))
+                SI.add(out, 'Pythagorean identity', st2, K.add_([v, K.neg_(b)]))
+                SI.add(out, 'Substitute identity', lhs, K.add_([sv, K.neg_(lhs), isc]))
+                SI.add(out, 'Collect the integral', SI.mul(K.TWO, lhs), K.add_([sv, isc]))
+                r0 = K.fn_(K.LN, K.fn_(K.ABS, K.add_([b, tn])))
+                r0 = K.neg_(r0) if op == K.CSC else r0
+                SI.add(out, 'Known integral', isc, r0)
+                SI.add(out, 'Solve for the integral', lhs, K.mul_(K.HALF, [(K.add_([sv, r0]), K.ONE)]))
+                yield True
+                return
             lo = SI.pw(b, K.num(n - 2))
             if op in (K.TAN, K.COT) and n <= 4:
                 SI.prw(out, work, 'Pythagorean identity', v,
@@ -76,7 +95,7 @@ def g_trig(v, x, out, work):                                    #@L 2
     if t[0] == K.MUL:
         for j in range(2, len(t), 2):
             if K.N[t[j]][0] in (K.SIN, K.COS):
-                rw = yield R.MODS['rules'].g_rewrite(v, 'tlin', x, 48)
+                rw = yield R.scoped(R.MODS['rules'].g_rewrite(v, 'tlin', x, 48))
                 if rw is not None and rw != v:
                     rw = NO.normal(rw, 1)
                     if K.N[rw][0] == K.ADD:
@@ -88,7 +107,7 @@ def g_trig(v, x, out, work):                                    #@L 2
 
 
 def g_rad(v, x, used, out, work):                               #@L 2
-    SI, NO, IN = R.MODS['sint'], R.MODS['norm'], R.MODS['int']
+    SI, NO = R.MODS['sint'], R.MODS['norm']
     t = K.N[v]
     for j in range(2, len(t), 2) if t[0] == K.MUL else ():
         q, p = t[j], K.N[t[j + 1]]
@@ -107,26 +126,18 @@ def g_rad(v, x, used, out, work):                               #@L 2
             qw = NO.normal(SI.div(SI.mul(A.subst(other, x, SI.div(K.add_([w, K.neg_(c)]), b)),
                                          SI.pw(w, t[j + 1])), b), 1)
             if K.free_of(qw, x):
-                r = yield R.scoped(IN.g_int(qw, w, 1))
-                if r is not None and r[1] == K.ZERO:
-                    SI.psub(out, work, used, v, x, w, q, b, qw, A.subst(r[0], w, q))
-                    yield True
-                    return
+                yield ('rad', 0, w, q, b, qw, 0)
+                return
         if a == K.ZERO or K.V[a] or K.V[b] or K.V[c]:
             continue
         if b != K.ZERO:
-            r = yield R.scoped(R.need('int3').g_radical(v, x, 0))
-            R.drop(('int3',))
-            if r is not None and r[1] == K.ZERO:
-                w, sh = SI.fresh(v, used), SI.div(b, SI.mul(K.TWO, a))
-                u = K.add_([x, sh])
-                d = NO.normal(K.add_([c, K.neg_(SI.div(SI.pw(b, K.TWO), SI.mul(K.num(4), a)))]))
-                SI.add(out, 'Complete the square', q, K.add_([SI.mul(a, SI.pw(u, K.TWO)), d]))
-                qw = SI.mul(NO.normal(A.subst(other, x, K.add_([w, K.neg_(sh)])), 1),
-                            SI.pw(K.add_([SI.mul(a, SI.pw(w, K.TWO)), d]), t[j + 1]))
-                SI.psub(out, work, used, v, x, w, u, K.ONE, qw, r[0])
-                yield True
-                return
+            w, sh = SI.fresh(v, used), SI.div(b, SI.mul(K.TWO, a))
+            u = K.add_([x, sh])
+            d = NO.normal(K.add_([c, K.neg_(SI.div(SI.pw(b, K.TWO), SI.mul(K.num(4), a)))]))
+            qw = SI.mul(NO.normal(A.subst(other, x, K.add_([w, K.neg_(sh)])), 1),
+                        SI.pw(K.add_([SI.mul(a, SI.pw(w, K.TWO)), d]), t[j + 1]))
+            yield ('rad', 1, w, u, K.ONE, qw, (q, K.add_([SI.mul(a, SI.pw(u, K.TWO)), d])))
+            return
         av, cv = A.nev(a), A.nev(c)
         if av < 0 and cv <= 0:
             continue
@@ -142,29 +153,19 @@ def g_rad(v, x, used, out, work):                               #@L 2
             u = SI.mul(k, x)
             qw = NO.normal(SI.div(other, SI.mul(SI.pw(K.neg_(a), K.HALF),
                                                 SI.pw(K.add_([K.ONE, K.neg_(SI.pw(w, K.TWO))]), K.HALF))))
-            r = yield R.scoped(IN.g_int(qw, w, 1))
-            if r is not None and r[1] == K.ZERO:
-                SI.psub(out, work, used, v, x, w, u, k, qw, A.subst(r[0], w, u))
-                yield True
-                return
+            yield ('rad', 0, w, u, k, qw, 0)
+            return
         if deg == 0 or (deg == 2 and (p[1] == -1 or av < 0)):
-            r = yield R.scoped(R.need('int3').g_radical(v, x, 0))
-            R.drop(('int3',))
-            if r is not None and r[1] == K.ZERO:
-                w = SI.fresh(v, used)
-                used.append(w)
-                sc = SI.pw(c if cv > 0 else K.neg_(c), K.HALF)
-                rr = NO.normal(SI.div(sc, SI.pw(a if av > 0 else K.neg_(a), K.HALF)))
-                fn = (K.fn_(K.SIN, w), K.fn_(K.COS, w), K.fn_(K.COS, w)) if av < 0 else (
-                     (K.fn_(K.TAN, w), SI.pw(K.fn_(K.SEC, w), K.TWO), K.fn_(K.SEC, w)) if cv > 0 else
-                     (K.fn_(K.SEC, w), SI.mul(K.fn_(K.SEC, w), K.fn_(K.TAN, w)), K.fn_(K.TAN, w)))
-                sub, dx, sr = SI.mul(rr, fn[0]), SI.mul(rr, fn[1]), SI.mul(sc, fn[2])
-                qw = NO.normal(SI.mul(SI.mul(A.subst(other, x, sub), SI.pw(sr, K.num(p[1]))), dx))
-                SI.add(out, 'Trig substitution', K.UNDEF, SI.pair(x, sub, SI.call('diff', (x, w)), dx))
-                SI.add(out, 'Rewrite the integral', SI.call('integrate', (v, x)), SI.call('integrate', (qw, w)))
-                work += ['B', r[0], v, x, 'I', qw, w, 0]
-                yield True
-                return
+            w = SI.fresh(v, used)
+            sc = SI.pw(c if cv > 0 else K.neg_(c), K.HALF)
+            rr = NO.normal(SI.div(sc, SI.pw(a if av > 0 else K.neg_(a), K.HALF)))
+            fn = (K.fn_(K.SIN, w), K.fn_(K.COS, w), K.fn_(K.COS, w)) if av < 0 else (
+                 (K.fn_(K.TAN, w), SI.pw(K.fn_(K.SEC, w), K.TWO), K.fn_(K.SEC, w)) if cv > 0 else
+                 (K.fn_(K.SEC, w), SI.mul(K.fn_(K.SEC, w), K.fn_(K.TAN, w)), K.fn_(K.TAN, w)))
+            sub, dx, sr = SI.mul(rr, fn[0]), SI.mul(rr, fn[1]), SI.mul(sc, fn[2])
+            qw = NO.normal(SI.mul(SI.mul(A.subst(other, x, sub), SI.pw(sr, K.num(p[1]))), dx))
+            yield ('rad', 1, w, sub, 0, qw, ('Trig substitution', K.UNDEF, SI.pair(x, sub, SI.call('diff', (x, w)), dx)))
+            return
     hyp, ang, funcs = [], None, []
     for n in A.postorder(v):
         z = K.N[n]
@@ -183,20 +184,8 @@ def g_rad(v, x, used, out, work):                               #@L 2
             ep, em = SI.pw(K.E, z[1]), SI.pw(K.E, K.neg_(z[1]))
             s, c = K.add_([ep, K.neg_(em)]), K.add_([ep, em])
             new.append(SI.div(s, c) if z[0] == K.TANH else K.mul_(K.HALF, [(s if z[0] == K.SINH else c, K.ONE)]))
-        rw = A.subst(v, tuple(hyp), tuple(new))
-        chk = yield R.scoped(IN.g_int(rw, x, 1))
-        if chk is not None and chk[1] == K.ZERO:
-            SI.add(out, 'Write as exponentials', v, rw)
-            try:
-                ex = NO.normal(rw, 1)
-            except K.CasError:
-                ex = rw
-            if ex != rw and K.N[ex][0] == K.ADD:
-                SI.add(out, 'Expand', SI.call('integrate', (rw, x)), SI.call('integrate', (ex, x)))
-                rw = ex
-            work += ['I', rw, x, 0]
-            yield True
-            return
+        yield ('hyp', A.subst(v, tuple(hyp), tuple(new)))
+        return
     ab = A.linear(ang, x) if ang else None
     if ab is not None and ab[0] != K.ZERO:
         w = SI.fresh(v, used)
@@ -209,14 +198,8 @@ def g_rad(v, x, used, out, work):                               #@L 2
                         SI.pw(cs if op == K.SEC else sn, K.MONE) if op in (K.SEC, K.CSC) else
                         sn if op == K.SIN else cs)
         if K.free_of(q, x):
+            u = K.fn_(K.TAN, K.mul_(K.HALF, [(ang, K.ONE)]))
             q = NO.normal(K.mul_(K.TWO, [(q, K.ONE), (ab[0], K.MONE), (den, K.MONE)]))
-            r = yield R.scoped(IN.g_int(q, w, 1))
-            if r is not None and r[1] == K.ZERO:
-                used.append(w)
-                back = K.fn_(K.TAN, K.mul_(K.HALF, [(ang, K.ONE)]))
-                SI.add(out, 'Half-angle substitution', w, back)
-                SI.add(out, 'Rewrite the integral', SI.call('integrate', (v, x)), SI.call('integrate', (q, w)))
-                work += ['B', A.subst(r[0], w, back), v, x, 'I', q, w, 0]
-                yield True
-                return
+            yield ('rad', 0, w, u, 0, q, ('Half-angle substitution', w, u))
+            return
     yield False

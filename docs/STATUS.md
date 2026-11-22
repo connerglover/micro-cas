@@ -7,48 +7,64 @@ them as current.
 
 ## Current delivery
 
-- **Proof-style integration steps (on `main`, local, 2026-11-21; not pushed, not tagged, version
-  still 1.1.1).** User request: improve the steps algorithm so integrals (especially integration by
-  parts and other techniques) produce real step-by-step proofs citing each rule rather than
-  printing a single technique name followed by the answer, while keeping memory consumption as low
-  as possible. Previously 94 of 127 classic calculus integrals gave <= 2 steps (a black-box dump +
-  Answer). Rewritten as a proof-building walk across three small on-demand family packs:
-  `CASSTI` (`src/sint.py`, 4,606 B: linearity, bare elementary table, linear substitution
-  `u=a*x+b, diff(u,x)=a`, u-sub with `diff(u,x)` and non-colliding nested variables, partial
-  fractions, `integ3c` changes of variable, expand, cheap preconditions `fits`), `CASSTB`
-  (`src/sintb.py`, 5,183 B: integration by parts with `Choose parts`, `Differentiate and
-  integrate`, `Integration by parts` `u*v - int(v*du)` recursing into the remainder; cyclic IBP
-  for `e^(ax+b)*sin/cos(cx+d)` and `sec^3`/`csc^3` with `Collect the integral` / `Solve for the
-  integral`; rational quadratics with `Split the numerator`, `Complete the square`, `Reduction
-  formula`), and `CASSTC` (`src/sintc.py`, 5,138 B: trig `tan/cot/tanh`, `Power-reduction`,
-  `Product-to-sum`, `Pythagorean identity`, `Reduction formula`, linear-radical sub, quadratic
-  radical complete-the-square shift and `Trig substitution` `x=r*sin/tan/sec(u)`, `Write as
-  exponentials` + `Expand`, `Half-angle substitution` `u=tan(arg/2)` + rewrite + solve in `u`).
-  `sint` drops `sintb`, `sintc`, `int2b`/`int2`/`fact`, `int3`, and `int3b` immediately after each
-  use so strategy packs are never simultaneously resident. Also: `sdiff.py` decomposes logarithmic
-  differentiation (`diff(b^p,x) = b^p*diff(p*ln(b),x)`), and `stepview.py` breaks wide
-  multi-assignment lines at top-level `,` before `=`. On the 127 classic integrals, only the 9
-  axiomatic elementary forms (`x^3`, `1/x`, `sqrt(x)`, `1/sqrt(x)`, `2^x`, `sec(x)`, `csc(x)`,
-  `1/(x^2+1)`, `1/sqrt(1-x^2)`) remain 2-step; all other 118 produce full multi-step proofs.
-  `tests/test_steps.py` expanded (80 tests, verifying every definition derivative, algebraic/trig
-  identity, and integral identity via SymPy); `build/micro_smoke.py` `STEPS_CASES` tightened
-  (`x*e^x` >= 5 steps, `1/(2+cos(x))` >= 9 steps); `docs/INSTALL.md`, `docs/notes/STEPS.md`,
-  `AGENTS.md`, `tests/test_archive_release.py` updated for 27 packs + CAS (28 files).
-  **Evidence** (host and pinned 1f37194 native runtime under WSL, not hardware): lint, framelint,
-  source tier 4,723 passed (`--strict-depth`, not slow), bundled tier 4,723 passed,
-  `check_release.py` 8/8, archive 28 files 224,958 B (was 26 files 212,222 B), 86 archive tests,
-  every 32-bit `build.yml` gate (startup 95,000: 27,344 B free; `ui` 173,360 shed: 63,232 B;
-  `ui_edit` 173,360: 59,664 B; `ui_calculus` 189,776 / 185,680: 72,288 / 68,256 B; `ui_definite`
-  177,456; `ui_steps` 189,776 and 193,872; `probe` 212,000: 55/55, 59,216 B final), `cas64`
-  500,000 all suites + 55/55. **Memory sweep (`cas32`):** `ui_steps` passes at every 1,000-byte
-  step from **176,000 B to 194,000 B** (6 KB lower than v1.1.1's 182,000 B floor), and a 12-case
-  hard integral stress test (`x^3*e^x`, `e^(3*x)*sin(2*x)`, `sec(x)^3`, `x^2*ln(x)`, `x*atan(x)`,
-  `sin(x)^3`, `tan(x)^3`, `(2*x+3)/(x^2+2*x+5)`, `1/(x^3+1)`, `sqrt(4*x^2+1)`,
-  `1/sqrt(x^2+2*x+5)`, `sinh(x)^2`) passes 12/12 at both 189,776 B and 185,680 B. TIVarsLib
-  packaging: `package_archive.mjs` (28 objects, 227,902 B), `archive_zip.py`
-  (`dist/microcas-calculator.zip`, 167,330 B); Windows Node installer tests 26 passed (the 4
-  failures are the pre-existing Windows CRLF `website/legacy-*.json` checks). Not run: EVO
-  hardware, `build/website.py`.
+- **Proof-style integration steps & peak-RAM OOM fixes (on `main`, local, 2026-11-21; not pushed,
+  not tagged, version still 1.1.1).** User request: improve the steps algorithm so integrals
+  (especially integration by parts and other techniques) produce real step-by-step proofs citing
+  each rule rather than printing a single technique name followed by the answer, while keeping
+  memory consumption as low as possible. Previously 94 of 127 classic calculus integrals gave <= 2
+  steps (a black-box dump + Answer). Rewritten as a proof-building walk across three small
+  on-demand family packs:
+  `CASSTI` (`src/sint.py`, 4,982 B: linearity, bare elementary forms with direct primitives for
+  `1/x`, `1/(x^2+1)`, `1/sqrt(1-x^2)`, linear substitution `u=a*x+b, diff(u,x)=a`, u-sub with
+  `diff(u,x)` and non-colliding nested variables, partial fractions, `integ3c` changes of variable,
+  expand, deferred `g_apply` finalization, cheap preconditions `fits`), `CASSTB` (`src/sintb.py`,
+  5,825 B: integration by parts with `Choose parts`, `Differentiate and integrate`, `Integration
+  by parts` `u*v - int(v*du)` recursing into the remainder; cyclic IBP for
+  `e^(ax+b)*sin/cos(cx+d)` with `Collect the integral` / `Solve for the integral`; resident
+  `Polynomial division` via `poly.pdivrem`; rational quadratics with `Split the numerator`,
+  `Complete the square`, `Reduction formula`), and `CASSTC` (`src/sintc.py`, 5,133 B: trig
+  `tan/cot/tanh`, `Power-reduction`, `Product-to-sum`, `Pythagorean identity`, `sec^3`/`csc^3`
+  cyclic IBP, `Reduction formula`, linear-radical sub, quadratic radical complete-the-square shift
+  and `Trig substitution` `x=r*sin/tan/sec(u)`, `Write as exponentials`, `Half-angle substitution`
+  `u=tan(arg/2)` + rewrite + solve in `u`).
+  **Hardware feedback & peak-RAM fixes:** On a physical TI-84 EVO running commit `83acf70`, a
+  5-integral session passed 4/5 (`x^2*e^x`, `e^(3*x)*sin(2*x)`, `(2*x+3)/(x^2+2*x+5)`,
+  `sqrt(4*x^2+1)`) and hit `Out of memory` on #3 (`integrate(x*atan(x),x)`). Root causes diagnosed
+  on `cas32` and fixed:
+  1. `integ2b.g_decompose` loaded `CASFAC` (7.5 KB) unconditionally even for linear or
+     irreducible-quadratic denominators (`x^2+1`, `x^2+2*x+5`) while `CASIN3` was live during
+     `eval`; it now skips `fact` for degree-1 and Q-irreducible degree-2 denominators and drops
+     `fact` immediately after `ufac`.
+  2. `sintb` and `sintc` never call `g_int`/`g_radical` (and avoid `g_table`/`g_check` for
+     elementary IBP and `sec^3`/`csc^3` primitives) while live: `sintb` performs `Polynomial
+     division` (`x^2/(x^2+1) = 1 - 1/(x^2+1)`) using resident `poly.pdivrem` without loading
+     `CASIN2`/`CASIN2B`/`CASFAC`, and `sintc` defers `g_int`/`int3.g_radical` checks to
+     `sint.g_apply` after `R.drop(('sintc',))`.
+  3. `integ.g_check`, `integ.g_usub`, and `sint`/`sintb`/`sintc` wrap `g_deriv`/`g_polish`/
+     `g_rewrite`/`g_int`/`g_check` calls in `R.scoped(...)`, `diff.g_deriv` simplifies
+     `diff(ln(abs(u)),x)` directly to `u'/u`, and `normb.g_polish`/`normb.g_iszero` avoid
+     importing `CASAX` (6.9 KB) on no-op polishes or expressions that already normalize to zero.
+  Also: `sdiff.py` decomposes logarithmic differentiation (`diff(b^p,x) = b^p*diff(p*ln(b),x)`),
+  and `stepview.py` breaks wide multi-assignment lines at top-level `,` before `=`. On the 127
+  classic integrals, only the 9 axiomatic elementary forms remain 2-step; all other 118 produce
+  full multi-step proofs. `tests/test_steps.py` (80 tests), `build/micro_smoke.py`,
+  `docs/INSTALL.md`, `docs/notes/STEPS.md`, `AGENTS.md`, `tests/test_archive_release.py` updated
+  for 27 packs + CAS (28 files).
+  **Evidence** (host and pinned 1f37194 native runtime under WSL, not hardware re-test): lint,
+  framelint, source tier 4,722 + `test_shrink.py` 28/28 + 299 targeted (`shrink`, `steps`, `diff`,
+  `int*`) (`--strict-depth`, not slow), bundled tier 4,723 passed (`--strict-depth --bundled`),
+  `check_release.py` 8/8, archive 28 files 226,315 B (512 B launcher in RAM), 86 archive tests,
+  every 32-bit `build.yml` gate (startup 95,000: 27,360 B free; `ui` 173,360; `ui_edit` 173,360;
+  `ui_calculus` 189,776 and 185,680; `ui_definite` 177,456; `ui_steps` 189,776 and 193,872;
+  `probe` 212,000: 55/55), `cas64` 500,000 all suites + 55/55. **Memory sweep (`cas32`):**
+  `ui_steps` passes at every 2,000-byte step from **170,000 B to 194,000 B** (12 KB lower than
+  v1.1.1's 182,000 B floor); all 5 user test integrals pass isolated down to **164,000 B** and
+  all 5 back-to-back in one session at **173,360 B** (13,904 B free at end), 177,456 B, and
+  182,000 B; the 12-case hard integral stress suite passes **12/12** at both 173,360 B and
+  185,680 B. Packaging & site: `package_archive.mjs` (28 objects, 229,259 B), `archive_zip.py`
+  (`dist/microcas-calculator.zip`, 168,320 B), `build/website.py` and `check_pages.py` (32 files,
+  Cloudflare ready), served locally at `http://localhost:4173`. **Remaining external step:**
+  re-install from `http://localhost:4173` and re-test the 5 integrals on the physical TI-84 EVO.
 - **v1.1.1 (on `main`, 2026-11-16; tagged at the user's request): integrals that came back
   unevaluated.** User report: a harder integral often returns as typed; is it memory, and
   would clearing memory between steps help? **Not memory.** On the pinned 1f37194 runtime a

@@ -47,12 +47,16 @@ MicroCAS follows that shape. CalcPlex publishes no source; its page describes th
 5. **The session is untouched**: no history entry, no Ans, no store. `finish` returns at once
    for a steps job and empties `STEPS` on any failure.
 6. **Six small packs**, each a loader family of its own: CASSTD (`sdiff`), CASSTI (`sint`, the
-   integral walk driver), CASSTB (`sintb`: integration by parts and quadratic rationals), CASSTC
-   (`sintc`: trig identities/reductions, radicals/trig-sub, hyperbolics and half-angle sub),
-   CASSTA (`salg`: equations and limits) and the screen CASSTV (`stepview`). `sint` checks cheap
-   preconditions (`fits`) before loading `sintb` or `sintc` and drops each immediately when done,
-   so `CASSTB` and `CASSTC` are never resident simultaneously and never sit beside `CASIN2B` /
-   `CASFAC` during partial fractions; with one merged pack for everything, peak RAM was much higher.
+   integral walk driver), CASSTB (`sintb`: integration by parts, resident polynomial division and
+   quadratic rationals), CASSTC (`sintc`: trig identities/reductions, `sec^3`/`csc^3` cyclic IBP,
+   radicals/trig-sub, hyperbolics and half-angle sub), CASSTA (`salg`: equations and limits) and
+   the screen CASSTV (`stepview`). `sint` checks cheap preconditions (`fits`) before loading
+   `sintb` or `sintc` and drops each immediately when done; neither `sintb` nor `sintc` calls
+   `g_int`/`g_radical` while live (`sintc` defers heavy checks to `sint.g_apply` after
+   `R.drop(('sintc',))`), so `CASSTB` and `CASSTC` are never resident simultaneously and never sit
+   beside `CASIN2B` / `CASFAC` / `CASIN3`.
+   Caps: 28 steps (`sint.MAXSTEPS`), 560 nodes in the table when a walk stops, 150 characters per
+   line and 2,400 in all (a line past a cap keeps its title).
 7. **The screen** (`stepview.view`, a modal page like the menus) lays out only the steps on
    the screen with the engine-free `draw.mlayout` (the history-input layout and its cache) and
    keeps no layout of its own. A line too wide for one row is cut at its `=`, and a side still
@@ -104,7 +108,7 @@ is not done here; it is a decision for a later change.
 | command | module | rules shown |
 | --- | --- | --- |
 | `diff` | `sdiff` | Sum rule, Constant multiple, Product rule, Quotient rule, Power rule, Chain rule, Known derivative, Logarithmic differentiation (`diff(b^p, x) = b^p*diff(p*ln(b), x)` then recurses into `p*ln(b)`); an order above 1 is one line per derivative (up to 6); an equation (implicit differentiation): Differentiate both sides, Chain rule: y depends on x, Solve for the derivative, then Differentiate again per further order |
-| `integrate` | `sint`, `sintb`, `sintc` | Proof-style decomposition: Integral of a constant, Constant multiple, Sum rule, Power rule, Known integral (bare elementary forms only), Linear substitution (`u=a*x+b, diff(u,x)=a`), u-Substitution (`u=g(x), diff(u,x)=g'(x)` with fresh nested variables `u, w, t, s, p, q, r, z`), Integration by parts (`Choose parts`, `Differentiate and integrate`, `Integration by parts` `u*v - int(v*du)` recursing into the remainder; cyclic IBP for `e^(ax+b)*sin/cos(cx+d)` and `sec^3`/`csc^3` with `Substitute into first` / `Substitute identity`, `Collect the integral`, `Solve for the integral`), Rational quadratics (`Split the numerator`, `Complete the square`, `Reduction formula`), Trig identities (`tan/cot/tanh` rewrite, `Power-reduction`, `Product-to-sum`, `Pythagorean identity`, `Reduction formula`), Radicals (linear radical sub, quadratic complete-the-square shift, `Trig substitution` `x=r*sin/tan/sec(u)`), `Write as exponentials` + `Expand`, `Half-angle substitution` `u=tan(arg/2)` + rewrite + solve in `u`, `Partial fractions` (then its terms one by one), `integ3c` changes of variable, `Expand`; then `Answer` (`+C`) or `Evaluate at the bounds` |
+| `integrate` | `sint`, `sintb`, `sintc` | Proof-style decomposition: Integral of a constant, Constant multiple, Sum rule, Power rule, Known integral (bare elementary forms only), Linear substitution (`u=a*x+b, diff(u,x)=a`), u-Substitution (`u=g(x), diff(u,x)=g'(x)` with fresh nested variables `u, w, t, s, p, q, r, z`), Integration by parts (`Choose parts`, `Differentiate and integrate`, `Integration by parts` `u*v - int(v*du)` recursing into the remainder; cyclic IBP for `e^(ax+b)*sin/cos(cx+d)` and `sec^3`/`csc^3` with `Substitute into first` / `Substitute identity`, `Collect the integral`, `Solve for the integral`), `Polynomial division` (resident via `poly.pdivrem`), Rational quadratics (`Split the numerator`, `Complete the square`, `Reduction formula`), Trig identities (`tan/cot/tanh` rewrite, `Power-reduction`, `Product-to-sum`, `Pythagorean identity`, `Reduction formula`), Radicals (linear radical sub, quadratic complete-the-square shift, `Trig substitution` `x=r*sin/tan/sec(u)`), `Write as exponentials`, `Half-angle substitution` `u=tan(arg/2)` + rewrite + solve in `u`, `Partial fractions` (then its terms one by one), `integ3c` changes of variable, `Expand`; then `Answer` (`+C`) or `Evaluate at the bounds` |
 | `solve` | `salg` | Move all terms to one side, Multiply by the denominator, Isolate the variable term / Divide both sides, Factor / A factor is zero, Standard form / Read off a, b, c / Quadratic formula / Discriminant / With these numbers / And with the other sign |
 | `limit` | `salg` | Direct substitution, L'Hopital's rule (0/0 and oo/oo, at most three times) |
 

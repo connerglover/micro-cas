@@ -18,17 +18,14 @@ M_ARG = 'Invalid argument'
 
 def variables(e):                                              #@L 3
     # Call heads are names, not independent variables.
-    nodes = A.postorder(e)
-    heads = []
+    nodes, heads, names, out = A.postorder(e), [], [], []
     for n in nodes:
         if K.N[n][0] == K.CALL:
             heads.append(K.N[n][1])
-    names = []
     for n in nodes:
         if K.N[n][0] == K.SYM and n not in heads:
             names.append((K.N[n][1], n))
     names.sort()
-    out = []
     for name, n in names:
         out.append(n)
     return out
@@ -39,8 +36,7 @@ def product(t, d):                                             #@L 3
     # for constant powers. General exponents use logarithmic differentiation.
     out = []
     for j in range(2, len(t), 2):
-        b, p = t[j], t[j + 1]
-        db, dp = d[b], d[p]
+        b, p, db, dp = t[j], t[j + 1], d[t[j]], d[t[j + 1]]
         if db == K.ZERO and dp == K.ZERO:
             continue
         pairs = []
@@ -87,10 +83,12 @@ def g_deriv(e, x):                                              #@L 2
             r = product(t, d)
         elif op in DT:
             if d[t[1]] != K.ZERO:
-                env = [0] * P.NSLOT
-                env[P.WSLOT['U'][0]] = t[1]
-                template = P.inst(P.tcode(DT[op]), env)
-                r = K.mul_(K.ONE, [(d[t[1]], K.ONE), (template, K.ONE)])
+                if op == K.LN and K.N[t[1]][0] == K.ABS:
+                    r = K.mul_(K.ONE, [(d[K.N[t[1]][1]], K.ONE), (K.N[t[1]][1], K.MONE)])
+                else:
+                    env = [0] * P.NSLOT
+                    env[P.WSLOT['U'][0]] = t[1]
+                    r = K.mul_(K.ONE, [(d[t[1]], K.ONE), (P.inst(P.tcode(DT[op]), env), K.ONE)])
         elif op == K.CALL and K.N[t[1]][1] in ('integrate', 'int') and len(t) in (4, 6):
             f, v = t[2], t[3]
             if K.N[v][0] != K.SYM:
