@@ -228,14 +228,27 @@ STEPS_CASES = (
     ('2+3', '5', 0),
 )
 
+# The integrals of the 2026-11-21 EVO hardware session, back to back with their steps opened
+# (docs/STATUS.md): 83acf70 ran out of memory on the third, bb64b1c passed all five on the EVO
+# and on cas32 at 173,360 B with 13,904 B free at the end. A peak-RAM regression in a walk, or
+# memory a steps job leaves behind for the next command, fails here before it reaches a user.
+SESSION_CASES = (
+    ('integrate(x^2*e^x,x)', 'x^2*e^x-2*x*e^x+2*e^x', 8),
+    ('integrate(e^(3*x)*sin(2*x),x)', 'e^(3*x)*(3*sin(2*x)-2*cos(2*x))/13', 8),
+    ('integrate(x*atan(x),x)', 'x^2*atan(x)/2-x/2+atan(x)/2', 8),
+    ('integrate((2*x+3)/(x^2+2*x+5),x)', 'atan((x+1)/2)/2+ln(abs(x^2+2*x+5))', 13),
+    ('integrate(sqrt(4*x^2+1),x)', 'x*sqrt(4*x^2+1)/2+ln(4*abs(2*x+sqrt(4*x^2+1)))/4', 13),
+    ('2+3', '5', 0),
+)
 
-def steps_ui(names):
-    """Type each STEPS_CASES command, open its steps and record len(R.STEPS) on the screen."""
+
+def steps_ui(names, cases=STEPS_CASES, marker='UI STEPS'):
+    """Type each case's command, open its steps and record len(R.STEPS) on the screen."""
     sys.path.insert(0, str(ROOT / 'tests/support'))
     import keyscript
     keys = []
     watch = []
-    for command, _, n in STEPS_CASES:
+    for command, _, n in cases:
         keys.extend(keyscript.parse(command + '{enter}'))
         if n:
             keys.extend(keyscript.parse('{enter}'))
@@ -272,12 +285,13 @@ assert len(SEEN)==len(least),SEEN
 for got,want in zip(SEEN,least):
  assert got>=want,('steps missing',SEEN,least)
 assert getattr(CAS.R,{steps})==[]
-print('UI STEPS PASS: %d commands, %d with steps; normal quit' % (len(expected), len(SEEN)))
+print({done} % (len(expected), len(SEEN)))
 '''.format(keys=repr(tuple(keys)), watch=repr(tuple(watch)),
            run=repr(names.get('R', 'R')), steps=repr(names.get('STEPS', 'STEPS')),
            hist=repr(names.get('HIST', 'HIST')),
-           expected=repr(tuple(value for _, value, _ in STEPS_CASES)),
-           least=repr(tuple(n for _, _, n in STEPS_CASES if n)))
+           expected=repr(tuple(value for _, value, _ in cases)),
+           least=repr(tuple(n for _, _, n in cases if n)),
+           done=repr(marker + ' PASS: %d commands, %d with steps; normal quit'))
 
 
 PROBE = '''# Import the unchanged self-contained release probe; auto-advance pages.
@@ -349,6 +363,7 @@ def prepare(dist, output, archive=None):
         'ui_definite.py': calculus_ui(names, DEFINITE_CASES, 'UI DEFINITE'),
         'ui_edit.py': edit_ui(names),
         'ui_steps.py': steps_ui(names),
+        'ui_steps_session.py': steps_ui(names, SESSION_CASES, 'UI STEPS SESSION'),
     }
     for name, source in scripts.items():
         ast.parse(source, filename=name, feature_version=(3, 4))
@@ -399,6 +414,7 @@ def main(argv=None):
     parser.add_argument('--heap', type=int, default=512000,
                         help='native MicroPython heap bytes (default 512000 = 500 KiB)')
     parser.add_argument('--suite', choices=('all', 'ui', 'ui_calculus', 'ui_definite', 'ui_edit', 'ui_steps',
+                                                'ui_steps_session',
                                                 'probe', 'startup'),
                         default='all')
     args = parser.parse_args(argv)
@@ -408,7 +424,8 @@ def main(argv=None):
     print('Prepared ' + str(output))
     print('Not an EVO emulator; native object sizes and limits differ, especially on 64-bit hosts.')
     print('No framebuffer is allocated. Each script runs in its own process.')
-    scripts = (('ui.py', 'ui_calculus.py', 'ui_definite.py', 'ui_edit.py', 'ui_steps.py', 'probe.py')
+    scripts = (('ui.py', 'ui_calculus.py', 'ui_definite.py', 'ui_edit.py', 'ui_steps.py',
+                'ui_steps_session.py', 'probe.py')
                if args.suite == 'all' else
                (args.suite + '.py',))
     executable = args.run or 'micropython'

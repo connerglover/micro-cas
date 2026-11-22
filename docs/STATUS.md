@@ -70,7 +70,12 @@ them as current.
   steps back to back in one session, 5/5 (was 4/5 on `83acf70`). Prepared as **1.2.0**
   (`build/manifest.py`, `src/menu.py`, `docs/INSTALL.md` and the two tests that repeat it); only
   packs were added since v1.1.1 (CASSTB, CASSTC), so `website/legacy-*.json` is unchanged. Not
-  pushed or tagged.
+  pushed or tagged. **New native gate `ui_steps_session`** (`build/micro_smoke.py`
+  `SESSION_CASES`, `build.yml` at 173,360 and 177,456): those five integrals typed and their steps
+  opened and paged back to back, each with at least its host step count. Generated and
+  unit-tested on the host (`tests/test_micro_smoke.py`); **not yet run on cas32**: the WSL
+  distribution holding the pinned runtimes was missing on 2026-11-21, so the gate rests on the
+  earlier cas32 measurement of the same sequence (13,904 B free at 173,360).
 - **v1.1.1 (on `main`, 2026-11-16; tagged at the user's request): integrals that came back
   unevaluated.** User report: a harder integral often returns as typed; is it memory, and
   would clearing memory between steps help? **Not memory.** On the pinned 1f37194 runtime a

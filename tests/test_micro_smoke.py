@@ -50,3 +50,15 @@ def test_steps_suite_is_generated_and_named(monkeypatch, tmp_path):
     monkeypatch.setattr(MS.subprocess, 'run', lambda *a, **k:
                         subprocess.CompletedProcess(a[0], 0, 'UI STEPS PASS: 10 commands\n', ''))
     MS.main(['--run', 'micropython', '--suite', 'ui_steps'])
+
+
+def test_steps_session_suite_is_generated_and_named(monkeypatch, tmp_path):
+    names = {'R': 'R', 'STEPS': 'STEPS', 'HIST': 'HIST'}
+    source = MS.steps_ui(names, MS.SESSION_CASES, 'UI STEPS SESSION')
+    compile(source, 'ui_steps_session.py', 'exec')
+    assert 'UI STEPS SESSION PASS' in source and 'UI STEPS PASS' not in source
+    assert sum(1 for c in MS.SESSION_CASES if c[2]) == 5 and MS.SESSION_CASES[-1][2] == 0
+    monkeypatch.setattr(MS, 'prepare', lambda *a: tmp_path)
+    monkeypatch.setattr(MS.subprocess, 'run', lambda *a, **k:
+                        subprocess.CompletedProcess(a[0], 0, 'UI STEPS SESSION PASS: 6 commands\n', ''))
+    MS.main(['--run', 'micropython', '--suite', 'ui_steps_session'])
