@@ -1615,6 +1615,8 @@ def show(job, rec):                                             #@L 1
     if rec[3] & R.F_PURGEHINT:
         STATUS = 'Stored; purge(name) deletes'
     if job[0] == 'steps':               # the working is text in R.STEPS until the screen closes
+        if STATUS is R.M_OOM:           # a restart rarely frees enough for the walk itself
+            STATUS = 'Steps need too much memory'
         if rec[0] == R.R_ANS and len(R.STEPS) > 1:
             R.need('stepv').view()
         del R.STEPS[:]

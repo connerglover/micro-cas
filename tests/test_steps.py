@@ -542,9 +542,9 @@ def test_a_steps_job_takes_its_node_table_first(monkeypatch):
 
 
 def test_a_steps_job_out_of_memory_names_the_steps(monkeypatch):
-    # A restart rarely frees enough for a walk that is itself too big (the EVO's #11), so a
-    # steps job's Out of memory says what failed; the answer it explains stays in history,
-    # and an ordinary command keeps the restart advice.
+    # A restart rarely frees enough for a walk that is itself too big (the EVO's #11), so the
+    # status row names the steps when a steps job runs out; the answer stays in history, and
+    # an ordinary command keeps the restart advice.
     C.answer('integrate(1/(x^4+1),x)')
     n = len(R.HIST)
 
@@ -553,6 +553,10 @@ def test_a_steps_job_out_of_memory_names_the_steps(monkeypatch):
 
     monkeypatch.setattr(R, 'room', full)
     rec = R.go(('steps', n - 1))
-    assert rec[1] == R.M_STEPSOOM == 'Steps need too much memory' and len(rec[1]) <= 27
-    assert len(R.HIST) == n and not R.STEPS
-    assert R.go(('eval', '2+3'))[1] == R.M_OOM
+    assert rec[1] is R.M_OOM and len(R.HIST) == n and not R.STEPS
+    s = KS.run('2+3{enter}')
+    u, r = s.mods['ui'], s.mods['run']
+    u.show(('steps', 0), r.REC_OOM)
+    assert u.STATUS == 'Steps need too much memory' and len(u.STATUS) <= 27
+    u.show(('eval', '2+3'), r.REC_OOM)
+    assert u.STATUS == 'Out of memory: restart CAS'
