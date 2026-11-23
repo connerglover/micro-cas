@@ -1,6 +1,6 @@
 {
   "generator": "cas-evo/build/publish_site.py",
-  "source_commit": "a86f1ce2b3242dad40394aa83551280424b11016",
-  "source_ref": "refs/tags/v1.1.0",
-  "run_url": "http://192.168.1.223:3000/conner/micro-cas/actions/runs/14"
+  "source_commit": "3f2ff337d03adeff70ea585b7199663fd63b6cda",
+  "source_ref": "refs/tags/v1.2.0",
+  "run_url": "http://192.168.1.223:3000/conner/micro-cas/actions/runs/17"
 }
