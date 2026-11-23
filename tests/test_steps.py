@@ -539,3 +539,20 @@ def test_a_steps_job_takes_its_node_table_first(monkeypatch):
     assert sizes[0] >= 256 and [len(t) for t in (K.H, K.NX, K.V)] == [len(K.N)] * 3
     del R.STEPS[:]
     assert len(K.N) == K.NINIT
+
+
+def test_a_steps_job_out_of_memory_names_the_steps(monkeypatch):
+    # A restart rarely frees enough for a walk that is itself too big (the EVO's #11), so a
+    # steps job's Out of memory says what failed; the answer it explains stays in history,
+    # and an ordinary command keeps the restart advice.
+    C.answer('integrate(1/(x^4+1),x)')
+    n = len(R.HIST)
+
+    def full(*a):
+        raise MemoryError('no room')
+
+    monkeypatch.setattr(R, 'room', full)
+    rec = R.go(('steps', n - 1))
+    assert rec[1] == R.M_STEPSOOM == 'Steps need too much memory' and len(rec[1]) <= 27
+    assert len(R.HIST) == n and not R.STEPS
+    assert R.go(('eval', '2+3'))[1] == R.M_OOM

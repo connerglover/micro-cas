@@ -173,7 +173,7 @@ cancel, then check that `2+3` still returns `5`.
 | VARS | Ans, stored variables, and functions |
 | Up/down | Up from the edit line scrolls the history; in the history, up/down move between entries (2nd: 5 at a time). `Press up for earlier entries` at the top means older entries are hidden above |
 | Left/right in the history | Left highlights the input, right the answer; a wide answer scrolls first |
-| ENTER on the empty line | After a derivative, integral, limit or solved equation, while the row above the entry reads `ENTER: steps`: show the working step by step (up/down one step, right a page, CLEAR back). The first time in a session takes longer. `No steps; the answer is OK` means the method has no steps yet; the answer is unaffected. After any other answer, or after CLEAR dismissed the answer, ENTER repeats the last input |
+| ENTER on the empty line | After a derivative, integral, limit or solved equation, while the row above the entry reads `ENTER: steps`: show the working step by step (up/down one step, right a page, CLEAR back). The first time in a session takes longer. `No steps; the answer is OK` means the method has no steps yet; the answer is unaffected. `Steps need too much memory` means the working of this input is larger than the free memory; the answer is unaffected, and a restart helps only after a long session. After any other answer, or after CLEAR dismissed the answer, ENTER repeats the last input |
 | ENTER in the history | Copy the highlighted input or answer into the edit line at the caret |
 | CLEAR in the history | Delete the highlighted entry (input and answer); Ans and variables stay |
 | 2nd ENTER | Recall earlier inputs into the edit line |

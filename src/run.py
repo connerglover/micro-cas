@@ -255,6 +255,7 @@ M_TOO_LONG = 'Too long to compute'
 M_NOANS = 'No answer yet'
 M_NOSTORE = 'Not stored'
 M_NOSTEPS = 'No steps; the answer is OK'   # a steps job the walkers cannot explain
+M_STEPSOOM = 'Steps need too much memory'  # a restart rarely helps: the walk is the cost
 M_MANYANS = 'Too many Ans'
 M_BADNAME = 'Invalid variable name'
 M_CIRC = 'Circular definition'
@@ -441,6 +442,8 @@ def go(job):                                                    #@L 1
     INGO = False
     if job[0] == 'steps':
         CMDS.pop('?', None)
+        if err is M_OOM:
+            err = M_STEPSOOM
     if err is KBI:
         del STEPS[:]
         raise KeyboardInterrupt()

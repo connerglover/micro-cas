@@ -10,7 +10,8 @@ manner of FlowCE, without spending the EVO's heap. Branch `steps`.
   result; a chain is shown only once checked.
 - A step is a rule number and its parts, with the math line built only when it is drawn.
 - `enter` on the empty input line opens a scrolling steps page: numbered rule titles with 2D
-  working, the answer last; an input it cannot explain reads "No steps; the answer is OK".
+  working, the answer last; an input it cannot explain reads "No steps; the answer is OK", and a walk the heap cannot
+  hold reads "Steps need too much memory" (a command's Out of memory keeps "restart CAS").
 
 MicroCAS follows that shape. CalcPlex publishes no source; its page describes the same entry
 (`ENTER: steps` under an answer, `clear` to return).
