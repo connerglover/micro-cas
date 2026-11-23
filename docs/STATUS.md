@@ -98,6 +98,16 @@ them as current.
   cached between steps (within noise) and preloading them before the walk (3/10/11 failures,
   and `ui_steps_session` 169,264 failed). The steps of the longest partial-fraction walks
   remain at the device limit; they need the node arena of item 1.
+  **EVO run of 4b4b6ba (user, 2026-11-22):** #6 then #7 pass; the steps of `1/(x^4+1)` still
+  report `Out of memory: restart CAS` (caught, not a traceback). About showed 12,656 B free
+  with only the menu loaded, an uncollected figure, so 5098c75 collects first: three runs then
+  read 40,224-40,240 B. Natively, the same screen (2nd F4, About) reads 50,928 B after a
+  collection on a 173,360 B heap and 40,464 B on 162,656, so by this measure the EVO matches
+  a heap of about 162,400 B, below the smallest CI gate (173,360). The match does not carry
+  over to computation: at 162,400 natively `ui_calculus`, `ui_definite`, the steps suites
+  and #6 then #7 all fail, and at 164,448 the steps scenarios still fail, while the EVO
+  passes B and A. The native port spends memory differently from the device, so the
+  About-matched heap is a lower bound, not a calibration.
 - **Proof-style integration steps & peak-RAM OOM fixes (on `main`, local, 2026-11-21; not pushed,
   not tagged, version still 1.1.1).** User request: improve the steps algorithm so integrals
   (especially integration by parts and other techniques) produce real step-by-step proofs citing
