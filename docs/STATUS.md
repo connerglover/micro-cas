@@ -115,6 +115,12 @@ them as current.
   `ui_steps_session` 169,264 failure with ASLR on that passed 8/8 reruns with ASLR on and with
   `setarch -R` (layout noise at that gate's margin). Package 30 files, 232,741 B; ZIP
   171,550 B; check_pages 32 files; website tests 29 passed, 0 failed.
+  **Published 2026-11-22:** the first v1.2.0 tag run (16) failed in the source-pack check on
+  current MicroPython (as v1.1.1's run 15 had), and v1.1.0's run 14 updated pages but never
+  deployed (no Cloudflare token). 8a4cc01/3f2ff33 dropped that check and simplified the
+  workflow to two jobs; v1.2.0 was moved to 3f2ff33 (nothing had been released from it).
+  Run 17 passed both jobs: Release `microcas-v1.2.0.zip` (166,633 B) on Forgejo, pages from
+  3f2ff33, and cas.connerglover.com serves the 30-file, 232,741 B package.
 - **Proof-style integration steps & peak-RAM OOM fixes (on `main`, local, 2026-11-21; not pushed,
   not tagged, version still 1.1.1).** User request: improve the steps algorithm so integrals
   (especially integration by parts and other techniques) produce real step-by-step proofs citing
