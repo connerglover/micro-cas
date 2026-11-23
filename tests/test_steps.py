@@ -523,3 +523,19 @@ def test_a_key_that_moves_nothing_repaints_nothing():
     s = KS.run('limit(x^2+1,x,2){enter}{enter}{snap:a}{down}{up}{left}{snap:b}')
     assert s.snaps[0][1] == s.snaps[1][1]
     assert s.snaps[0][2] == s.snaps[1][2]               # no draw call between the two
+
+
+def test_a_steps_job_takes_its_node_table_first(monkeypatch):
+    # The steps of integrate(1/(x^4+1),x) need 222 nodes. Grown midway, the table met only
+    # holes under 1 KB on the EVO (STATUS.md), so a steps job takes 256 slots before it parses;
+    # an ordinary command does not, and the reset gives the slots back.
+    sizes = []
+    room = R.room
+    monkeypatch.setattr(R, 'room', lambda *a: sizes.append(len(K.N)) or room(*a))
+    C.answer('integrate(1/(x^4+1),x)')
+    assert sizes and max(sizes) < 256
+    del sizes[:]
+    assert R.go(('steps', len(R.HIST) - 1))[0] == 'ans'
+    assert sizes[0] >= 256 and [len(t) for t in (K.H, K.NX, K.V)] == [len(K.N)] * 3
+    del R.STEPS[:]
+    assert len(K.N) == K.NINIT

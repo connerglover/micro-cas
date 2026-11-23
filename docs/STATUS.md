@@ -83,6 +83,21 @@ them as current.
   startup 27,216 B free; probe 55/55), Linux targeted tiers 142 + 280 and slow 65 passed;
   Windows not-slow 4,825 passed, 6 skipped, after the native `dist/` copy; `website/tests` 29
   passed, 1 skipped (older release ZIPs not in `dist`).
+  **EVO run of 36f2a5c (user, 2026-11-22):** A, the five-integral session, 5/5; B 5/5, but the
+  steps of `integrate(1/(2+cos(x)),x,0,2*pi)` failed right after `integrate(x^2,x,0,3)`; C,
+  `1/(x^4+1)` answered but its steps reported a MemoryError, the other two passed; D, the
+  messages, pass; E, the 21-command session, no Out of memory. Native (cas32, `setarch -R`)
+  the steps of `1/(x^4+1)` failed alone at 169-179 KB and after A and B at every heap up to
+  191 KB. A debug build showed two causes: the node table growing midway past 128 and 192
+  slots (784 and 1,040 B) with 26 KB free but no hole over 1 KB, and, once that was fixed,
+  pack imports of 2-2.6 KB midway with 37-49 KB free. ae12599 grows the table to 256 slots
+  at the start of a steps job (these walks need 159-238 nodes); over 13 heaps (169,360 to
+  193,936 in 2 KB steps) the failures fell from 6 to 5 for #11 alone and from 11 to 9 after
+  B; after A, B and C it still fails at 12 of 13. Tried and dropped, measured on the same
+  heaps: a retry for every failed steps job (no change), keeping the walk's strategy packs
+  cached between steps (within noise) and preloading them before the walk (3/10/11 failures,
+  and `ui_steps_session` 169,264 failed). The steps of the longest partial-fraction walks
+  remain at the device limit; they need the node arena of item 1.
 - **Proof-style integration steps & peak-RAM OOM fixes (on `main`, local, 2026-11-21; not pushed,
   not tagged, version still 1.1.1).** User request: improve the steps algorithm so integrals
   (especially integration by parts and other techniques) produce real step-by-step proofs citing
