@@ -107,7 +107,14 @@ them as current.
   over to computation: at 162,400 natively `ui_calculus`, `ui_definite`, the steps suites
   and #6 then #7 all fail, and at 164,448 the steps scenarios still fail, while the EVO
   passes B and A. The native port spends memory differently from the device, so the
-  About-matched heap is a lower bound, not a calibration.
+  About-matched heap is a lower bound, not a calibration. ff85d4f: a steps job's Out of
+  memory reads `Steps need too much memory` (ui.show; in run.py it pushed CVRUN past 23 KB).
+  **Release evidence for v1.2.0 (ff85d4f, tagged at the user's request 2026-11-22):** Windows
+  not-slow suite 4,676 passed, 6 skipped (archive tests separately 86 passed); native checks:
+  archive 229,582 B, startup 27,120 B free, every gate, probe 55/55, cas64 55/55, except one
+  `ui_steps_session` 169,264 failure with ASLR on that passed 8/8 reruns with ASLR on and with
+  `setarch -R` (layout noise at that gate's margin). Package 30 files, 232,741 B; ZIP
+  171,550 B; check_pages 32 files; website tests 29 passed, 0 failed.
 - **Proof-style integration steps & peak-RAM OOM fixes (on `main`, local, 2026-11-21; not pushed,
   not tagged, version still 1.1.1).** User request: improve the steps algorithm so integrals
   (especially integration by parts and other techniques) produce real step-by-step proofs citing
