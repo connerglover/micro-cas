@@ -99,10 +99,12 @@ jobs:
           git -C "$RUNNER_TEMP/micropython" checkout --detach FETCH_HEAD
           make -C "$RUNNER_TEMP/micropython/ports/unix" -j2 VARIANT=standard MICROPY_PY_SSL=0 MICROPY_PY_BTREE=0 MICROPY_PY_FFI=0 FROZEN_MANIFEST=
 
-      - name: Check source packs in modern native MicroPython with 500000-byte heap
+      - name: Check source packs in modern native MicroPython with 800000-byte heap
         # Compatibility with current MicroPython. The calculator runs the compiled archive
-        # checked below; compiling the pack sources at run time is a desktop-only path.
-        run: python build/micro_smoke.py --run "$RUNNER_TEMP/micropython/ports/unix/build-standard/micropython" --heap 500000
+        # checked below; compiling the pack sources at run time is a desktop-only path. Since
+        # the steps packs (v1.1.1) a soft pack's compile no longer fits in 500000 after two
+        # steps jobs (ui_steps failed in the v1.1.1 and v1.2.0 runs); every suite passes at 600000.
+        run: python build/micro_smoke.py --run "$RUNNER_TEMP/micropython/ports/unix/build-standard/micropython" --heap 800000
 
       - name: Prepare downloadable files
         run: |
