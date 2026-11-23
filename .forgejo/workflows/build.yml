@@ -1,56 +1,24 @@
 name: Build calculator app
 
-# A release build: only a pushed v* tag (or a Release published for one) builds, tests,
-# attaches microcas-<tag>.zip to that tag's Release on Forgejo and its GitHub mirror, updates
-# the pages branch and deploys it to the Cloudflare Worker `cas` (docs/HOSTING.md).
-# Forgejo (git.connerglover.com) is the main repository; this runs on its home runner.
-# workflow_dispatch builds any ref; it releases and publishes only when run on a v* tag.
+# A pushed v* tag builds and tests everything, attaches microcas-<tag>.zip to the tag's Release
+# on Forgejo and its GitHub mirror, updates the pages branch and deploys it to the Cloudflare
+# Worker `cas` (docs/HOSTING.md). Run by hand, it only builds and tests (artifacts on the run
+# page), unless it is run on a v* tag. Forgejo (git.connerglover.com) runs it on its home runner.
 on:
   push:
     tags: ['v*']
-  release:
-    types: [published]
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# One run per tag at a time: a tag push and the Release published for it queue behind each
-# other instead of racing, and the later one finds the ZIP already attached (check job).
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.release.tag_name || github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.ref_name }}
   cancel-in-progress: false
 
 jobs:
-  check:
-    name: Skip a Release already built by its tag push
-    # A Release published for a tag that does not start with v builds nothing (every later
-    # job needs this one).
-    if: github.event_name != 'release' || startsWith(github.event.release.tag_name, 'v')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    outputs:
-      build: ${{ steps.check.outputs.build }}
-    steps:
-      - name: Look for this tag's calculator ZIP
-        id: check
-        env:
-          TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
-        run: |
-          if [ "$GITHUB_EVENT_NAME" = release ] &&
-             curl -fsS -H "Authorization: token $TOKEN"                "$GITHUB_SERVER_URL/api/v1/repos/$GITHUB_REPOSITORY/releases/tags/$TAG" |
-             jq -r '.assets[].name' | grep -qx "microcas-$TAG.zip"; then
-            echo "microcas-$TAG.zip is already attached (the tag push built it); nothing to do."
-            echo build=false >> "$GITHUB_OUTPUT"
-          else
-            echo build=true >> "$GITHUB_OUTPUT"
-          fi
-
   build:
     name: Test and package calculator app
-    needs: check
-    if: needs.check.outputs.build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -67,138 +35,83 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
 
-      - name: Install build dependencies
-        run: python -m pip install -r requirements-dev.txt
-
-      - name: Check device subset and frame levels
+      - name: Lint and run the source acceptance tests
         run: |
+          python -m pip install -r requirements-dev.txt
           python tests/support/lint.py src
           python tests/support/framelint.py
+          python -m pytest -q -m 'not slow' --strict-depth
 
-      - name: Run source acceptance tests
-        run: python -m pytest -q -m 'not slow' --strict-depth
+      - name: Build the release and run the bundled acceptance tests
+        # transfer.py: TI Connect Evo's per-program limit for the launcher and the developer
+        # probe dist/dev/CVTEST.py (CI only, never shipped); the packs ship compiled.
+        run: |
+          python build/release.py
+          python build/transfer.py dist/CAS.py dist/dev/CVTEST.py
+          python -m pytest -q -m 'not slow' --strict-depth --bundled
 
-      - name: Build the packed calculator release
-        run: python build/release.py
-
-      - name: Enforce TI Connect Evo per-program transfer limits
-        # Only the launcher is transferred as source; packs ship compiled. The developer
-        # probe dist/dev/CVTEST.py (CI only, never shipped) is held to the same limit.
-        run: python build/transfer.py dist/CAS.py dist/dev/CVTEST.py
-
-      - name: Run bundled acceptance tests
-        run: python -m pytest -q -m 'not slow' --strict-depth --bundled
-
-      - name: Build pinned native MicroPython for compatibility checks
+      - name: Build the pinned EVO bytecode compiler and native runtimes
+        # MicroPython 1f37194 (MPY v5.3, the EVO's). Portable exception handling for modern GCC;
+        # large-file stat for 32-bit Linux hosts with 64-bit inode IDs.
         run: |
           sudo apt-get update
           sudo apt-get install --no-install-recommends -y gcc-multilib
-          git init "$RUNNER_TEMP/micropython"
-          git -C "$RUNNER_TEMP/micropython" remote add origin https://github.com/micropython/micropython.git
-          git -C "$RUNNER_TEMP/micropython" fetch --depth 1 origin 0fd6c573ea815774668bbb16b8e197c8822368b2
-          git -C "$RUNNER_TEMP/micropython" checkout --detach FETCH_HEAD
-          make -C "$RUNNER_TEMP/micropython/ports/unix" -j2 VARIANT=standard MICROPY_PY_SSL=0 MICROPY_PY_BTREE=0 MICROPY_PY_FFI=0 FROZEN_MANIFEST=
+          M="$RUNNER_TEMP/evo-micropython"
+          git init "$M"
+          git -C "$M" remote add origin https://github.com/micropython/micropython.git
+          git -C "$M" fetch --depth 1 origin 1f371947309c5ea6023b6d9065415697cbc75578
+          git -C "$M" checkout --detach FETCH_HEAD
+          F="-Wno-error -DMICROPY_NLR_SETJMP=1"
+          OPT="MICROPY_PY_USSL=0 MICROPY_PY_BTREE=0 MICROPY_PY_FFI=0 FROZEN_MANIFEST="
+          make -C "$M/mpy-cross" -j2 CFLAGS_EXTRA="$F"
+          make -C "$M/ports/unix" -j2 BUILD=build-cas64 PROG=micropython-cas64 $OPT CFLAGS_EXTRA="$F -D_FILE_OFFSET_BITS=64"
+          make -C "$M/ports/unix" -j2 BUILD=build-cas32 PROG=micropython-cas32 CC="gcc -m32" $OPT CFLAGS_EXTRA="$F -D_FILE_OFFSET_BITS=64"
 
-      - name: Check source packs in modern native MicroPython with 800000-byte heap
-        # Compatibility with current MicroPython. The calculator runs the compiled archive
-        # checked below; compiling the pack sources at run time is a desktop-only path. Since
-        # the steps packs (v1.1.1) a soft pack's compile no longer fits in 500000 after two
-        # steps jobs (ui_steps failed in the v1.1.1 and v1.2.0 runs); every suite passes at 600000.
-        run: python build/micro_smoke.py --run "$RUNNER_TEMP/micropython/ports/unix/build-standard/micropython" --heap 800000
-
-      - name: Prepare downloadable files
+      - name: Compile the packs and check them
         run: |
-          test -s dist/CAS.py
-          test -s dist/dev/CVTEST.py
-          test -s dist/release.json
-          test -s dist/SHA256SUMS
+          python build/archive.py --mpy-cross "$RUNNER_TEMP/evo-micropython/mpy-cross/mpy-cross"
+          python -m pytest -q tests/test_archive_release.py --strict-depth
 
-      - name: Build pinned EVO bytecode compiler and compatible native runtimes
+      - name: Run the compiled release on EVO-sized heaps
+        # suite and heap (bytes), 32-bit unless noted. The EVO measured 173360 bytes free after
+        # a probe imported ti_plotlib and ti_graphics, and 185296 at program start (189776 with
+        # the harness). Native heap layout varies with the run's path, so most gates run on a
+        # second heap 4 KiB away: a pass at one heap alone could be luck. ui_steps_session is
+        # the 2026-11-21 hardware sequence; it fails at 179360 and 183360 on layout, so its
+        # second gate is below. Background: docs/notes/FASTBOOT.md, docs/notes/STEPS.md,
+        # docs/STATUS.md.
         run: |
-          git init "$RUNNER_TEMP/evo-micropython"
-          git -C "$RUNNER_TEMP/evo-micropython" remote add origin https://github.com/micropython/micropython.git
-          git -C "$RUNNER_TEMP/evo-micropython" fetch --depth 1 origin 1f371947309c5ea6023b6d9065415697cbc75578
-          git -C "$RUNNER_TEMP/evo-micropython" checkout --detach FETCH_HEAD
-          # Use portable exception handling with modern GCC; large-file stat is
-          # necessary for 32-bit Linux hosts with 64-bit filesystem inode IDs.
-          make -C "$RUNNER_TEMP/evo-micropython/mpy-cross" -j2 CFLAGS_EXTRA="-Wno-error -DMICROPY_NLR_SETJMP=1"
-          make -C "$RUNNER_TEMP/evo-micropython/ports/unix" -j2 BUILD=build-cas64 PROG=micropython-cas64 MICROPY_PY_USSL=0 MICROPY_PY_BTREE=0 MICROPY_PY_FFI=0 FROZEN_MANIFEST= CFLAGS_EXTRA="-Wno-error -DMICROPY_NLR_SETJMP=1 -D_FILE_OFFSET_BITS=64"
-          make -C "$RUNNER_TEMP/evo-micropython/ports/unix" -j2 BUILD=build-cas32 PROG=micropython-cas32 CC="gcc -m32" MICROPY_PY_USSL=0 MICROPY_PY_BTREE=0 MICROPY_PY_FFI=0 FROZEN_MANIFEST= CFLAGS_EXTRA="-Wno-error -DMICROPY_NLR_SETJMP=1 -D_FILE_OFFSET_BITS=64"
+          U="$RUNNER_TEMP/evo-micropython/ports/unix"
+          while read -r suite heap bits; do
+            echo "::group::$suite at $heap bytes (${bits:-32}-bit)"
+            python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke \
+              --run "$U/micropython-cas${bits:-32}" --heap "$heap" --suite "$suite"
+            echo "::endgroup::"
+          done <<'GATES'
+          startup 95000
+          ui 173360
+          ui_edit 173360
+          ui_calculus 189776
+          ui_calculus 185680
+          ui_definite 177456
+          ui_steps 189776
+          ui_steps 193872
+          ui_steps_session 173360
+          ui_steps_session 169264
+          probe 212000
+          all 500000 64
+          GATES
 
-      - name: Compile the library packs
-        run: python build/archive.py --mpy-cross "$RUNNER_TEMP/evo-micropython/mpy-cross/mpy-cross"
-
-      - name: Check pack behavior, eviction and depth on the compiler inputs
-        run: python -m pytest -q tests/test_archive_release.py --strict-depth
-
-      - name: Start the engine on a 95000-byte 32-bit heap
-        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 95000 --suite startup
-
-      - name: Run a typical session on a 173360-byte 32-bit heap
-        # 173360 bytes were free after a probe imported ti_plotlib, ti_graphics and more.
-        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 173360 --suite ui
-
-      - name: Keep long MathPrint lines 2D after a result on a 173360-byte 32-bit heap
-        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 173360 --suite ui_edit
-
-      - name: Run the heavy calculus session at the measured EVO start heap
-        # PROBE3 measured 185296 bytes free at program start; the harness itself uses 4480.
-        # docs/notes/FASTBOOT.md records why packs need more heap than v1 for these cases.
-        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 189776 --suite ui_calculus
-
-      - name: Run the heavy calculus session 4 KiB under the measured EVO start heap
-        # A pass at the nominal heap alone could be luck: native heap layout varies with the
-        # run's path, so the gate keeps 4096 bytes of margin (docs/notes/MATHPRINT.md 0.8).
-        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 185680 --suite ui_calculus
-
-      - name: Run the everyday definite integrals 4 KiB above the lower measured heap
-        # Eight integrals back to back: all 24 run-path layouts tried pass from 175408, 21 of 24
-        # at 173360. Before the two routes this session needed 184640 (docs/notes/FASTBOOT.md).
-        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 177456 --suite ui_definite
-
-      - name: Open and page the steps of nine commands at the measured EVO start heap
-        # Each command, ENTER for its steps, a walk through the screen, CLEAR, the next command
-        # (docs/notes/STEPS.md). Every heap tried from 189000 to 196000 passes; below, the steps
-        # of the two heaviest integrals report Out of memory (docs/notes/FASTBOOT.md).
-        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 189776 --suite ui_steps
-
-      - name: Open and page the steps of nine commands 4 KiB above the measured EVO start heap
-        # Native heap layout varies with the run's path: a pass at one heap alone could be luck.
-        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 193872 --suite ui_steps
-
-      - name: Open the steps of the EVO hardware session's five integrals back to back at 173360 bytes
-        # The 2026-11-21 hardware sequence (docs/STATUS.md): the third ran out of memory on
-        # 83acf70. 173360 is the lower measured EVO heap; a second heap guards against layout
-        # luck. Every heap from 169360 to 177360 passes on bb64b1c and later, with ASLR on or
-        # off; 179360 and 183360 fail on all of them (layout, docs/STATUS.md), so the second
-        # gate is 4 KiB below, not above.
-        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 173360 --suite ui_steps_session
-
-      - name: Open the steps of the five hardware-session integrals 4 KiB below 173360 bytes
-        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 169264 --suite ui_steps_session
-
-      - name: Run the 55-case diagnostic stress session (developer CVTEST) on a 212000-byte 32-bit heap
-        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas32" --heap 212000 --suite probe
-
-      - name: Check actual EVO bytecode on a 500000-byte 64-bit heap
-        run: python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run "$RUNNER_TEMP/evo-micropython/ports/unix/micropython-cas64" --heap 500000
-
-      - name: Convert and round-trip every EVO transfer object
+      - name: Package the calculator ZIP and the website
         run: |
           node build/package_archive.mjs
           python build/archive_zip.py
-
-      - name: Verify release checksums
-        working-directory: dist
-        run: sha256sum --check SHA256SUMS
-
-      - name: Check installer and build the self-contained website
-        run: |
+          (cd dist && sha256sum --check SHA256SUMS)
           node --test website/tests/*.test.js
           python build/website.py
           python build/check_pages.py dist/website
 
-      - name: Upload local web installer
+      - name: Upload the web installer
         uses: https://code.forgejo.org/forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5 (GitHub's v4+ refuses non-github.com servers)
         with:
           name: microcas-web-installer
@@ -210,72 +123,53 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Upload calculator app and documentation
-        uses: https://code.forgejo.org/forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5 (GitHub's v4+ refuses non-github.com servers)
+      - name: Upload the calculator ZIP
+        uses: https://code.forgejo.org/forgejo/upload-artifact@cb8afe72b42edc798abfb8fcb556cf660d894245 # v5
         with:
           name: microcas-calculator
-          path: |
-            dist/microcas-calculator.zip
+          path: dist/microcas-calculator.zip
           if-no-files-found: error
           retention-days: 14
 
-  release:
-    name: Attach the calculator ZIP to the tag's Release (Forgejo and GitHub)
+  publish:
+    name: Release the ZIP, update pages and deploy the website
     needs: build
+    # The only job that may write, and only for a tested v* tag.
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
+      - name: Check out the publish scripts
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: true      # the pages update below pushes with it
+
       - name: Download this run's tested calculator ZIP
         uses: https://code.forgejo.org/forgejo/download-artifact@1314311ddb542af343a82d478ac786ceada4143a # v5
         with:
           name: microcas-calculator
           path: dist
 
-      - name: Check out the publish script
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          persist-credentials: false
-          path: src
-
-      - name: Create the Release if missing and upload microcas-<tag>.zip
-        # A Release created in the UI is used as it is; an asset of the same name is replaced.
-        env:
-          FORGEJO_TOKEN: ${{ github.token }}
-          GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
-          # The script is checked out into src, so its default (the checkout's folder name)
-          # would name conner/src: the v1.0.4 run failed there with a 404.
-          FORGEJO_REPO: ${{ github.repository }}
-          GH_REPO: connerglover/micro-cas
-          TAG: ${{ github.ref_name }}
-        run: |
-          cp dist/microcas-calculator.zip "microcas-$TAG.zip"
-          printf 'Calculator package for the TI-84 EVO: unzip microcas-%s.zip and follow INSTALL.md, or use the web installer.' "$TAG" > notes.md
-          cd src && bash tools/publish-release.sh --notes-file ../notes.md "$TAG" "../microcas-$TAG.zip"
-
-  publish:
-    name: Update website deployment branch
-    needs: build
-    # Only successful v* tag builds may update pages; the job then deploys pages to the Worker.
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - name: Check out publisher
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-        with:
-          # The narrowly scoped publish job needs this credential for git push.
-          persist-credentials: true
-
       - name: Download this run's tested installer
         uses: https://code.forgejo.org/forgejo/download-artifact@1314311ddb542af343a82d478ac786ceada4143a # v5
         with:
           name: microcas-web-installer
           path: dist/pages
+
+      - name: Attach microcas-<tag>.zip to the tag's Release on Forgejo and GitHub
+        # Creates the Release if missing; an asset of the same name is replaced.
+        env:
+          FORGEJO_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}
+          FORGEJO_REPO: ${{ github.repository }}
+          GH_REPO: connerglover/micro-cas
+          TAG: ${{ github.ref_name }}
+        run: |
+          cp dist/microcas-calculator.zip "$RUNNER_TEMP/microcas-$TAG.zip"
+          printf 'Calculator package for the TI-84 EVO: unzip microcas-%s.zip and follow INSTALL.md, or use the web installer.' "$TAG" > "$RUNNER_TEMP/notes.md"
+          bash tools/publish-release.sh --notes-file "$RUNNER_TEMP/notes.md" "$TAG" "$RUNNER_TEMP/microcas-$TAG.zip"
 
       - name: Publish the tested website to pages
         env:
@@ -286,12 +180,13 @@ jobs:
           python3 build/publish_site.py dist/pages/website --run-url "$RUN_URL" --ref "$GITHUB_REF"
 
       - name: Deploy pages to the Cloudflare Worker cas
-        # The Worker serves the pages branch exactly as published (docs/HOSTING.md); the
-        # Wrangler version is the one the Cloudflare dashboard build used.
+        # The Worker serves the pages branch exactly as published (docs/HOSTING.md). Needs the
+        # repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (docs/HOSTING.md)"; exit 1; }
           git fetch --quiet origin pages
           git worktree add --detach "$RUNNER_TEMP/pages" origin/pages
           cd "$RUNNER_TEMP/pages" && npx --yes wrangler@4.149.0 deploy

@@ -28,37 +28,33 @@ Secrets on the Forgejo repository (or the `conner` user):
 ## Releases
 
 The **Build calculator app** workflow runs only for a pushed tag that starts
-with `v` (for example `v1.0.0`), for a GitHub Release published in the UI, and
-by hand (**Run workflow**). Ordinary pushes and pull requests do not run it.
-To release, set `VERSION` in `build/manifest.py` (and the About text in
-`src/menu.py`, which a test keeps equal), commit on main, then tag and push:
+with `v` (for example `v1.0.0`) and by hand (**Run workflow**). Ordinary pushes,
+pull requests and Releases created in the UI do not run it. To release, set
+`VERSION` in `build/manifest.py` (and the About text in `src/menu.py`, which a
+test keeps equal), commit on main, then tag and push:
 
 ```text
 git tag -a v1.0.2 -m "MicroCAS 1.0.2"
 git push origin v1.0.2
 ```
 
-A tag run builds and tests everything, then:
+Two jobs. **build** tests the source, builds the release, compiles the packs
+with the pinned EVO MicroPython (1f37194), runs them on EVO-sized heaps (one
+table of suite and heap in the workflow) and packages the ZIP and the website.
+**publish** runs only for a tag whose build passed, and is the only job with
+contents-write permission:
 
-- **Attach the calculator ZIP**: creates the Release for the tag on Forgejo and on
-  GitHub (`tools/publish-release.sh`) if it does not exist yet (or uses the one created in the UI) and uploads
-  `dist/microcas-calculator.zip` as `microcas-<tag>.zip` (`--clobber` replaces a
-  previous upload). Only this job and the publish job have contents-write
-  permission, from GitHub's built-in token.
-- **Update website deployment branch**: updates pages with the exact installer
-  artifact from that run, then deploys pages to the Worker with
-  `npx --yes wrangler@4.149.0 deploy`.
+1. attaches `dist/microcas-calculator.zip` as `microcas-<tag>.zip` to the tag's
+   Release on Forgejo and GitHub (`tools/publish-release.sh` creates the Release
+   if it does not exist and replaces an asset of the same name);
+2. updates pages with that run's installer (`build/publish_site.py`);
+3. deploys pages to the Worker with `npx --yes wrangler@4.149.0 deploy`, which
+   needs the two Cloudflare secrets above (the step says so when they are
+   missing; v1.1.0 updated pages but never deployed for that reason).
 
-Creating the release in the GitHub UI with a new tag also works: the
-`release: published` event builds and attaches the ZIP. When a tag push and its
-Release both start a run, the runs for one tag queue (a concurrency group per
-tag). A Release run that finds `microcas-<tag>.zip` already attached skips the
-build; a tag-push run that comes second builds again and replaces the ZIP
-(`--clobber`), which is harmless. A Release published for a tag that does not
-start with `v` builds nothing. A Release created by the workflow's own token
-starts no further run. A manual
-run on a branch only builds and tests (artifacts on the run page); run it on a
-tag to release.
+A manual run on a branch only builds and tests (artifacts on the run page); run
+it on a tag to release, or use it to retry a tag whose publish failed. Runs for
+one tag queue rather than race.
 
 A failed build leaves the previous website and Release assets intact. The
 publisher only publishes while the tag still names the built commit, and never
