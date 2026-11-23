@@ -61,6 +61,8 @@ def open(kind, line='', cur=0, command=''):                     #@L 2
             notes = ['ENTER deletes; CLEAR cancels']
         elif about:
             D.text('MicroCAS 1.2.0 / TI-84 EVO', 5, 40)
+            if R.MEMFREE is not None:
+                U.gc.collect()          # the live heap, not what the next collection frees
             free = R.MEMFREE() if R.MEMFREE is not None else 0
             D.text('Free heap: ' + str(free) + ' bytes', 5, 57)
             D.text('Start ' + U.secs(U.BOOT_MS) + ', engine ' + U.secs(U.ENGINE_MS), 5, 74)
