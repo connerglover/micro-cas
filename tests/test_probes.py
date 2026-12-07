@@ -26,7 +26,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 PROBE_DIR = ROOT / "probe"
-PROBES = ("PROBE5", "PROBE6", "PROBE7", "PROBEK2", "PRBMEM")
+PROBES = ("PROBE5", "PROBE6", "PROBE7", "PROBE8", "PROBEK2", "PRBMEM")
 MODULES = PROBES + ("PRBIMP",)
 MAXW = 30          # characters per printed line
 MAXPAGE = 9        # lines between two key waits (8 + the prompt)
@@ -348,6 +348,9 @@ def test_dry_run_without_ti_modules(tmp_path, name):
         assert "no ti_system: stop" in lines
     if name == "PROBE6":
         assert value(lines, "poll") == "no ti_system"
+    if name == "PROBE8":
+        assert value(lines, "CASK1") == "E:ModuleNotFoundError"   # CPython
+        assert "no TI lists: skipped" in lines
 
 
 # --------------------------------------------------------------------------
@@ -489,3 +492,180 @@ def test_prbmem_dry_run(tmp_path, missing):
                             r"kD -?\d+ peak -?\d+", value(lines, name)), name
     for lab in ("tup2", "tup4", "tup9", "gen", "slot", "arr", "dent"):
         assert re.fullmatch(r"-?\d+", value(lines, lab)), lab
+
+
+# --------------------------------------------------------------------------
+# PROBE8: archive import time, heap, TI lists
+
+# TI lists as the OS is expected to hold them: at most 999 decimal numbers of
+# 14 digits, recalled as floats. Every store prints "@S name". STUB_LISTS is a
+# literal with the lists that are already on the calculator.
+TI_LIST_STUB = r'''
+import ast
+LISTS = ast.literal_eval(os.environ.get("STUB_LISTS", "{}"))
+_MODE = os.environ.get("STUB_LISTMODE", "ti")
+
+
+def store_list(name, v):
+    print("@S " + name)
+    if _MODE == "broken":
+        raise OSError("store")
+    if len(v) > 999:
+        raise ValueError("list length")
+    if _MODE == "exact":
+        LISTS[name] = list(v)
+        return
+    r = [float("%.13e" % x) for x in v]
+    if [x for x in r if abs(x) >= 1e100]:
+        raise OverflowError("range")
+    LISTS[name] = r
+
+
+def recall_list(name):
+    if name not in LISTS:
+        raise ValueError("undefined")
+    return list(LISTS[name])
+'''
+
+
+def _probe8_const(name):
+    tree = ast.parse((PROBE_DIR / "PROBE8.py").read_text(encoding="ascii"))
+    for node in tree.body:
+        if isinstance(node, ast.Assign) and node.targets[0].id == name:
+            return ast.literal_eval(node.value)
+    raise AssertionError(name + " not found")
+
+
+def _probe8_packs(slow=0.0, bad=()):
+    """Stand-ins for the installed packs; a pack in `bad` fails half way."""
+    res = {}
+    base = [n for n, size in _probe8_const("BASE")]
+    for name, size in _probe8_const("BASE") + _probe8_const("PACKS"):
+        src = "import time\n"
+        if name not in base:
+            src += "".join("import %s\n" % b for b in base)
+        if slow:
+            src += "time.sleep(%r)\n" % (0.02 + slow * size)
+        src += "VAL = 7\n"
+        if name in bad:
+            src += "raise MemoryError\n"
+        res[name + ".py"] = src + "__ok__ = 1\n"
+    return res
+
+
+def _run_probe8(tmp_path, mode="ti", lists=None, packs=None, keys=()):
+    extra = dict(_probe8_packs() if packs is None else packs)
+    extra["ti_system.py"] = TI_SYSTEM_STUB + TI_LIST_STUB
+    rc, lines, err = run_probe(
+        tmp_path, "PROBE8", stubs=True, extra=extra, keys=keys,
+        prelude="import gc\ngc.mem_free = lambda: 150000\n"
+                "gc.mem_alloc = lambda: 20000",
+        env_extra={"STUB_LISTMODE": mode, "STUB_LISTS": repr(lists or {})})
+    assert rc == 0, err
+    stored = [(i, s[3:]) for i, s in enumerate(lines) if s.startswith("@S ")]
+    shown = [s for s in lines if not s.startswith("@S ")]
+    check_screen("PROBE8", shown)
+    return lines, shown, stored
+
+
+def test_probe8_times_engine_packs_only():
+    """Every timed pack exists and is an engine pack: the UI packs need the
+    screen modules."""
+    ns = {}
+    exec((ROOT / "build" / "manifest.py").read_text(encoding="utf-8"),
+         dict(__file__=str(ROOT / "build" / "manifest.py")), ns)
+    kind = {row[0]: row[2] for row in ns["PACKS"]}
+    sizes = dict(_probe8_const("BASE") + _probe8_const("PACKS"))
+    assert len(sizes) == len(_probe8_const("BASE") + _probe8_const("PACKS"))
+    for name in sizes:
+        assert kind[name] not in ("ui", "view"), name
+    timed = [size for n, size in _probe8_const("PACKS")]
+    assert max(timed) > 20 * min(timed)       # wide enough to fit a line
+
+
+def test_probe8_dry_run(tmp_path):
+    lines, shown, stored = _run_probe8(
+        tmp_path, packs=_probe8_packs(slow=1e-5))
+    # A: size, first import, two re-imports. The stand-ins sleep 20 ms plus
+    # 10.24 ms per KB.
+    for name, size in _probe8_const("BASE") + _probe8_const("PACKS"):
+        m = re.fullmatch(r"(\d+) (\d+) (\d+) (\d+)", value(shown, name))
+        assert m and int(m.group(1)) == size, name
+        assert min(int(m.group(k)) for k in (2, 3, 4)) >= 20
+    for lab in ("A1", "A2"):
+        m = re.fullmatch(r"fix (-?\d+) kb (-?[\d.]+) off (\d+)",
+                         value(shown, lab))
+        assert m and 5 < float(m.group(2)) < 16, value(shown, lab)
+        assert 0 < int(m.group(1)) < 80
+    assert re.fullmatch(r"-?\d+ held \d+", value(shown, "miss"))
+    # B
+    assert value(shown, "start") == "150000 gc 150000"
+    assert value(shown, "heap") == "170000"
+    assert 149900 < int(value(shown, "big")) <= 150000
+    # C: the screen names the list, waits for a key, and only then stores
+    assert stored and {n for i, n in stored} == {"PROB8"}
+    said = [i for i, s in enumerate(lines)
+            if "PROB8" in s and not s.startswith("@S ")]
+    assert said[0] < stored[0][0]
+    assert "@K" in lines[said[0]:stored[0][0]]
+    assert value(shown, "int") == "same as float"
+    assert value(shown, "flt ok") == "6 of 8"
+    assert value(shown, "flt 1/3").startswith("d")
+    assert value(shown, "flt pi").startswith("d")
+    assert value(shown, "maxint") == "99999999999999"
+    assert value(shown, "maxlen") == "999 then s:ValueError"
+    for n in (10, 100, 999):
+        assert re.fullmatch(r"st [\d.]+ rc [\d.]+", value(shown, "ms%d" % n))
+
+
+def test_probe8_summary_is_one_page(tmp_path):
+    lines, shown, stored = _run_probe8(tmp_path)
+    page = shown[shown.index("PROBE8 SUMMARY"):]
+    assert "@K" not in page and len(page) <= MAXPAGE
+    text = " ".join(page)
+    for part in ("A1 fix", "A2 fix", "150000", "99999999999999", "999"):
+        assert part in text, part
+
+
+def test_probe8_exact_lists(tmp_path):
+    lines, shown, stored = _run_probe8(tmp_path, mode="exact")
+    assert value(shown, "int") == "same as int"
+    assert value(shown, "flt ok") == "8 of 8"
+    assert value(shown, "maxint") == ">=%d" % (2 ** 64 - 1)
+
+
+def test_probe8_list_failure_does_not_stop_it(tmp_path):
+    lines, shown, stored = _run_probe8(tmp_path, mode="broken")
+    assert value(shown, "int") == "s:OSError"
+    assert value(shown, "flt ok") == "0 of 8"
+    assert value(shown, "maxint") == "none s:OSError"
+    assert value(shown, "maxlen") == "0 then s:OSError"
+    assert "PROBE8 SUMMARY" in shown
+
+
+def test_probe8_keeps_a_list_it_did_not_write(tmp_path):
+    lines, shown, stored = _run_probe8(tmp_path, lists={"PROB8": [1.0, 2.0]})
+    assert not stored
+    assert "PROB8 is yours: skipped" in shown
+
+
+def test_probe8_reuses_its_own_list(tmp_path):
+    mark = float(_probe8_const("MARK"))
+    lines, shown, stored = _run_probe8(tmp_path, lists={"PROB8": [mark, 5.0]})
+    assert stored
+
+
+def test_probe8_any_other_key_skips_the_lists(tmp_path):
+    lines, shown, stored = _run_probe8(tmp_path, keys=[45] * 40)
+    assert not stored
+    assert "lists skipped" in shown
+
+
+def test_probe8_pack_failures_are_reported(tmp_path):
+    packs = _probe8_packs(bad=("CASALG",))
+    del packs["CASSOL.py"]
+    lines, shown, stored = _run_probe8(tmp_path, packs=packs)
+    assert value(shown, "CASALG") == "E:MemoryError"
+    assert value(shown, "CASSOL") == "E:ModuleNotFoundError"      # CPython
+    assert value(shown, "A1").startswith("fix ")
+    assert stored

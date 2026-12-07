@@ -48,6 +48,53 @@ line). That is a result, not a failure.
 - For a freeze: which probe, and the photo of its last screen.
 - Whether TI Connect CE accepted `PRBMPY.mpy`.
 
+## PROBE8: import time, heap and TI lists (for MicroCAS 1.3.0)
+
+This probe is on its own: you do not need to run the others again.
+
+**Before you run it**
+
+1. MicroCAS **1.2.0** must be installed. The probe loads some of its archived packs and does not
+   change them. With another version the pack sizes in the probe are wrong, so tell us which
+   version it was.
+2. Look in the calculator's list names (`2nd` `LIST`, NAMES). The probe writes **one list, named
+   PROB8**. It never writes L1 to L6. If you already have a list PROB8 of your own, rename it
+   first.
+3. Send `PROBE8.py` only. Quit CAS if it is open.
+
+**Run it**
+
+1. Open the Python app and run `PROBE8`. Photograph each page that ends with
+   `-- pN: screenshot, key --`, then press a key once.
+2. Pages 2 and 3 load nine packs three times each. A line appears after each pack. It can take
+   **about 4 minutes** if one load takes 6 seconds. Do not press keys while it works.
+3. The page `C This test WRITES one list` tells you what is in PROB8 now. Press **ENTER** to go
+   on, or CLEAR to skip the list test. Nothing is written before this key.
+4. The last page starts with `PROBE8 SUMMARY` and ends with `== PROBE8 end, pN ==`.
+
+**What to photograph:** every page. The most important ones are the pages of pack times (a line
+for each pack) and the **SUMMARY page**. If you can send only one photo, send the SUMMARY.
+Afterwards you can delete the list PROB8 and the program PROBE8.
+
+If a line ends in `E:` and a name, that part failed and the probe went on. If the probe stops or
+the calculator resets, photograph the last screen: it is a result too.
+
+**How to read it** (for developers)
+
+| line | meaning |
+|---|---|
+| `start S gc G`, `heap H`, `big B` | free bytes at program start, then after a collection; free + used; the largest `bytearray`. The compiled probe itself is in the heap (natively about 14 KB), so `start` is below the 185,296 of PROBE3, and the holes left by its compilation lower `big`. SUMMARY: `B start gc big`. |
+| `miss M held U` | ms to look for a module that does not exist (the search alone); **microseconds** of an import that is already loaded |
+| `CASLIM 9844 F A B` | pack, bytecode bytes of 1.2.0, ms of the first import, ms of two re-imports after `run.unload`-style removal from `sys.modules` |
+| `A1 fix X kb Y off Z` | first imports: ms = X + Y * KB (1024 bytes), worst error Z ms. `A2` is the same for the mean re-import. Splitting one pack into two that are both loaded costs about one more `fix`. The fit leaves out CASK1 and CASK2, whose module bodies also do work. If Z is as large as X, do not trust the line: use the pack times. |
+| `eng free F big B` | free bytes and largest block with only CASK1 and CASK2 loaded |
+| `int same as T` | small ints came back equal, with type T |
+| `flt 1/3 d-3.3e-15`, `flt ok N of 8` | recalled minus stored for each float that is not exact; how many of 8 were exact |
+| `maxint N` | the largest odd integer that comes back exact (99999999999999 means 14 decimal digits, 9007199254740991 a 53-bit double), if exactness ends at one size |
+| `maxlen N then W` | the longest list that comes back whole, and why a longer one failed |
+| `ms100 st X rc Y` | ms of one `store_list` and one `recall_list` of 100 items (mean of 5). The SUMMARY has the longest list. |
+| `s:E` `r:E` `n:K` `v:I` `t:T` | why a list test failed: store raised E; recall raised E; K items came back; item I (from 0) changed; recall returned a T |
+
 ## Later (not now)
 
 When the M0.5 task has made `PRBL100.py`, `PRBL200.py` and `PRBL300.py`, send them and run
