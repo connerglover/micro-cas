@@ -286,7 +286,7 @@ array caret maps (runtime only, 4–10 % slower); drawing answers with the MathP
 or every result (the editor keys about 10 KB of heap, the editor layout about 10 KB, the answer
 layout about 5 KB), so the remaining gap to v1.0 is the editor itself. Compiling the engine
 packs with `-O3` too would add about 4 KB at the result screen, at the cost of line numbers in
-engine tracebacks; it is left out (engine unchanged).
+engine tracebacks; it was left out then (engine unchanged) and done in 1.3.0 (PACKAGING.md).
 
 ### 0.10 Nspire templates everywhere (2026-10-20)
 

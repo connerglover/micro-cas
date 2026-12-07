@@ -166,10 +166,13 @@ heap remain device checks.
 ### Compiler and ABI
 
 MicroPython v1.12 at `1f371947309c5ea6023b6d9065415697cbc75578` compiles the
-packs with `-mcache-lookup-bc -msmall-int-bits=31`, and the `TIGHT` packs of
-`build/manifest.py` (the UI packs CASUI and CASUX) also with `-O3`, which drops
-their line-number tables; the required header is
-`4d05031f` (MPY v5.3, 31-bit small ints). The builder rejects another ABI. A
+packs with `-mcache-lookup-bc -msmall-int-bits=31 -O3`; the required header is
+`4d05031f` (MPY v5.3, 31-bit small ints). `-O3` drops the line-number tables,
+which a loaded pack keeps in the heap: the resident engine (CASK1, CASK2 and
+CASALG) holds 79,040 bytes instead of 82,896 (native 32-bit measurement of
+1.2.0). It also removes `assert` and `__debug__` code, which `src/` must not
+use (`tests/test_build.py`). `build/release.py` sizes the packs with the same
+flag, so the loader's `COST` and `ROOM` estimates describe the shipped packs. The builder rejects another ABI. A
 newer `mpy-cross` is not interchangeable with the EVO compiler. Renaming `.py`
 or `.mpy` files cannot perform the TIVarsLib conversion.
 
@@ -198,14 +201,22 @@ builds.
 - `launchers`, `transfer_check` and `device_validation`.
 
 AST rewriting changes line layout, so a mapping identifies the containing source
-statement, not an exact line. A `TIGHT` pack has no line numbers (`-O3`): its
-traceback frames report line 1, and only their function names locate them. To
-map a device traceback line of another pack:
+statement, not an exact line. The shipped packs have no line numbers (`-O3`):
+their traceback frames report line 1, and only their function names (shortened;
+see `names`) locate them. To get lines, rerun the failure on a developer build of
+the same commit, which compiles the same pack sources with line tables:
 
+    python build/archive.py --lines --mpy-cross <pinned-v1.12-mpy-cross>
+    python build/micro_smoke.py --archive dist/archive-lines --output dist/lines-smoke --run <v1.12-cas32> --heap 189776 --suite ui_calculus
+    python build/linemap.py --map dist/release.json --tb FILE
     python build/linemap.py --map dist/release.json CASK1:120
 
-or annotate a whole traceback with `--map dist/release.json --tb FILE`. Use a
-build of the same commit as the calculator files.
+It writes `dist/archive-lines` and leaves `dist/archive` alone. For the
+calculator, `node build/package_archive.mjs dist/archive-lines
+dist/lines-transfer` makes the transfer objects to send by hand; send all 30, and
+reinstall the release afterwards. `build/archive_zip.py` refuses such a build. The
+line tables take heap, so a memory failure of the release can come earlier or
+elsewhere in it.
 
 `archive.json` records each object's module, kind (bytecode or source),
 destination (archive or RAM), bytes and SHA-256 with the hashes of its compiler
