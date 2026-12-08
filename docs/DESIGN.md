@@ -261,6 +261,7 @@ written as parts (§4.3).
 | `integ2.py` | `CVINT2` | L | `I2` | S3 tabular parts, S4 rational and Hermite, S5 trig powers, `partfrac` | 300 (2 parts) | 7 | T2 |
 | `integ3.py` | `CVINT3` | L | `I3` | S6 by parts, S7 radicals (Ostrogradsky), S8 Weierstrass | 250 (2 parts) | 6 | T2 |
 | `defint.py` | `CVDEF` | L | `DI` | Definite and improper integrals, tanh-sinh, Gauss-Legendre, multiple integrals | 300 (2 parts) | 7 | T2/T3 |
+| `number.py` | `CVNUM` | L | `NU` | `gcd lcm mod nCr nPr min max round re im conj arg` ([EVERYDAY.md](notes/EVERYDAY.md)) | 190 | 8 | 1.3 |
 | `sums.py` | `CVSUM` | L | `SU` | Finite and infinite sums, convergence tests, Riemann sums | 300 (2 parts) | 7 | T3 |
 | `ode.py` | `CVODE` | L | `OD` | ODE classifier and solvers, initial conditions | 320 (3 parts) | 7 | T3 |
 | `menu.py` | `CVMENU` | U | `M` | F-key menus (catalog tabs), TEST picker, vars, setup, help screens | 250 (2 parts) | 6 | UI |
@@ -1077,7 +1078,7 @@ the layout engine uses them to map a caret (§13.8).
 
 | class | members |
 |---|---|
-| FUNCTION | function names (`sin`, ..., `ln`, `log`, `exp`, `sqrt`, `surd`, `abs`, ...), `O` (the series remainder, so `O(x^6)` in an answer is not cut to `O*(x^6)`), command names, aliases, macros, `purge` |
+| FUNCTION | function names (`sin`, ..., `ln`, `log`, `exp`, `sqrt`, `surd`, `abs`, ...), `O` (the series remainder, so `O(x^6)` in an answer is not cut to `O*(x^6)`), command names, aliases, macros, `purge`, and the everyday functions of `parse.EV` ([EVERYDAY.md](notes/EVERYDAY.md)), which without a `(` are cut as UNKNOWN |
 | VALUE | `pi e i oo inf infinity undef theta true false`, the Riemann methods `left right mid trap` (so `mid` is not cut into `m*i*d`), and the stored variable names (`R.VARS`) |
 | USERFN | the defined function names (`R.FUNCS`) |
 | KEYWORD | none in v1 (no programming) |

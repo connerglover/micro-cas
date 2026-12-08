@@ -54,6 +54,10 @@ FNAMES = {'sin', 'cos', 'tan', 'sec', 'csc', 'cot', 'asin', 'acos', 'atan', 'ase
 # VALUE: constants and the Riemann methods (so that mid is not cut into m*i*d)
 VNAMES = {'pi', 'e', 'i', 'oo', 'inf', 'infinity', 'undef', 'theta', 'true', 'false',
           'left', 'right', 'mid', 'trap'}
+# FUNCTION before a '(' only: the everyday functions of src/number.py, each with its case letter.
+# One string, so that none of the words is an interned name (docs/notes/EVERYDAY.md).
+EV = (' gcd:a lcm:b mod:c nCr:d ncr:d nPr:e npr:e min:f max:g round:h re:i real:i im:j imag:j '
+      'conj:k arg:l angle:l ')
 KWORDS = set()      # KEYWORD: none in v1 (no programming)
 # The classify hook: the module (run) whose CMDS, ALIAS, MACROS (FUNCTION), VARS (VALUE) and
 # FUNCS (USERFN) tables classify reads at call time. None: no session.
@@ -150,7 +154,7 @@ def classify(name):                                             #@L 7
             return C_VAL
         if name in S.FUNCS:
             return C_UFN
-    if name in FNAMES:
+    if name in FNAMES or ' ' + name + ':' in EV:
         return C_FN
     # D9: the alias d is a call only with 2+ arguments (iscall), never by class
     if S is not None and name != 'd' and (name in S.CMDS or name in S.ALIAS or
@@ -594,6 +598,8 @@ def ti_implicit(toks, cut=1):                                   #@L 6
             out.append((K_OP, '*', e, e, F_IMPL))
         q = i + 1
         paren = q < n and w[q][0] == K_LP
+        if c == C_FN and not paren and ' ' + v + ':' in EV:
+            c = C_UNK                   # re^(2x) is r*e^(2x)
         dfn = False                     # a definition f(x):=...
         if paren and asgn:
             m = mclose(w, q)
@@ -1394,6 +1400,11 @@ def g_eval(code, ctx):                                          #@L 2
                     if x is None:
                         return
                     fl = ent[4]
+                elif S is not None and not inert and ' ' + f + ':' in EV:
+                    M = S.need('real')                                  #@calls 3
+                    x = yield M.g_fun(f, tuple(a), ctx)                 #@calls 2
+                    if x is None:
+                        return
                 else:
                     x = K.mk((K.CALL, K.sym(nm)) + tuple(a))
         elif k == 'L':
