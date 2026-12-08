@@ -8,6 +8,10 @@ import node as K
 import parse as P
 import run as R
 
+# the floor of a constant at a jump, or of one with more digits than a double: its formula would
+# be right, but the decimal shown with it would not (mod(10^20*pi,1) read 0)
+M_GAP = ': not enough digits to decide'
+
 
 def g_fun(f, a, ctx):                                           #@L 2
     """The function f of parse.EV with the evaluated arguments a."""
@@ -71,6 +75,8 @@ def g_fun(f, a, ctx):                                           #@L 2
             raise K.Undefined()
         x = M.mul(r, b[1], K.MONE)
         q = M.nv(x, 1)
+        if q is None and not K.V[x]:
+            raise K.CasError(f + M_GAP)
         x = K.fn_(K.FLOOR, x) if q is None else K.num(q)
         r = K.add_([r, K.neg_(M.mul(b[1], x))])
     elif k < 5:
@@ -132,6 +138,8 @@ def g_fun(f, a, ctx):                                           #@L 2
         x = K.fn_(K.ABS, r) if p is None else r if p > 0 else K.neg_(r)
         x = K.add_([K.mul_(t, [(x, K.ONE)]), K.HALF])
         q = M.nv(x, 1)
+        if q is None and not K.V[x] and M.nv(K.add_([x, K.num(-10 ** 11)]), 0) != 1:
+            raise K.CasError(f + M_GAP)     # above 1e11 the jump is past the digits shown
         x = K.fn_(K.FLOOR, x) if q is None else K.num(q)
         p = K.fn_(K.SIGN, r) if p is None else K.num(p)
         r = K.mul_(K.ninv(t), [(p, K.ONE), (x, K.ONE)])

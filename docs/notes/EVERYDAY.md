@@ -36,8 +36,11 @@ and `sum(gcd(k,6),k,1,6)` would read 6 instead of 15), so they refuse symbols. A
 `f(n)=gcd(n,12)` works: it is text until `n` is a number.
 
 **Comparison** (`nv`): the sign or the floor of a constant is taken from its double only when it is
-further from the jump than the propagated error (`A.ntol` at 1e-12 per leaf). Otherwise the symbolic
-form stays, which is right either way.
+further from the jump than the propagated error (`A.ntol` at 1e-14 per leaf). Otherwise `min` and
+`max` keep the formula with `abs`, whose value and decimal are right either way. `mod` and `round`
+of a constant then say `mod: not enough digits to decide`: the formula with `floor` is right, but
+the decimal shown with it jumps (`mod(10^20*pi,1)` read 0). `round` keeps its formula above 1e11
+units of the last place, where the jump is past the digits shown.
 
 **Real and imaginary parts** (`g_parts`) are built bottom up: sums, products, integer powers up to
 16, `e^z`, powers and logarithms of complex constants with principal values, real odd roots of

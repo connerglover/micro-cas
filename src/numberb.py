@@ -10,7 +10,7 @@ import alg as A
 def nv(T, s):                                                   #@L 3
     # the sign (s 0) or the floor (s 1) of the real constant T; None when T has symbols or is
     # not real, or when its value is too close to a jump to tell. A.ntol allows each leaf a
-    # relative error of 1e-9; a double is good to 1e-12 with room to spare.
+    # relative error of 1e-9; 1e-14 is still 45 units in the last place of a double.
     t = K.N[T]
     if t[0] == K.NUM:
         return None if t[2] else t[1] // t[3] if s else K.nsign(t)
@@ -23,7 +23,7 @@ def nv(T, s):                                                   #@L 3
         w = A.ntol(p, r, [0.0] * len(p))
         if type(v) is complex or w < 0.0:
             return None
-        w = w * 1e-3
+        w = w * 1e-5
         if s:
             p = int(math.floor(v - w))
             return p if w < 0.5 and p == int(math.floor(v + w)) else None
@@ -76,7 +76,7 @@ def g_parts(e):                                                 #@L 2
         if op == K.NUM:
             p = (K.num(t[1], 0, t[3]), K.num(t[2], 0, t[3]))
         elif op == K.FLT:
-            p = (K.flt(t[1]), K.flt(t[2]) if t[2] else K.ZERO)
+            p = (K.flt(t[1]) if t[1] else K.ZERO, K.flt(t[2]) if t[2] else K.ZERO)
         elif K.isreal(n):
             p = (n, K.ZERO)
         elif op == K.ADD:

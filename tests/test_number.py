@@ -174,6 +174,28 @@ def test_close_numbers_are_not_guessed():
     assert ans('max(10^20+1,10^20)') == str(10 ** 20 + 1)
 
 
+@pytest.mark.parametrize('s', [
+    'mod(10^20*pi,1)', 'approx(mod(10^17*pi,1))',       # the decimal was 0
+    'mod((1+sqrt(2))^2-2*sqrt(2),3)',                   # 0; the decimal was 3
+    'round((1+sqrt(2))^2-2*sqrt(2)-1/2)',               # 3; the decimal was 2
+    'mod(5,sin(1)^2+cos(1)^2-1)',                       # a divisor that is 0
+    'round(e^1000,2)'])
+def test_no_wrong_decimal_at_a_jump(s):
+    assert msg(s).endswith(': not enough digits to decide')
+
+
+def test_round_with_many_digits():
+    assert ans('round(12*e,9)') == '32.619381942' and ans('round(100*pi,9)') == '314.159265359'
+    r = R.go(('eval', 'round(10^20*pi,2)'))         # the jump is far below the digits shown
+    assert r[0] == 'ans' and r[2] == '3.141592654E20'
+
+
+def test_parts_of_a_pure_imaginary_decimal():
+    assert ans('arg(approx(pi)*i)') == 'pi/2'
+    assert msg('arg(approx(0))') == 'Undefined'
+    assert ans('max(approx(0),-1)') in ('0', '0.0')
+
+
 def test_catalog_rows_and_argument_help():
     import draw as D
     import ui as U
