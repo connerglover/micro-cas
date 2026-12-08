@@ -309,7 +309,9 @@ The templates, their drawn (visiting) order and their engine text are in §3; th
 §3.2; ENTER in §2.2; the history row in §7.1. Bugs fixed on the way: `limit(f,x=a,dir)` (an
 `=` in the call) was drawn as lim x=a→dir; it is a plain call now. A history input
 `limit(f,x,a,1)` drew a raised `1`; it shows `+` (`-1`: `−`). A comma typed in the last box
-of a full template added an argument and broke the template; it now moves on (C9).
+of a full template added an argument and broke the template; it now moves on (C9). Since 1.3.0
+the order box of a `diff` that has its function is the exception: `diff(f,x,2` `,` `y` is a mixed
+partial, and moving on had put the `y` into `f`.
 
 Decisions: the nth-derivative order is typed in the denominator box (the numerator shows a
 copy of it, so one value cannot disagree with itself; the Nspire's own choice is not known);

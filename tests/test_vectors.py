@@ -5,6 +5,7 @@ import pytest
 import sympy as S
 
 import draw as D
+import keyscript as KS
 import parse as P
 import run as R
 
@@ -225,6 +226,18 @@ def test_vector_calculus_against_sympy():
         got.append(sy(ev('norm(' + swap + ')')[1]))
         for a, b in zip(got, [u.dot(v)] + list(u.cross(v)) + [S.sqrt(v.dot(v))]):
             assert abs(S.N((a - b).subs(at), 30)) < 1e-20, f
+
+
+@pytest.mark.parametrize('line, want', [
+    ('diff(sin(x*y),x,2,y)', '-x*y^2*cos(x*y)-2*y*sin(x*y)'),
+    ('diff(x^2*y^3,x,y,2)', '12*x*y'),
+    ('diff(x^2*y^3*z^2,x,2,y,3,z)', '24*z'),
+    ('cross([1,2,3],[4,5,6])', '[-3,6,-3]'),
+    ('div([x^2,x*y,z],[x,y,z])', '3*x+1'),
+])
+def test_typed_key_by_key(line, want):
+    s = KS.run(line + '{enter}')
+    assert s.ans == want
 
 
 def test_a_name_in_the_order_box_is_drawn_as_a_call():
