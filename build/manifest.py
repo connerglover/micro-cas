@@ -83,6 +83,8 @@ MODULES = (
     ('odeb',      'CVODEB',    'L',   145,       5),
     ('odec',      'CVODEC',    'L',   134,       6),
     ('oded',      'CVODED',    'L',   120,       4),
+    ('number',    'CVNUM',     'L',   130,       6),   # gcd ... arg (notes/EVERYDAY.md)
+    ('numberb',   'CVNUMB',    'L',   130,       5),
     ('sdiff',     'CVSDIFF',   'L',   155,       6),   # step-by-step working (notes/STEPS.md)
     ('sint',      'CVSINT',    'L',   200,       9),
     ('sintb',     'CVSINTB',   'L',   200,       10),
@@ -92,7 +94,7 @@ MODULES = (
     ('stepview',  'CVSVIEW',   'U',   120,       4),   # the steps screen
     ('menu',      'CVMENU',    'U',   170,       7),
     ('menub',     'CVMENUB',   'U',   80,        3),
-    ('catalog',   'CVCAT',     'U',   150,       8),
+    ('catalog',   'CVCAT',     'U',   150,       9),   # + the everyday functions
     ('catalogb',  'CVCATB',    'U',   150,       4),
 )
 
@@ -105,7 +107,7 @@ KEYS = {
     'int2': 'integ2', 'int2b': 'integ2b', 'int2c': 'integ2c', 'int3': 'integ3', 'int3b': 'integ3b', 'int3c': 'integ3c',
     'def': 'defint', 'defb': 'defintb', 'defc': 'defintc', 'defd': 'defintd', 'sum': 'sums', 'sumb': 'sumsb', 'sumc': 'sumsc',
     'form': 'forms', 'cat': 'catalog', 'catb': 'catalogb',
-    'stepv': 'stepview',
+    'stepv': 'stepview', 'real': 'number', 'imag': 'numberb',
 }
 
 # Families of parts (runtime keys; DESIGN 4.3, 15.1, docs/notes/FASTBOOT.md). need() loads and
@@ -123,6 +125,7 @@ PARTS = {
     'def': ('def', 'defb', 'defc', 'defd'),
     'sum': ('sum', 'sumb', 'sumc'),
     'ode': ('ode', 'odeb', 'odec', 'oded'),
+    'real': ('real', 'imag'),       # keys that are names already (notes/EVERYDAY.md)
     'menu': ('menu', 'menub', 'cat'),
 }
 
@@ -193,6 +196,7 @@ PACKS = (
     ('CASDEF', ('defint', 'defintb', 'defintc', 'defintd'), 'family'),
     ('CASSUM', ('sums', 'sumsb', 'sumsc'), 'family'),
     ('CASODE', ('ode', 'odeb', 'odec', 'oded'), 'family'),
+    ('CASNUM', ('number', 'numberb'), 'family'),    # the everyday functions (docs/notes/EVERYDAY.md)
     ('CASMNU', ('catalog', 'menu', 'menub'), 'family'),
     # Step-by-step working (docs/notes/STEPS.md): one walk per pack (derivatives; integrals;
     # equations and limits), loaded only by a steps job, which loads the explained command's

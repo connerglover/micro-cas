@@ -893,7 +893,9 @@ ROOT = K.mk((2, 'x'))
 if ROOT:
     ROOT = 0
 TWICE = postorder(1)
+WORDS = 'a;b'.split(';')
 ''')
+    assert not has(errs, 'split')       # a str literal's method is native code
     assert has(errs, 'module body calls K.mk')
     assert has(errs, 'module body calls postorder')
     assert has(errs, 'module body: only imports, defs')

@@ -70,7 +70,7 @@ KEYS = {
     'int2': 'integ2', 'int2b': 'integ2b', 'int2c': 'integ2c', 'int3': 'integ3', 'int3b': 'integ3b', 'int3c': 'integ3c',
     'def': 'defint', 'defb': 'defintb', 'defc': 'defintc', 'defd': 'defintd', 'sum': 'sums', 'sumb': 'sumsb', 'sumc': 'sumsc',
     'form': 'forms', 'cat': 'catalog', 'catb': 'catalogb',
-    'stepv': 'stepview',
+    'stepv': 'stepview', 'real': 'number', 'imag': 'numberb',
 }
 
 DYN = 'dynamic module'      # a local bound to a module chosen at run time
@@ -624,6 +624,8 @@ class Analysis(object):
                     tgt = m.imports.get(f.value.id)
                     ok = tgt is not None and tgt not in self.mods and \
                         _lint.alias_for(tgt) is None
+                elif isinstance(f, ast.Attribute) and isinstance(f.value, ast.Constant):
+                    ok = True                   # 'a;b'.split(';'): native code, no Python frame
                 if not ok:
                     m.err(n.lineno, 'module body calls %s: only builtins (DESIGN 4.2)'
                           % ast.unparse(f))

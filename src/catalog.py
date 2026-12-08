@@ -54,3 +54,18 @@ CAT = (
     ('i', 'i', 'Imaginary unit; i squared equals -1.', 'i^2', 'N'),
     ('oo (infinity)', 'oo', 'Infinity, for bounds and limits.', 'limit(1/x,x,oo)', 'N'),
 )
+# The everyday functions (docs/notes/EVERYDAY.md): one string cut into rows of five, because each
+# short string of a row written out would be an interned name.
+CAT += tuple(zip(*[iter((
+    'Greatest Common Divisor;gcd(;Largest integer that divides them all.;gcd(12,18);N;'
+    'Least Common Multiple;lcm(;Smallest integer they all divide.;lcm(4,6,10);N;'
+    'Remainder;mod(;Remainder of x/y, with the sign of y.;mod(17,5);N;'
+    'Combinations;nCr(;Ways to choose k of n, order ignored.;nCr(5,2);N;'
+    'Permutations;nPr(;Ways to arrange k of n in order.;nPr(5,2);N;'
+    'Minimum;min(;The smallest of real numbers.;min(pi,22/7);N;'
+    'Maximum;max(;The largest of real numbers.;max(pi,22/7);N;'
+    'Round;round(;Round to d decimals (empty: 0).;round(pi,2);N;'
+    'Real Part;re(;Real part (variables are real).;re(3+4*i);N;'
+    'Imaginary Part;im(;Imaginary part (variables are real).;im(3+4*i);N;'
+    'Complex Conjugate;conj(;Changes the sign of the imaginary part.;conj(3+4*i);N;'
+    'Polar Angle;arg(;Angle of a complex number, in the angle mode.;arg(1+i);N').split(';'))] * 5))
