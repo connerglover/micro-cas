@@ -266,3 +266,11 @@ def test_the_remainder_of_a_series_in_ans():
 ])
 def test_chain_of_numbers(s, want):
     assert out(s) == want
+
+
+@pytest.mark.parametrize('s, want', [
+    ('xarcsec(2)', 'pi*x/3'), ('xarccsc(2)', 'pi*x/6'), ('abarccot(1)', 'pi*a*b/4'),
+    ('2arcsec(2)', '2*pi/3'),
+])
+def test_factor_before_arcsec(s, want):
+    assert out(s) == want
