@@ -1450,6 +1450,9 @@ N = c[0]
   can render (pi, the square root sign, the integral sign, superscripts) [unknown]. MicroCAS no
   longer draws with `ti_graphics` (section 4.2); the same glyph question applies to `ti_draw`.
 * The cost of one archive import on the EVO, and whether it grows with the number of files.
+  `probe/PROBE8.py` measures the fixed and the per-KB part; not run on the EVO yet.
+* What `ti_system.store_list`/`recall_list` keep: exact ints and floats, list length, time
+  [unknown]. PROBE8 measures this too.
 * The size limit for one PY file on the EVO, and its total storage [unknown].
 * Whether `sys.modules` deletion really frees the bytecode (PRBMEM `kept`) [A]. On desktop
   MicroPython v1.12 it does not while a stale stack word points at the module [M, section 10.4].
