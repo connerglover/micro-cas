@@ -104,6 +104,7 @@ B = array.array('H', bytes(2 * NB))        # bucket heads: ids below NMAX fit 16
 B[0], B[1], B[3], B[9], B[10], B[17], B[34] = 7, 1, 6, 2, 5, 8, 9
 B[51], B[68], B[81], B[85], B[209], B[705] = 10, 13, 11, 14, 12, 3
 NN = BASE
+TOP = FRESH = 0              # the highest id of this command that collected; nodes since then
 SYMN = []
 SYMI = {}
 RULECACHE = {}
@@ -165,7 +166,7 @@ ATAN_H = (b'\x01\x00\x00\x01\x00\x00\x81\x5f\x6f\xb6\x02\x6a\x3c\x53\x9b\xc3\x70
 
 def mk(t):                                                      #@L 7
     # intern the flat tuple t (5.10); the children of a composite are older ids
-    global NN
+    global NN, TOP, FRESH
     op = t[0]
     v = 0
     if op >= COMP:
@@ -204,10 +205,15 @@ def mk(t):                                                      #@L 7
     i = NN
     if i >= NMAX:
         raise CasError(M_COMPLEX)
-    if not i & 3 and COLLECT is not None:
+    if COLLECT is not None:
         # Device: garbage left between nodes spreads the live ones over the holes of evicted
-        # packs, and later imports find no run (FASTBOOT.md, "Garbage between nodes").
-        COLLECT()
+        # packs, and later imports find no run (FASTBOOT.md, "Garbage between nodes"). Every
+        # fourth id as the table grows; a loop that releases its nodes: every 16 nodes made.
+        FRESH += 1
+        if i > TOP and not i & 3 or FRESH > 15:
+            TOP = max(TOP, i)
+            FRESH = 0
+            COLLECT()
     if not i & 255 and MEMFREE is not None and MEMFREE() < LOWMEM:
         gc.collect()
         if MEMFREE() < LOWMEM:
@@ -339,7 +345,7 @@ def keep(m, y):                                                 #@L 4
 
 def reset():                                                    #@L 4
     # end of a command: truncate the table to BASE and clear the per-command caches
-    global NN, HUGE
+    global NN, HUGE, TOP
     if ONRESET is not None:
         ONRESET()
     for i in range(NN - 1, BASE - 1, -1):
@@ -348,6 +354,7 @@ def reset():                                                    #@L 4
             B[H[i] & NBM] = NX[i]
         N[i] = None
     NN = BASE
+    TOP = 0
     # The host debug arena preallocates its full capacity: keep() deliberately
     # copies live nodes into fresh ids there instead of compacting in place.
     if not DEBUG_ARENA:

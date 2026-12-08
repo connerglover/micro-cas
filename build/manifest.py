@@ -35,9 +35,9 @@ MODULES = (
     ('alg',       'CVALG',     'R',   880,       20),
     ('parse',     'CVPARSE',   'R',   1250,       33),
     ('printer',   'CVPRINT',   'R',   900,       21),
-    ('run',       'CVRUN',     'R',   677,       24),   # + memory-failure recovery (sweep), the steps job, a clean history after it
+    ('run',       'CVRUN',     'R',   687,       24),   # + memory-failure recovery (sweep), the steps job, the collection limit
     ('draw',      'CVDRAW',    'R',   1075,      28),   # + the MathPrint layout (MATHPRINT.md 5)
-    ('ui',        'CVUI',      'R',   1440,      38),   # + the MathPrint editor and screen (MATHPRINT.md 2-7), the soft restart
+    ('ui',        'CVUI',      'R',   1442,      38),   # + the MathPrint editor and screen (MATHPRINT.md 2-7), the soft restart
     # lazy (L) and lazy UI (U) modules and parts, DESIGN 4.1 and 4.3
     ('rules',     'CVRULE',    'L',   150,       4),
     ('rulesb',    'CVRULEB',   'L',   147,       4),

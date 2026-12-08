@@ -458,6 +458,24 @@ def test_new_nodes_collect_garbage_only_where_the_ui_set_the_hook(monkeypatch):
     assert len(calls) == 10
 
 
+def test_a_loop_that_releases_its_nodes_collects_by_the_nodes_it_made(monkeypatch):
+    """sum(k^2,k,1,1000) comes back to the same ids at every term. A collection at every
+    fourth id was one a term, six times the time of the command."""
+    calls = []
+    monkeypatch.setattr(K, 'COLLECT', lambda: calls.append(K.NN))
+    m = K.NN
+    for j in range(400):
+        for i in range(4):
+            K.num(4 * j + i + 100)
+        K.release(m)
+    assert 100 <= len(calls) <= 102             # one for 16 nodes made, and the growth to m + 4
+    K.reset()                                   # the next command grows from the bottom again
+    del calls[:]
+    for j in range(40):
+        K.num(j + 100)
+    assert len(calls) == 10
+
+
 def test_reset_truncates_and_clears_caches():
     K.sym('x')
     K.RULECACHE['r'] = {}

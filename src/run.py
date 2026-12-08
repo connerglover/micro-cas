@@ -195,6 +195,7 @@ LIVE = {}           # family -> pins held by suspended generators (never evicted
 NEEDED = []         # per trampoline slot: the families that generator obtained through need
 
 MEMFREE = None  #@native
+LIMIT = None  #@native      gc.threshold
 BUSY = None         # U.busy (L2), called every 512 engine steps
 
 # -- the trampoline (DESIGN 10) ----------------------------------------------------------------
@@ -231,6 +232,7 @@ FLAGS = 0           # the record flags found by start
 TARGET = None       # the variable that rules 2-3 store into
 FORMINDEX = 0
 FORMNAME = 'exact'
+FORMWAS = None      # the answer and forms an Out of memory took from the entry (ui.drop)
 # The working of the last steps job (docs/notes/STEPS.md): empty, or the explained command's
 # name and then one (title, line) per step. Text only; the UI empties it when the viewer closes.
 STEPS = []
@@ -286,7 +288,7 @@ def go(job):                                                    #@L 1
     """job: ('eval', text), ('form', history index) or ('steps', history index). Returns a
     record; never raises, except KeyboardInterrupt, which is re-raised after the reset (10.4,
     18.6). A steps job leaves its working in STEPS and changes nothing else in the session."""
-    global LINE, CTX, FLAGS, TARGET, INGO
+    global LINE, CTX, FLAGS, TARGET, INGO, FORMWAS
     INGO = True
     for attempt in (0, 1):   # an Out of memory with stale families loaded is retried once
         before = list(LOADED)
@@ -298,7 +300,7 @@ def go(job):                                                    #@L 1
         LINE = job[1] if job[0] == 'eval' else ''
         CTX = None
         FLAGS = 0
-        TARGET = None
+        TARGET = FORMWAS = None
         try:
             sweep()
             if job[0] == 'steps' and not WARM:
@@ -339,6 +341,8 @@ def go(job):                                                    #@L 1
                 marks = [-1]
                 NEEDED.append([])
                 steps = 0
+                if LIMIT is not None and not attempt:
+                    LIMIT(-1)            # fast first; the retry collects as often as it must
                 while stack:
                     steps += 1
                     if not steps & 31:
@@ -382,6 +386,8 @@ def go(job):                                                    #@L 1
                         y = K.keep(m, y)
                     val = y
                 stack = g = None
+                if LIMIT is not None:
+                    LIMIT(16384)
                 if val is None:              # the root failed: Undefined, or another soft failure
                     e = LASTSOFT[0]
                     if e is not None and e.args and type(e.args[0]) is str:
@@ -409,6 +415,8 @@ def go(job):                                                    #@L 1
             err = KBI                        # re-raised below, after the reset
         except Exception as e:               # a bug: report it, never lose the session
             err = (M_INTERNAL, type(e).__name__)
+        if LIMIT is not None:
+            LIMIT(16384)
         stack = g = val = top = y = None     # every path: drop the generator frames first (top:
         del NEEDED[:]                        # the last one resumed), reset (18.6), then the message
         LASTSOFT[0] = None
@@ -657,7 +665,7 @@ def start(job):                                                 #@L 2
 def finish(job, rec):                                           #@L 2
     """After the reset: the store of rules 2-3, the history and Ans (eval jobs only). The
     history entry is made first, so a MemoryError there leaves VARS and ANS unchanged."""
-    global ANS
+    global ANS, FORMWAS
     if job[0] == 'steps':                # the session is untouched; a failure leaves no working
         if rec is None or rec[0] != R_ANS:
             del STEPS[:]
@@ -673,6 +681,8 @@ def finish(job, rec):                                           #@L 2
                 e[5].append((FORMNAME, rec[1]))
             e[1] = rec[1]
         else:
+            if rec is not None and rec[1] is M_OOM:
+                FORMWAS = (e[5], e[1])
             e[1] = e[5][0][1]
             e[5] = e[5][:1]
         if job[1] == len(HIST) - 1:     # Ans is the newest entry's answer: a form of an older

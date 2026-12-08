@@ -1446,7 +1446,8 @@ def engine():                                                  #@L 2
             K.MEMFREE = R.MEMFREE = gc.mem_free
             K.COLLECT = gc.collect      # garbage collected early keeps live objects together
             if hasattr(gc, 'threshold'):    # (docs/notes/FASTBOOT.md); unverified on the EVO
-                gc.threshold(16384)
+                R.LIMIT = gc.threshold
+                R.LIMIT(16384)
         R.BUSY = busy
         D.P = P
         D.PR = PR
@@ -1481,6 +1482,11 @@ def drop(job):                                                 #@L 1
     r = R
     h = r.HIST
     names = list(sys.modules)
+    if job is not None and job[0] == 'form' and r.FORMWAS is not None:
+        e = h[job[1]]                   # the rerun goes on from the form that was on the screen
+        e[5], e[1] = r.FORMWAS
+        if e is h[-1]:
+            r.ANS = e[1]
     SAVED = (r.ANS, h, r.VARS, r.FUNCS, r.SET, r.WARM, r.STEPS)
     K = A = P = PR = R = D.P = D.PR = None
     D.clear_cache()
@@ -1530,6 +1536,8 @@ def key(k):                                                    #@L 1
         t = al.upper() if mod == 4 else al
         put(line[:at] + t + line[at:], at + len(t))
     elif k == 22 and mod == 1:
+        if R is not None and R.LIMIT is not None:
+            R.LIMIT(-1)                 # off again: the firmware may go on without CAS
         return QUIT
     elif k == 45:
         if MODE:                        # deletes the selected entry (0.14): Ans and variables

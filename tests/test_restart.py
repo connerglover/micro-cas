@@ -129,6 +129,96 @@ def test_cancel_and_on_work_in_the_rerun(monkeypatch):
         assert loading(s) == 1
 
 
+@pytest.mark.parametrize('at', (1, 2, 3, 4))
+def test_a_restarted_form_job_goes_on_from_the_form_on_the_screen(monkeypatch, at):
+    """An Out of memory puts the entry back to its exact form; the rerun must not start there."""
+    import ti_system as TS
+    real = TS.wait_key
+    f5 = KS.KEY['f5']
+
+    def rows(script, fail):
+        pressed, first = [], []
+
+        def wait():
+            k = real()
+            if k == f5:
+                pressed.append(k)
+            return k
+
+        def mem_free():
+            run = engine()
+            if fail and run is not None and getattr(run, 'INGO', False) and len(pressed) == at:
+                first.append(run)
+                if run is first[0]:
+                    raise MemoryError('injected')
+            return 1 << 20
+        with monkeypatch.context() as mp:
+            mp.setattr(TS, 'wait_key', wait)
+            s = session(mp, mem_free, script)
+        assert loading(s) == fail
+        return [(e[1], e[5]) for e in s.mods['run'].HIST], s.ans
+    for presses in range(at, 6):                # the failing key, and the cycle after it
+        script = 'x^2+2x+1+1/(x+1){enter}' + presses * '{f5}'
+        assert rows(script, 1) == rows(script, 0), presses
+
+
+def test_a_form_that_never_fits_starts_the_cycle_again(monkeypatch):
+    heap = []
+
+    def mem_free():
+        run = engine()
+        if heap and run is not None and getattr(run, 'INGO', False):
+            raise MemoryError('injected')
+        return 1 << 20
+    import ti_system as TS
+    real = TS.wait_key
+    count = [0]
+
+    def wait():
+        k = real()
+        count[0] += k == KS.KEY['f5']
+        heap[:] = [1] if count[0] == 2 else []
+        return k
+    monkeypatch.setattr(TS, 'wait_key', wait)
+    s = session(monkeypatch, mem_free, 'x^2+2x+1+1/(x+1){enter}{f5}{f5}{snap:low}')
+    e = s.mods['run'].HIST[0]
+    assert OOM in s.snap('low') and loading(s) == 1
+    assert e[5] == [('exact', e[1])] and s.ans == e[1]
+
+
+def test_the_allocation_limit_is_off_while_a_command_computes_and_on_in_its_retry(monkeypatch):
+    """gc.threshold collects after every 16 KB: wasted on the floats of a limit, but the retry of
+    a command that did not fit needs it (docs/notes/FASTBOOT.md, "Garbage between nodes")."""
+    import ti_system as TS
+    log = []
+
+    def escape():
+        if engine().LINE.startswith('expand'):
+            log.append('poll')
+            if log.count('poll') == 1:
+                raise MemoryError('injected')
+        return False
+    monkeypatch.setattr(TS, 'escape', escape)
+    monkeypatch.setattr(gc, 'threshold', log.append, raising=False)
+    s = session(monkeypatch, Heap(0), 'solve(x^2-1,x){enter}expand((x+y)^20){enter}')
+    assert loading(s) == 0 and [e[2] for e in s.mods['run'].HIST] == ['ans', 'ans']
+    i = log.index('poll')
+    assert log[0] == 16384 and log[1] == -1         # the engine; then the first command's loop
+    assert log[i - 2:i] == [16384, -1]              # on between commands, off in the next loop
+    assert -1 not in log[i:] and 16384 in log[i:log.index('poll', i + 1)]
+
+
+def test_the_entry_loop_repeats_inside_its_try():
+    """[on] is raised at a jump. One between the end of the try and the next round ended CAS."""
+    import ast
+    tree = ast.parse((ROOT / 'src/casevo.py').read_text('ascii'))
+    loop = [n for n in tree.body if isinstance(n, ast.While)][0]
+    assert isinstance(loop.body[0], ast.Try)
+    inner = loop.body[0].body
+    assert len(inner) == 1 and isinstance(inner[0], ast.While)
+    assert not any(isinstance(n, ast.Continue) for n in ast.walk(loop))
+
+
 class Tabs(object):
     """ti_draw.draw_text out of memory at the F-key row (every full redraw, never the plain
     panic screen) while `bad` holds."""

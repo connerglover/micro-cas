@@ -492,5 +492,8 @@ def test_engine_sets_the_collection_hooks_of_the_runtime(monkeypatch, limit):
     try:
         assert u.K.COLLECT is gc.collect and u.K.MEMFREE is gc.mem_free
         assert seen == ([16384] if limit else [])
+        assert u.R.LIMIT is (gc.threshold if limit else None)
+        u.MOD = 1
+        assert u.key(22) is u.QUIT and seen[1:] == ([-1] if limit else [])  # as CAS found it
     finally:
-        u.K.COLLECT = u.K.MEMFREE = u.R.MEMFREE = None
+        u.K.COLLECT = u.K.MEMFREE = u.R.MEMFREE = u.R.LIMIT = None
