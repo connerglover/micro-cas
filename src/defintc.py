@@ -118,7 +118,8 @@ def g_divergence(f, x, a, b, points):                          #@L 2
     for point in (a, b):
         if point == K.OO or K.isninf(point):
             value = yield limits.g_lim(f, x, point)
-            if value == K.OO or K.isninf(value) or (K.N[value][0] <= K.FLT and value != K.ZERO):
+            if value == K.OO or K.isninf(value) or (
+                    K.N[value][0] <= K.FLT and (K.N[value][1] or K.N[value][2])):   # 0.0 is no proof
                 yield K.mk((K.DIVG, K.ZERO))
                 return
     for point in points:

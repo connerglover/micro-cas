@@ -82,7 +82,7 @@ def test_divergence_message_and_nested_propagation():
 @pytest.mark.parametrize('source,expected', [
     ('integrate(exp(x^2),x,0,1)', 1.4626517459071816),
     ('integrate(sqrt(1+sin(x)^4*cos(x)^6),x,0,2)', 2.009271279500827),
-    ('integrate(exp(-x^2),x,-oo,oo)', math.sqrt(math.pi)),
+    ('integrate(exp(-x^2)/(1+x^2),x,-oo,oo)', math.pi * math.e * math.erfc(1)),
 ])
 def test_numeric_integrals(source, expected):
     record = R.go(('eval', source))
@@ -375,3 +375,93 @@ def test_exclusion_is_sound_on_random_polynomials():
         R.need('def')
         if excludes(source, lo, hi):
             assert not [v for v in r if lo <= v <= hi], (source, lo, hi)
+
+
+# -- no elementary primitive, a closed form on an infinite interval (integ2c.whole) ----------
+
+@pytest.mark.parametrize('source,expected', [
+    ('integrate(sin(x)/x,x,0,oo)', 'pi/2'),
+    ('integrate(sin(x)/x,x,-oo,oo)', 'pi'),
+    ('integrate(sin(x)/x,x,oo,0)', '-pi/2'),
+    ('integrate(sin(-3*x)/(2*x),x,0,oo)', '-pi/4'),
+    ('integrate(a*sin(x)/x,x,0,oo)', 'pi*a/2'),
+    ('integrate(sin(x)^2/x^2,x,0,oo)', 'pi/2'),
+    ('integrate((sin(-2*x)/x)^2,x,0,oo)', 'pi'),
+    ('integrate(sin(x)/x+1/(1+x^2),x,-oo,oo)', '2*pi'),
+    ('integrate(e^(-x^2),x,-oo,oo)', 'sqrt(pi)'),
+    ('integrate(e^(-x^2),x,0,oo)', 'sqrt(pi)/2'),
+    ('integrate(e^(-x^2),x,-oo,0)', 'sqrt(pi)/2'),
+    ('integrate(e^(-pi*x^2),x,-oo,oo)', '1'),
+    ('integrate(e^(-x^2/2)/sqrt(2*pi),x,-oo,oo)', '1'),
+    ('integrate(e^(-2*x^2+3*x+1),x,-oo,oo)', 'sqrt(2)*sqrt(pi)*e^(17/8)/2'),
+    ('integrate(e^(-(x-1)^2),x,1,oo)', 'sqrt(pi)/2'),
+    ('integrate(x^2*e^(-x^2),x,0,oo)', 'sqrt(pi)/4'),
+    ('integrate(x^3*e^(-x^2),x,0,oo)', '1/2'),
+    ('integrate(x^4*e^(-x^2/2),x,0,oo)', '3*sqrt(2)*sqrt(pi)/2'),
+    ('integrate((x^2+x)*e^(-x^2),x,0,oo)', '(sqrt(pi)+2)/4'),
+    ('integrate(x*e^(-(x-1)^2),x,-oo,oo)', 'sqrt(pi)'),
+    ('integrate(e^(-x^2+b*x),x,-oo,oo)', 'sqrt(pi)*e^(b^2/4)'),
+])
+@pytest.mark.strict_depth
+def test_infinite_closed_forms(source, expected):
+    record = R.go(('eval', source))
+    assert record[0] == 'ans' and not record[3] & R.F_APPROX, (source, record)
+    C.equivalent(record[1], expected)
+
+
+@pytest.mark.parametrize('w,p', [(1, 1), (-2, 1), (3, 2), (-1, 3), (2, 4), (1, 5), (-1, 8)])
+def test_sine_powers_over_powers(w, p):
+    # by parts p-1 times: the (p-1)-th derivative of sin(w*x)^p over (p-1)!*x, a sum of
+    # c*e^(i*k*x)/x; with the pair of -k each gives i*c*sign(k)*pi/2
+    z = S.Symbol('z')
+    g = S.expand(((z ** w - z ** -w) / (2 * S.I)) ** p)
+    for j in range(p - 1):
+        g = S.expand(S.I * z * S.diff(g, z) / (j + 1))
+    want = 0
+    for t in S.Add.make_args(g):
+        c, k = t.as_coeff_exponent(z)
+        want += S.I * c * S.sign(k) * S.pi / 2
+    got = C.answer('integrate(sin(%d*x)^%d/x^%d,x,0,oo)' % (w, p, p))
+    assert S.simplify(C.sx(got) - want) == 0
+
+
+@pytest.mark.parametrize('n', range(9))
+def test_gaussian_moments_against_sympy(n):
+    x = S.Symbol('x', real=True)
+    f = x ** n * S.exp(-3 * x ** 2 + 2 * x)
+    for source, lo, hi in (('-oo,oo', -S.oo, S.oo), ('1/3,oo', S.Rational(1, 3), S.oo),
+                           ('-oo,1/3', -S.oo, S.Rational(1, 3))):
+        got = C.answer('integrate(x^%d*e^(-3*x^2+2*x),x,%s)' % (n, source))
+        g = S.expand(f.subs(x, x + S.Rational(1, 3)) * S.exp(3 * x ** 2 - S.Rational(1, 3)))
+        want = S.integrate(S.expand(g) * S.exp(-3 * x ** 2), (
+            x, lo - S.Rational(1, 3), hi - S.Rational(1, 3))) * S.exp(S.Rational(1, 3))
+        assert abs(S.N(C.sx(got) - want, 20)) < 1e-12 and '.' not in got, (source, got)
+
+
+@pytest.mark.parametrize('source', [
+    'integrate(sin(a*x)/x,x,0,oo)', 'integrate(e^(-a*x^2),x,-oo,oo)',
+    'integrate(e^(-a^2*x^2),x,-oo,oo)', 'integrate(a^(-x^2),x,-oo,oo)',
+    'integrate(sin(x)^2/x,x,0,oo)',     # divergent, but continuous at 0
+])
+def test_no_closed_form_for_an_unknown_sign(source):
+    assert C.answer(source).startswith('integrate(')
+
+
+def test_infinite_closed_forms_keep_divergence():
+    for source in ('integrate(sin(x)/x+x,x,0,oo)', 'integrate(sin(x)/x+1/x,x,0,oo)',
+                   'integrate(e^(x^2),x,0,oo)', 'integrate(sin(x)/x^2,x,0,oo)'):
+        assert R.go(('eval', source))[1].startswith('Diverges'), source
+    record = R.go(('eval', 'integrate(e^(-(x-1)^2),x,0,oo)'))       # needs erf
+    assert record[3] & R.F_APPROX and abs(float(record[1]) - 1.633051058265) < 1e-9
+
+
+def test_a_numeric_zero_limit_is_no_divergence():
+    record = R.go(('eval', 'integrate(x^2*e^(-x^2)+1/(x^2+1),x,1,oo)'))     # limit 0.0
+    want = math.exp(-1) / 2 + math.sqrt(math.pi) * math.erfc(1) / 4 + math.pi / 4
+    assert record[0] == 'ans' and abs(float(record[1]) - want) < 1e-8
+    assert C.answer('integrate(x^10*e^(-x^2)+e^(-x^2),x,0,oo)').startswith('integrate(')
+    assert R.go(('eval', 'integrate(2+sin(x)/x,x,1,oo)'))[1].startswith('Diverges')
+
+
+def test_a_removable_singularity_with_an_irrational_limit():
+    assert C.answer('integrate(sin(sqrt(2)*x)/x,x,-1,oo)').startswith('integrate(')

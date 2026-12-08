@@ -7,7 +7,7 @@ import run as R
 NS = 400
 NT = 160            # samples of each tail of a wide search (nsolve far), out to FAR times
 FAR = 1e5           # the window: -10..10 becomes -1e6..1e6
-SEARCH = [0]        # 1 once nsolve has run in this solve: an empty answer is then no proof
+SEARCH = [0]        # 1: nsolve has run in this solve (an empty answer is then no proof); 2: nroots
 
 
 def rkey(r):                                                    #@L 3
@@ -83,12 +83,16 @@ def g_fin(fs, ds, xs, ss):                                      #@L 2
             out.append((k, z))
     out.sort()
     res = []
-    p = None
-    for k, z in out:            # a float root found twice (two kernels): once
-        if not (p and k[0] == p[0] == 0 and K.N[z[0]][0] == K.FLT and
-                abs(k[1] - p[1]) <= 1e-10 * (1 + abs(p[1]))):
+    for k, z in out:            # a solution found twice (two kernels): once. Every value is
+        f = not res             # near the last one's, and a float or the same number
+        for i in range(0 if f else len(z)):
+            w = p[4 * i + 1]
+            f = f or k[4 * i] or p[4 * i] or abs(k[4 * i + 1] - w) > 1e-10 * (1 + abs(w)) or (
+                K.N[z[i]][0] != K.FLT and z[i] != res[-1][i] and
+                NO.normal(K.add_([z[i], K.neg_(res[-1][i])])) != K.ZERO)
+        if f:
             res.append(z)
-        p = k
+            p = k
     yield res
 
 
@@ -137,7 +141,7 @@ def nsolve(g, x, lo, hi, far=0):                                #@L 3
     # has its root at 29.5). A root where g only touches zero (no sign change) is sought
     # where a sample is nearer zero than both neighbours, by parabola vertices on a shrinking
     # step; the tolerance test below decides, as for every root.
-    SEARCH[0] = 1
+    SEARCH[0] |= 1
     try:
         p = A.nprog(g, (x,))
     except K.CasSoft:

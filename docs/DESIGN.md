@@ -2389,6 +2389,17 @@ here.
        `2^x = 8` give 3.
   6. One radical `P + Q·√A = 0`: square to `P² - Q²·A = 0`, solve, and check every root.
   7. `a·sin u + b·cos u = c` -> `R·sin(u + φ)`.
+     - **Several logarithms or angles** (`integ2c.combine`, loaded only for them; no parameters).
+       `Σ k·ln(u) + r = 0` with integer `k` becomes `Π u^k = e^-r`. Two terms `±sin`, `±cos` of
+       equal weight and linear angles become a product, `cos P - cos Q = -2·sin((P+Q)/2)·sin((P-Q)/2)`.
+       Any other equation whose angles are `n·u`, whole `n`, is written in `sin u` and `cos u` by
+       Chebyshev polynomials, in `sin u` alone when the parities allow it, when the sum of
+       `n·(highest power)` over the kernels is at most 6 (tan, cot, sec and csc count twice): larger
+       ones, such as `tan(2x)+tan(3x) = 1`, ran out of memory on a heap of 173,360 bytes. Every root of the
+       equation is a root of the new one. The result is used only when no step of its solution
+       was numeric (`SEARCH`: 1 `nsolve`, 2 `nroots`) and, for logarithms, every argument is
+       provably positive at every root (a root with a negative one is dropped); otherwise the search of step 8 runs on the
+       original, so an exact root is always derived and never a rounded decimal.
   8. Otherwise numeric, labelled ≈.
 
   Every root is checked: `g_iszero(subst(expr))` must not be NO, and the denominators must not be
@@ -2490,6 +2501,9 @@ here.
   5. Cross-check against tanh-sinh (relative error 1e-6). On a mismatch, show the numeric value
      labelled ≈ and not the exact one.
   6. An odd integrand on a symmetric interval gives 0, after a numeric check at 3 points.
+  7. On an infinite interval the part of f that `g_prim` could not integrate (or f itself, when a
+     limit of F is missing or numeric) may have a closed form without a primitive:
+     `integ2c.whole`, notes/T3.md.
 
   Quadrature: tanh-sinh, levels <= 6, at most 400 evaluations, polling every 64. The cross-check
   uses Gauss-Legendre with 12 points on 3 uneven panels (FlowCE). Domain errors at a node move the

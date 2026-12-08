@@ -84,7 +84,7 @@ def g_solve(args, ctx):                                         #@L 2
     if r is None or r == K.TRUE:
         yield r
         return
-    if not r and R.MODS['solved'].SEARCH[0]:    # a numeric search that found nothing
+    if not r and R.MODS['solved'].SEARCH[0] & 1:    # a numeric search that found nothing
         raise K.CasSoft(M_NONE)
     out = [K.LST]
     for x in r:

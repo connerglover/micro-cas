@@ -194,14 +194,15 @@ def g_steps(f, x, lo, hi):                                    #@L 2
 
 
 def g_broken(f, x, points):                                   #@L 2
-    """Raise when f is undefined at one of points: a value failed there, and the input echoed
-    back would read as an answer."""
-    try:
-        program = A.nprog(f, (x,))
-        for p in points:
-            A.nrun(program, (R.MODS['defb'].number(p),))
-    except K.CasSoft:
-        raise K.CasError(M_GAP)
+    """Raise when f is undefined at one of points, unless it has a limit there (sin(x)^2/x at
+    0): a value failed there, and the input echoed back would read as an answer."""
+    for p in points:
+        try:
+            A.nrun(A.nprog(f, (x,)), (R.MODS['defb'].number(p),))
+        except K.CasSoft:
+            v = yield R.need('lim').g_lim(f, x, p)
+            if v is None or R.MODS['defb'].number(v) in (None, float('inf'), -float('inf')):
+                raise K.CasError(M_GAP)
     yield None
 
 
