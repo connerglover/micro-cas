@@ -10,32 +10,17 @@ import draw as D
 TOP = 23            # first content row; the page ends above the footer rule (row 188)
 BOT = 187
 ROOM = 12288        # free bytes wanted before the first layout
-SPARE = 80          # names warm() may intern: 74 reach the line after the lightest session
 
 
-def warm(need, evict, free):                                    #@L 2
-    """Before the first steps job of a session; run.go has emptied the heap of every lazy pack
-    (docs/notes/STEPS.md). MicroPython keeps interned names in pools that double: the one for
-    names 1,261 to 2,540 is a single block of 5,136 bytes, allocated for good at the moment
-    name 1,261 is interned, wherever a run that long is free. A pack interns its names at its
-    first import, and a session reaches that line after the engine, the menus and a few
-    families; the steps packs bring it nearer. Met while a menu or this screen is imported
-    beside the view pack, on a split heap, the block is not to be had (measured: the import
-    fails with 47 KB free), and met inside a command it fails that command at an arbitrary
-    point. So the line is crossed here, where the block lands low: this pack is imported, the
-    menus are, and then spare names are looked up (a name looked up is a name interned) until
-    the free heap drops by the block; at most SPARE of them, all of them when the session
-    crossed the line earlier. need, evict: run's; free: run.MEMFREE (None on the desktop)
-    (run passes them: the UI may not have bound the engine yet)."""
+def warm(need, evict):                                          #@L 2
+    """Before the first steps job of a session; run.go has emptied the heap of every lazy pack.
+    A pack interns its names for good at its first import, wherever they fit: this pack's (the
+    call imported it) and the menus', both otherwise imported beside the view pack, land low
+    here. It interns no name of its own: the build's names together stay below the 1,260 that
+    would allocate the next pool, a block of 5,136 bytes (docs/notes/STEPS.md, "The name pool").
+    need, evict: run's (the UI may not have bound the engine yet)."""
     need('menu')                                                #@calls 3
     evict('menu')                                               #@calls 4
-    if free is not None:
-        gc.collect()                    # no collection inside the loop hides the drop
-        for j in range(SPARE):
-            f = free()                                          #@calls 7
-            getattr((), '_%d' % j, None)
-            if f - free() > 4096:                               #@calls 7
-                break
 
 
 def room():                                                     #@L 3

@@ -303,9 +303,9 @@ def go(job):                                                    #@L 1
             sweep()
             if job[0] == 'steps' and not WARM:
                 # once a session, on a heap that holds nothing lazy: the names of the packs
-                # that load outside a command, and the next name pool (stepview.warm)
+                # that load outside a command (stepview.warm)
                 evict_all()
-                need('stepv').warm(need, evict, MEMFREE)
+                need('stepv').warm(need, evict)
                 evict('stepv')
                 WARM.append(1)
             if job[0] == 'steps':

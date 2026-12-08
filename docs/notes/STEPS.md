@@ -78,38 +78,42 @@ MicroCAS follows that shape. CalcPlex publishes no source; its page describes th
 MicroPython 1.12 keeps interned names (qstrs) in pools that double: 20, 40, ... 640, 1,280
 entries. The pool for names 1,261 to 2,540 is **one block of 5,136 bytes**, allocated for good
 at the moment name 1,261 is interned, wherever a run that long is free. Its failure reads
-`memory allocation failed, allocating 1280 bytes`: the number is the pool's entries.
+`memory allocation failed, allocating 1280 bytes`: the number is the pool's entries. Met on a
+split heap the block cannot be had, and every later import that brings a new name fails too.
 
-Measured on the pinned runtime (`micropython.qstr_info()` at every key): 457 names at boot,
-1,017 after the engine and a first derivative, about 129 more for the menu pack, 1,281 at the
-end of a ten-command session on `main`. Every such session crosses the line. On `main` the
-test session stood at 1,250 names after its first menu and crossed inside the next command;
-with this branch's 17 more resident names it crossed inside the menu import, outside a
-command, beside the view pack, where the heap held 47 KB free and no run of 5 KB: the menu
-could not open, and could not on any later try either.
+**No session reaches the line now, and none may.** Measured on the pinned runtime
+(`micropython.qstr_info()`), with about 40 names of the test shims and scripts counted:
 
-The steps screen and the menus are imported outside a command. A walk's packs are imported
-inside one, but the line met there fails that command at an arbitrary point, and when the
-heap is full of the command's own pinned families the retry meets it again (measured at
-192,000: two steps jobs in a row reported Out of memory). So before the first steps job of a
-session `go` empties the heap of every lazy pack and `stepview.warm` crosses the line there,
-where the block lands low: the screen pack is imported (that is the call), the menu pack is,
-and then spare names are looked up (`getattr((), '_0', None)`: a name looked up is a name
-interned) until the free heap drops by the block, at most 80 of them. 73 were needed after the
-lightest session (one derivative); all 80 are spent, about 0.8 KB, when the session crossed
-the line earlier. The code lives in the screen's pack, so none of it is resident.
-`build/shrink.py` accepts a computed lookup on a tuple or list literal, which reaches no
-module attribute.
+| | names |
+| --- | --- |
+| first screen | 442 |
+| engine and one sum | 812 |
+| the eight definite integrals | 974 |
+| 21 mixed calculus commands (`ui_long`) | 1,147 |
+| 12 commands of every kind, a menu after each | 1,159 |
+| 31 commands, every menu, the forms | 1,175 |
+| the same after a steps screen, then six more | 1,213 |
 
-Cost: the first `ENTER: steps` of a session imports two more packs (CASSTV 1.3 KB, CASMNU
-8.4 KB) and reloads the command's families. The pool itself is no extra memory: the session
-would have allocated it anyway, at a moment nobody chose.
+Before 1.3.0 the first steps job of a session crossed the line on purpose: `warm` interned up to
+80 spare names, of which 73 reached it after the lightest session. Sessions have since become some
+120 names shorter, so the 80 no longer reached the line. They only used up the
+names left below it: a session that opened one steps screen met the line later, inside any
+command or menu. The spare names are gone, and with them 0.8 KB of names in every session with
+steps and the pool (5,136 bytes) in those that met the line.
 
-**The same line exists without steps.** A session on `main` that meets it while a menu is
-imported on a split heap fails in the same way; that it did not in the tested session is a
-margin of ten names. Crossing the line for every session at engine load would cost about 7 KB
-there (the pool, and some 220 spare names) and would break the tuned 177,456-byte gate, so it
-is not done here; it is a decision for a later change.
+`warm` still runs once, before the first steps job: `go` empties the heap of every lazy pack and
+the screen and menu packs are imported there, so that their names land low instead of beside the
+view pack. Leaving it out was measured too: `ui_steps_session` at 169,264 then passed 10 of 13
+layouts instead of 13.
+
+The native suite `names` (a `build.yml` gate) opens a steps screen, loads every pack, interns
+every one-character string and fails unless `NAMES_LEAST` names are still free (40 are). When it
+fails, take names out: string constants of up to 10 characters, and module names the shrinker keeps
+(`dist/release.json` `names` lists the ones it changed), are names too. One change is measured and
+held back: `mpy-cross -s CASALG` in place of `-s CASALG.py` (`build/archive.py`) frees 29 names, one
+a pack, but `ui_steps_session` failed 52 runs of 221 with it and 35 without. Crossing the line at engine
+load would cost about 7 KB in every session. The calculator's firmware holds its own set of
+built-in names, so its exact count is not known.
 
 ## Walkers
 
