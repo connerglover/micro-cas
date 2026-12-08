@@ -972,20 +972,16 @@ def putin(code):                                                #@L 6
         elif k == 'o' and n == '|':
             b = st.pop()
             a = st[-1]
-            cmd = 0
-            step = cx = 0
-            bn = ()                     # the variables of the commands of E
-            dn = ()                     # ... and of its derivatives
+            cmd = step = cx = 0
+            bn = dn = ()                # the variables of the commands, of the derivatives of E
             fr = []                     # the parameters of its definite integrals
             for j in range(a, len(out)):
                 u = out[j]
                 if u[0] == 'F':
                     f = S.ALIAS.get(u[1], u[1])
                     d = f in ('diff', 'grad', 'div', 'curl')
-                    c = EV.find(' ' + f + ':')
-                    c = EV[c + len(f) + 2] if c >= 0 else ''    # c, h: mod, round; from i: re, im
-                    if c > 'h' or f == 'abs' or f == 'norm':
-                        cx |= 1
+                    c = (EV.split(' ' + f + ':') + [' '])[1][0]     # c, h: mod, round; i on: re
+                    cx |= c > 'h' or f == 'abs' or f == 'norm'
                     if c == 'c' or c == 'h' or f == 'floor' or f == 'ceil' or f == 'sign':
                         step = 1
                     elif j < b and len(u) > 4:
@@ -993,8 +989,7 @@ def putin(code):                                                #@L 6
                         if d:
                             dn += u[4]
                         if f == 'diff':
-                            e = fr
-                            fr = []
+                            e, fr = fr, []
                             for c in e:
                                 if c[0] < j - u[6] or c[2]:
                                     fr.append(c)
@@ -1004,10 +999,8 @@ def putin(code):                                                #@L 6
                     elif f in S.CMDS or f == 'O':
                         cmd |= 1 + d    # (O: A.given drops the remainder of a series in Ans)
                 elif j >= b and u[0] == 's':
-                    if u[1] in bn:
-                        cmd |= 1 + (u[1] in dn)
-                    elif u[1] == 'i':
-                        cx |= 2
+                    cx |= 2 * (u[1] == 'i')
+                    cmd |= u[1] in bn and 1 + (u[1] in dn)
             if cmd > 1 and step or cmd and cx > 2:
                 raise K.CasError('Cannot substitute here')
             ls.append(len(out) - 1)
@@ -1053,9 +1046,8 @@ def putin(code):                                                #@L 6
                     'integrate', 'sum', 'limit', 'solve', 'diff', 'tangent', 'csquare', 'quo',
                     'rem', 'grad', 'div', 'curl'):
                 f = S.ALIAS.get(it[1], it[1])
-                bn = ()
                 fr = []                 # (name, in the integrand)
-                e = ()                  # the names of the first argument
+                bn = e = ()             # e: the names of the first argument
                 for j in range(st[n], len(out)):
                     u = out[j][1]
                     a = j < st[n + 1]
@@ -1536,7 +1528,8 @@ def g_eval(code, ctx):                                          #@L 2
       it stays a FLT);
     - names: CONSTS, else a symbol (theta, left, mid, ... too);
     - operators: the constructors; '-' is add_([a, add_([b], -1)]), neg is add_([a], -1);
-      a relation with a sentinel operand is built as it stands (no fold); '|' substitutes into
+      a relation with a sentinel operand is built as it stands (no fold), except that true<b
+      after a relation, as in 1<2<b, compares the two numbers; '|' substitutes into
       the value of its left side (A.given; putin did the substitutions without a command);
     - an operator other than a relation on a list: grad.vec, the vector arithmetic;
     - functions: fnb, in the angle mode; approx/evalf: approx() at once;
@@ -1552,8 +1545,7 @@ def g_eval(code, ctx):                                          #@L 2
     deg = ctx[X_DEG]
     inert = ctx[X_INERT]
     st = []
-    m = 0                               # the right side of the last relation, for a chain
-    fl = 0                              # the registry flags of the last item, if a command
+    m = (-1, 0)                         # the last relation: where it is in st, its right side
     for it in code:
         k = it[0]
         if k == 'P':
@@ -1601,14 +1593,14 @@ def g_eval(code, ctx):                                          #@L 2
                     x = K.mk((u if u[0] == K.CALL and K.N[u[1]][1] == o else
                               (K.CALL, K.sym(o), a)) + (b,))
                 elif o == '|':
-                    r = A.given(a, b, S.CMDS)
+                    r, m = A.given(a, b, S.CMDS), (-1, 0)
                     x = A.given(A.subst(r[0], r[1], r[2]))
                 else:
                     r = RELOPS.get(o)
                     if r is None:
                         raise K.CasError(M_ASSIGN)          # => or := inside an expression
-                    if m and r >= K.LT and (a == K.TRUE or a == K.FALSE):
-                        x = a if a == K.FALSE else K.rel_(r, m, b)      # 1<2<3: 1<2 and 2<3
+                    if m[0] == len(st) and r >= K.LT and (a == K.TRUE or a == K.FALSE):
+                        x = a if a == K.FALSE else K.rel_(r, m[1], b)   # 1<2<3: 1<2 and 2<3
                     elif issent(a) or issent(b):
                         if r >= K.GT:
                             a, b = b, a
@@ -1616,12 +1608,12 @@ def g_eval(code, ctx):                                          #@L 2
                         x = K.mk((r, a, b))
                     else:
                         x = K.rel_(r, a, b)
-                    m = b
+                    m = (len(st), b)
         elif k == 'F':
-            f = it[1]
-            n = it[2]
+            f, n = it[1:3]
             a = st[len(st) - n:]
             del st[len(st) - n:]
+            m = m if m[0] < len(st) else (-1, 0)
             x = fnb(f, a, deg)
             if not x:
                 nm = f

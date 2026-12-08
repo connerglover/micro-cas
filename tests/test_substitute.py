@@ -262,7 +262,8 @@ def test_the_remainder_of_a_series_in_ans():
 @pytest.mark.parametrize('s, want', [
     ('1<2<3', 'true'), ('1<5<3', 'false'), ('3>2>1', 'true'), ('3>2>5', 'false'),
     ('1<x<3|x=5', 'false'), ('1<x<3|x=2', 'true'), ('1<=x<3|x=1', 'true'), ('1<x<3', '1<x<3'),
-    ('solve(1<2<x,x)', 'x>2'),
+    ('solve(1<2<x,x)', 'x>2'), ('1<2<3<2', 'false'), ('1<2<sqrt(5)', '2<sqrt(5)'),
+    ('[1<2,true<3]', '[true,true<3]'), ('solve(x=x,x)<3', 'true<3'),
 ])
 def test_chain_of_numbers(s, want):
     assert out(s) == want
