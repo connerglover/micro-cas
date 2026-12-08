@@ -3150,6 +3150,9 @@ HINT = {'diff': 'diff(f,x,[n])', 'integrate': 'integrate(f,x,[a,b])',
 | `limit` | `lim` | `limit(f,x,a,[dir])` | T2 |
 | `taylor` | `series` | `taylor(f,x=a,[n])` | T2 |
 | `partfrac` | | `partfrac(e,[x])` | T2 |
+| `tangent` | | `tangent(f,x,a)`, `tangent(f,x=a)`: the line `y=m*x+c` | T2 |
+| `csquare` | | `csquare(q,[x])`: complete the square, also of an equation | T2 |
+| `quo`, `rem` | | `quo(a,b,[x])`, `rem(a,b,[x])`: polynomial division | T2 |
 | `sum` | | `sum(f,k,a,b)` | T3 |
 | `riemann` | | `riemann(f,x,a,b,n,[left\|right\|mid\|trap])` | T3 |
 | `desolve` | `dsolve` | `desolve(eq or [eq,conds],[y])` | T3 |

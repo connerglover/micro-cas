@@ -53,6 +53,12 @@ CAT = (
     ('e', 'e', 'Natural exponential constant, kept exact.', 'e', 'N'),
     ('i', 'i', 'Imaginary unit; i squared equals -1.', 'i^2', 'N'),
     ('oo (infinity)', 'oo', 'Infinity, for bounds and limits.', 'limit(1/x,x,oo)', 'N'),
+    # The prefix is cut from the example: a constant of up to 10 characters, such as 'quo(', is an
+    # interned name for the whole session (docs/notes/STEPS.md, "The name pool").
+    ('Complete the Square', 'csquare(x^2+6*x+5,x)'[:8], 'Write a quadratic as a*(x+h)^2+k.', 'csquare(x^2+6*x+5,x)', 'A'),
+    ('Quotient of Polynomials', 'quo(x^3-1,x-2,x)'[:4], 'Quotient of a polynomial division.', 'quo(x^3-1,x-2,x)', 'A'),
+    ('Remainder of Polynomials', 'rem(x^3-1,x-2,x)'[:4], 'Remainder of a polynomial division.', 'rem(x^3-1,x-2,x)', 'A'),
+    ('Tangent Line', 'tangent(x^2,x,1)'[:8], 'The tangent line y=m*x+c at x=a.', 'tangent(x^2,x,1)', 'C'),
 )
 # The everyday functions (docs/notes/EVERYDAY.md): one string cut into rows of five, because each
 # short string of a row written out would be an interned name.

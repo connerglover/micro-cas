@@ -88,6 +88,7 @@ MODULES = (
     ('number',    'CVNUM',     'L',   140,       6),   # gcd ... arg (notes/EVERYDAY.md)
     ('numberb',   'CVNUMB',    'L',   130,       5),
     ('sdiff',     'CVSDIFF',   'L',   155,       6),   # step-by-step working (notes/STEPS.md)
+    ('tangent',   'CVTAN',     'L',   195,       7),   # tangent, csquare, quo, rem (notes/T2.md)
     ('sint',      'CVSINT',    'L',   200,       9),
     ('sintb',     'CVSINTB',   'L',   200,       10),
     ('sintc',     'CVSINTC',   'L',   200,       10),
@@ -129,6 +130,7 @@ PARTS = {
     'sum': ('sum', 'sumb', 'sumc'),
     'ode': ('ode', 'odeb', 'odec', 'oded'),
     'real': ('real', 'imag'),       # keys that are names already (notes/EVERYDAY.md)
+    'sdiff': ('sdiff', 'tangent'),      # the classroom commands need no pack of their own
     'menu': ('menu', 'menub', 'cat'),
 }
 
@@ -206,7 +208,7 @@ PACKS = (
     # equations and limits), loaded only by a steps job, which loads the explained command's
     # own families through run.need; and the steps screen. Small packs, so that a walk holds
     # no code but its own beside the command's.
-    ('CASSTD', ('sdiff',), 'family'),
+    ('CASSTD', ('sdiff', 'tangent'), 'family'),
     ('CASSTI', ('sint',), 'family'),
     ('CASSTB', ('sintb',), 'family'),
     ('CASSTC', ('sintc',), 'family'),
