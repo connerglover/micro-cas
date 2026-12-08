@@ -4,6 +4,7 @@
 # other family; what needs the derivative fold or the simplifier loads norm itself.
 import node as K
 import alg as A
+import parse as P
 import run as R
 
 
@@ -48,6 +49,22 @@ def vec(o, a, b):                                               #@L 3
         else:
             out.append(K.add_([u[j], v[j] if o == '+' else K.neg_(v[j])]))
     return K.mk(tuple(out))
+
+
+def g_each(it, args, ctx):                                      #@L 2
+    # The command item it of g_eval on every entry of the list args[0]: x*[1,2] is [x,2*x] before
+    # integrate sees it, and the strategies know no lists.
+    out = [K.LST]
+    for c in K.N[args[0]][1:]:
+        code = [('', c)]
+        for a in args[1:]:
+            code.append(('', a))
+        code.append(it)
+        c = yield P.g_eval(code, ctx)
+        if c is None:
+            return
+        out.append(c)
+    yield K.mk(tuple(out))
 
 
 def g_fin(r):                                                   #@L 2

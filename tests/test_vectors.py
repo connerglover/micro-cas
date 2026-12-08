@@ -105,6 +105,24 @@ def test_ans_variables_and_functions():
     assert ev('f(3)+[1,1]') == ('ans', '[4,7]')
 
 
+@pytest.mark.parametrize('line, want', [
+    # these had an answer with [1,2] as a constant factor before lists were multiplied out
+    ('integrate([1,2]*x,x)', '[x^2/2,x^2]'),
+    ('integrate([1,2]*x,x,0,1)', '[1/2,1]'),
+    ('sum([1,2]*k,k,1,n)', '[(n^2+n)/2,n^2+n]'),
+    ('limit([1,2]*sin(x)/x,x,0)', '[1,2]'),
+    ('taylor([1,2]*e^x,x,0,1)', '[1+x+O(x^2),2+2*x+O(x^2)]'),
+    ('riemann([1,2]*x,x,0,1,2,mid)', '[1/2,1]'),
+    ('integrate([cos(t),sin(t)],t,0,pi)', '[0,2]'),
+    ('integrate([1.5*x,1],x,0,1)+[1,1]', '[1.75,2.0]'),
+    ('integrate([x,e^(-x^2)],x)', '[x^2/2,integrate(e^(-x^2),x)]'),
+    ('limit([1/x,1],x,0)', '[undef,1]'),
+    ('norm(sum([k,0],k,1,3))', '6'),
+])
+def test_calculus_of_a_vector_goes_entry_by_entry(line, want):
+    assert ev(line) == ('ans', want)
+
+
 def test_numeric_arithmetic_loads_the_vector_pack_only():
     for line in ('[1,2]+[3,4]', 'dot([1,2],[3,4])', 'norm([3,4])', 'cross([1,2,3],[4,5,6])'):
         assert ev(line)[0] == 'ans'
