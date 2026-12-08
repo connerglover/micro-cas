@@ -115,9 +115,9 @@ Desktop build scripts can use the modern Python version pinned in CI.
   `sys.modules`. Remove it before retrying (`run.need`, `ui.engine`).
 - Interned names are permanent, and their pool for names 1,261 to 2,540 is one
   5,136-byte block allocated where it happens to fit when name 1,261 is interned
-  ([docs/notes/STEPS.md](docs/notes/STEPS.md)). Count the names a change adds
-  (`micropython.qstr_info()` on the pinned runtime) before adding resident names
-  or a pack that loads outside a command.
+  ([docs/notes/STEPS.md](docs/notes/STEPS.md)). No session may reach that name: the native
+  suite `names` counts what is left with every pack loaded. Count the names a change adds
+  (`micropython.qstr_info()` on the pinned runtime), above all resident ones.
 
 ## Calculator build and installation contract
 
@@ -195,6 +195,7 @@ python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke -
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 177456 --suite ui_definite
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 189776 --suite ui_steps
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 173360 --suite ui_steps_session
+python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 400000 --suite names
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 212000 --suite probe
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas64> --heap 500000
 node build/package_archive.mjs

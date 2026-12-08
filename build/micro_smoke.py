@@ -355,6 +355,44 @@ print({done} % (len(expected), len(SEEN)))
            done=repr(marker + ' PASS: %d commands, %d with steps; normal quit'))
 
 
+# The interned-name pool (docs/notes/STEPS.md, "The name pool"): MicroPython allocates one block of
+# 5,136 bytes when name 1,261 is interned, for good and wherever it fits, so no session may reach
+# that name. This one opens a steps screen, loads every pack and interns every one-character
+# string, which is more than a session can do, then counts the names still free. The shims and the
+# script add about 40 names the calculator does not intern; its own count is not known.
+NAMES_LEAST = 8
+
+
+def names_ui(packs):
+    """One steps job, every pack, every character; then at least NAMES_LEAST names are free."""
+    sys.path.insert(0, str(ROOT / 'tests/support'))
+    import keyscript
+    keys = tuple(keyscript.parse('diff(x^2,x){enter}{enter}{clear}{2nd,mode}'))
+    return '''import gc
+import ti_system as TS
+import ti_draw as G
+TS.KEYS={keys}
+import CAS
+assert TS.POS==len(TS.KEYS), 'key replay did not finish'
+assert G.ERROR is None,G.ERROR
+for k in {packs}:
+ __import__(k)
+for k in range(33,127):
+ chr(k)
+gc.collect()
+k=0
+while k<999:
+ f=gc.mem_free()
+ getattr((),'_%d'%k,None)
+ if f-gc.mem_free()>4096:
+  break
+ k+=1
+print('names free before the 5,136-byte pool: %d'%k)
+assert {least}<=k<999,'too many names, or the pool is already there'
+print('NAMES PASS: %d names free'%k)
+'''.format(keys=repr(keys), packs=repr(tuple(packs)), least=NAMES_LEAST)
+
+
 PROBE = '''# Import the unchanged self-contained release probe; auto-advance pages.
 import gc
 import ti_system as TS
@@ -426,6 +464,7 @@ def prepare(dist, output, archive=None):
         'ui_steps.py': steps_ui(names),
         'ui_steps_session.py': steps_ui(names, SESSION_CASES, 'UI STEPS SESSION'),
         'ui_long.py': long_ui(names),
+        'names.py': names_ui(sorted(name[:-3] for name in meta['files'] if name != 'CAS.py')),
     }
     for name, source in scripts.items():
         ast.parse(source, filename=name, feature_version=(3, 4))
@@ -476,7 +515,7 @@ def main(argv=None):
     parser.add_argument('--heap', type=int, default=512000,
                         help='native MicroPython heap bytes (default 512000 = 500 KiB)')
     parser.add_argument('--suite', choices=('all', 'ui', 'ui_calculus', 'ui_definite', 'ui_edit', 'ui_steps',
-                                                'ui_steps_session', 'ui_long',
+                                                'ui_steps_session', 'ui_long', 'names',
                                                 'probe', 'startup'),
                         default='all')
     args = parser.parse_args(argv)
