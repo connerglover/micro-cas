@@ -109,7 +109,7 @@ changes one launcher, CAS, ships and the diagnostic CVTEST is a developer build 
 At the 2026-10-12 review the archive held
 191,697 bytes (compiled packs plus the 6,045 bytes of launcher source); the largest pack,
 CASK1, compiles to 22,121 bytes with the pinned v1.12 compiler. These are the
-2026-10-12 reviewed bytes; publication remains pending (see STATUS.md).
+2026-10-12 reviewed bytes; publication remains pending (see [HISTORY.md](HISTORY.md)).
 
 | kind | packs | role |
 | --- | --- | --- |
@@ -516,7 +516,7 @@ Two build-level savings, measured on the pinned 32-bit runtime against `main` at
 reflective read must take its name from a string in the sources), and `node.B` holds 16-bit
 ids. With the leaner `keep` and `normal` the lowest heap from which every 1,000-byte step
 passes moved: `ui_steps` 188,000 -> 182,000, `ui_definite` 171,000 -> 163,000, `ui_calculus`
-177,000 -> 168,000 ([STATUS.md](../STATUS.md)). `node.NX` as a fixed 16-bit array was tried
+177,000 -> 168,000 ([HISTORY.md](HISTORY.md)). `node.NX` as a fixed 16-bit array was tried
 and made the floors worse: it costs 1.5 KB while the table is small.
 
 ### Next steps that need device data

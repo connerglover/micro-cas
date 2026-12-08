@@ -1,4 +1,4 @@
-"""Implicit differentiation: diff of an equation (docs/STATUS.md).
+"""Implicit differentiation: diff of an equation (docs/notes/HISTORY.md).
 
 diff(l=r, x, [y or n]) is dy/dx of the curve l=r, -F_x/F_y with F = l-r; an order above 1
 differentiates the last one again along the curve. SymPy's idiff is the oracle.

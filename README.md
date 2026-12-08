@@ -32,8 +32,8 @@ open it in desktop Chrome or Edge, connect your EVO with a USB data cable and ch
 
 To install by hand:
 
-1. Download `microcas-<tag>.zip` from the latest GitHub Release (or the ZIP link on
-   [cas.connerglover.com](https://cas.connerglover.com)) and extract it.
+1. Download the ZIP from [cas.connerglover.com](https://cas.connerglover.com), or `microcas-<tag>.zip`
+   from the [latest Release](https://git.connerglover.com/conner/micro-cas/releases), and extract it.
 2. With [WebTILP](https://adriweb.github.io/tilibs/), send every `.8mp2` file to **Archive** and `CAS.8xpy2` to **RAM**.
 3. Open the **Python** app and run **CAS**.
 
@@ -67,7 +67,7 @@ node build/package_archive.mjs
 python build/archive_zip.py        # dist/microcas-calculator.zip
 ```
 
-Pushing a `v*` tag runs the [build workflow](.github/workflows/build.yml), which tests the
+Pushing a `v*` tag runs the [build workflow](.forgejo/workflows/build.yml) on Forgejo, which tests the
 compiled packs on native MicroPython, attaches `microcas-<tag>.zip` to the tag's Release and
 publishes the installer to [cas.connerglover.com](https://cas.connerglover.com).
 
@@ -75,5 +75,5 @@ publishes the installer to [cas.connerglover.com](https://cas.connerglover.com).
 
 Read [AGENTS.md](AGENTS.md) first: device code targets the calculator's Python 3.4 subset with
 bounded call depth and heap. [docs/DESIGN.md](docs/DESIGN.md) describes the engine and
-[docs/STATUS.md](docs/STATUS.md) records verified results and open checks. The repository keeps
-its original name, cas-evo; releases before 1.0.2 were published under that name.
+[docs/STATUS.md](docs/STATUS.md) records the last verified delivery and open checks, with the dated
+evidence in [docs/notes/HISTORY.md](docs/notes/HISTORY.md). The project was called cas-evo before 1.0.2.

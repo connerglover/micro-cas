@@ -1,4 +1,4 @@
-"""Regression tests for the 2026-11 audit (docs/STATUS.md): wrong limits, solver answers,
+"""Regression tests for the 2026-11 audit (docs/notes/HISTORY.md): wrong limits, solver answers,
 numeric fallbacks, the Ans/store/+C rules and the leaner internals. Each case was a confirmed
 wrong answer or failure before the fix named beside it."""
 import math
