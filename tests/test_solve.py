@@ -903,7 +903,7 @@ def test_combined_logs_need_positive_arguments():
 
 def test_combined_angles_of_high_degree_stay_numeric():
     # their polynomials ran out of memory on the native heap 173,360 (DESIGN 11.2)
-    for s, n in (('tan(2*x)+tan(3*x)=1', 10), ('cot(3*x)-cot(2*x)=2', 4), ('cos(x)=sin(3*x)^3', 6)):
+    for s, n in (('tan(2*x)+tan(3*x)=1', 10), ('cot(2*x)+sin(3*x)=1', 4), ('cos(x)=sin(3*x)^3', 6)):
         r = go('solve(%s,x)' % s)
         assert r[0] == 'ans' and r[3] & R.F_APPROX and r[1].count('=') == n, (s, r)
 

@@ -223,7 +223,7 @@ def combine(G, ks, dp, x):                                      #@L 3
         k += p * abs(ns[j]) * (1 if o <= K.COS else 2)
         if o > K.COS or ns[j] & 1 != (o == K.SIN):
             sn = 0
-    if h < 2 or k > 8:
+    if h < 2 or k > 6:
         return 0
     u = K.add_([lin(us[0][0], x, us[0][1])], q(g, d))
     s = K.fn_(K.SIN, u)

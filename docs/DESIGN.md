@@ -2394,7 +2394,7 @@ here.
        equal weight and linear angles become a product, `cos P - cos Q = -2·sin((P+Q)/2)·sin((P-Q)/2)`.
        Any other equation whose angles are `n·u`, whole `n`, is written in `sin u` and `cos u` by
        Chebyshev polynomials, in `sin u` alone when the parities allow it, when the sum of
-       `n·(highest power)` over the kernels is at most 8 (tan, cot, sec and csc count twice): larger
+       `n·(highest power)` over the kernels is at most 6 (tan, cot, sec and csc count twice): larger
        ones, such as `tan(2x)+tan(3x) = 1`, ran out of memory on a heap of 173,360 bytes. Every root of the
        equation is a root of the new one. The result is used only when no step of its solution
        was numeric (`SEARCH`: 1 `nsolve`, 2 `nroots`) and, for logarithms, every argument is
