@@ -361,15 +361,19 @@ pins between it, so an import then finds 30-80 KB free and no run of 1-2 KB.
 **Fix.** Collect before the garbage spreads.
 
 - `node.mk` calls `node.COLLECT` (`gc.collect`, set by `ui.engine`; None on the desktop) at every
-  fourth new node. It needs nothing beyond what the EVO is known to have.
-- `ui.engine` also calls `gc.threshold(16384)` where the runtime has it: a collection after every
-  16 KB allocated, which covers parsing, imports, printing and layouts too. The pinned runtime has
-  it. **The EVO is not verified** (`probe/PROBE5.py` prints it under `nogc` when it is missing), so
-  the table gives the result without it as well.
+  fourth new node while the table grows past its highest id of the command, and otherwise once in 16
+  nodes made. It needs nothing beyond what the EVO is known to have.
+- `ui.engine` also calls `gc.threshold(16384)` (`run.LIMIT`) where the runtime has it: a collection
+  after every 16 KB allocated, which covers parsing, imports, printing and layouts too. `run.go` turns
+  it off while the trampoline runs, and leaves it on in the retry of a command that did not fit.
+  Quitting turns it off. The pinned runtime has it. **The EVO is not verified** (`probe/PROBE5.py`
+  prints it under `nogc` when it is missing), so the tables give the result without it as well.
 - `ui.redraw`: an answer layout that runs out of memory evicts the idle packs (`run.evict_all`) and
   is tried once more. This was exhaustion, not fragmentation: 2-7 KB free beside cached printer,
   aux and family packs. A typed line already had such a retry.
 
+The first version collected at every fourth id and kept the limit on throughout ("this change" in the
+next two tables; what ships is under "Collecting less in loops").
 Measured on the pinned cas32 with `setarch -R`: 17 heaps from 161,360 to 193,360 at 8 path lengths,
 so 136 runs a suite. These are native runs, not hardware evidence. Cells are failing runs / failing
 commands.
@@ -398,9 +402,55 @@ The EVO ran a 20,000-iteration loop in 66 ms and this host's cas32 in about 0.5 
 scale the same way, the extra time is about 1.3 s a command in `ui_long` (0.6 s without the
 threshold) and about 20 ms a key in `ui_edit`. That is an estimate; time it on the calculator.
 
-**With the rest of 1.3.0** (packs without line tables, the byte trig tables, no spare names): 0 of
+**With the rest of 1.3.0**, still the first version (packs without line tables, the byte trig tables, no spare names): 0 of
 1,326 runs fail over 13 path lengths, and 9 of 816 over 8 without `gc.threshold`. Below the grid, at 8
 heaps from 136,784 to 158,288 and 8 path lengths (384 runs), 165 fail; 45acf1c fails 382.
+
+#### Collecting less in loops
+
+Whole sessions hid what the first version did to single commands. A loop that releases its nodes
+comes back to the same id, so `sum(k^2,k,1,1000)` collected 999 times; and a limit or a quadrature
+allocates 16 KB of floats again and again, with nothing live to keep together. Best of 9 runs at 189,776,
+in ms; the last column has no `gc.threshold`. `!` is Out of memory.
+
+| command or suite | 45acf1c | first version | shipped | shipped, no threshold |
+| --- | --- | --- | --- | --- |
+| `sum(k^2,k,1,1000)` | 33 | 203 | 81 | 82 |
+| `sum(k^2,k,1,100)` | 4.2 | 18 | 7.2 | 7.4 |
+| `limit((pi*e^x+x)/(e^x+1),x,oo)` | 76 | 241 | 94 | 92 |
+| `integrate(x*2^(-x),x,0,oo)` | 85 | 206 | 96 | 97 |
+| `integrate(sqrt(1+sin(x)^4*cos(x)^6),x,0,2)` | 194! | 626 | 405 | 186! |
+| `integrate((2*x+3)/(x^2+2*x+5),x)` | 9.2 | 21 | 14 | 13 |
+| `riemann(1/(1+x^2),x,0,1,1000)` | 732 | 848 | 742 | 750 |
+| `ui_edit` (session CPU) | 79 | 133 | 136 | 78 |
+| `ui_calculus` | 125 | 218 | 173 | 147 |
+| `ui_long` | 300 | 524 | 469 | 392 |
+
+By the same scaling `ui_long` costs about 1.1 s a command more than 45acf1c, the sum 6 s more (it was
+22) and the limit 2 s more (it was 22).
+
+The failures stay where they were. "Grid" is the 816 runs above and "low" the 384 runs at 8 heaps from
+136,784 to 158,288, failing runs / failing commands. "Random" is 2,800 runs of random 14-command sessions
+(half of them with steps opened) at 165,000 to 189,776, failing runs. All builds but 45acf1c have the
+soft restart, and a run that restarts counts as failing in the first two columns.
+
+| build | grid | low | random |
+| --- | --- | --- | --- |
+| 45acf1c | 265/744 | 382/3569 | 737 |
+| every fourth id, limit always on | 0/0 | 189/471 | 46 |
+| every 16 nodes, limit always on | 0/0 | 191/504 | 44 |
+| growth and 16, limit off in both attempts | 0/0 | 225/604 | 59 |
+| every 16 nodes, limit off in the first attempt | 8/6 | 205/597 | 45 |
+| **growth and 16, limit off in the first attempt** (shipped) | 1/2 | 204/542 | 40 |
+| the same without `gc.threshold` | 28/14 | 260/776 | not run |
+
+"Every 16 nodes, limit always on" keeps the memory too, but the limit command still took 217 ms. At 13
+path lengths the shipped build fails 4 of 1,326 runs, all `ui_steps` at 161,360 and 163,408. Also tried:
+a limit of 24,576 or 32,768 (3 to 5 grid runs fail, the limit command takes 148-175 ms), and 32 or 64
+nodes instead of 16 (0 to 2 grid runs, inside the noise; only the sum gets faster).
+
+`ui_long` is a `build.yml` gate at 173,360. With address randomisation on, as in CI, it passed 200 of 200
+runs at each of 161,360, 165,456, 169,264, 173,360, 177,456, 185,680 and 189,776.
 
 A smaller threshold costs more and wins nothing clear: 4,096 took about three times the CPU of
 45acf1c. 24,576 and above left more `ui_steps` failures (18 runs at 24,576).
@@ -439,12 +489,19 @@ gets none. The desktop never restarts (`run.MEMFREE` is None).
 the engine first, so the history is back before the key acts. `tests/test_restart.py` raises
 MemoryError and KeyboardInterrupt at each line of the sequence.
 
+**A form job** (F5) that runs out of memory puts its entry back to the exact form, so that a form that
+never fits does not block the cycle. `run.FORMWAS` keeps what was there, and `ui.drop` puts it back for
+the rerun; before that, the rerun went back to the first form of the cycle.
+
 **Cost.** At least five archive imports beyond the command's families (two core, input, printer,
-view), and the third run of the command. The packs grow by 468 bytes and the launcher by 370
+view), and up to four runs of the command, because the new engine's `go` has its own retry. A command
+that can never fit takes about twice as long to fail (`expand((1+sqrt(2))^1000000)` at 189,776: 434 ms in
+45acf1c, 876 ms now, native). Giving the new engine only the careful attempt was tried: 611 ms there, as
+many failures (164 against 162 of 3,360 random runs), and not worth its extra state. The packs grow by 468 bytes and the launcher by 370
 (the heap after a result is about 850 lower in `ui`).
 
-**Measured** on cas32 with `setarch -R`, 8 path lengths; native runs, not hardware evidence. Cells
-are failing commands before -> after.
+**Measured** on cas32 with `setarch -R`, 8 path lengths, with the first collection policy; native runs,
+not hardware evidence. Cells are failing commands before -> after.
 
 | heaps | `ui_long` | `ui_steps` | `ui_steps_session` | `ui_definite` | `ui_calculus` | `ui_quartic` |
 | --- | --- | --- | --- | --- | --- | --- |
