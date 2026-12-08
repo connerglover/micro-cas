@@ -142,10 +142,9 @@ DEFINITE_CASES = (
 )
 
 
-# The open long-session failure (docs/notes/HISTORY.md): about 20 mixed calculus commands, mostly
-# partial fractions, back to back. Before the node-list retry, sessions like this one reported
-# Out of memory for 1 to 4 of them at 173,360-185,680 bytes. Not yet a build.yml gate: it
-# reports every failing command, and becomes a gate once measured across heaps.
+# A long session: about 20 mixed calculus commands, mostly partial fractions, back to back. 1.2.0
+# reported Out of memory for 1 to 4 of them at 173,360-185,680 bytes. CI runs it at 173,360: since
+# 1.3.0 every layout passes from 161,360 (docs/notes/FASTBOOT.md, "Garbage between nodes").
 LONG_CASES = (
     ('integrate(1/(x^2-1),x)', 'ln(abs((x-1)/(x+1)))/2'),
     ('diff(x^3*ln(x),x)', 'x^2+3*x^2*ln(x)'),

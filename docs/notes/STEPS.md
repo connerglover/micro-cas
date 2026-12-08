@@ -80,7 +80,9 @@ MicroPython 1.12 keeps interned names (qstrs) in pools that double: 20, 40, ... 
 entries. The pool for names 1,261 to 2,540 is **one block of 5,136 bytes**, allocated for good
 at the moment name 1,261 is interned, wherever a run that long is free. Its failure reads
 `memory allocation failed, allocating 1280 bytes`: the number is the pool's entries. Met on a
-split heap the block cannot be had, and every later import that brings a new name fails too.
+split heap the block cannot be had, and every later import that brings a new name fails too. It can also
+crash the interpreter: a test that interned 60 extra names before CAS ended in a segmentation fault
+at 173,360 (native). 1.2.0 crashed so without extra names in 3 of 880 random sessions.
 
 **No session reaches the line now, and none may.** Measured on the pinned runtime
 (`micropython.qstr_info()`), with about 40 names of the test shims and scripts counted:
@@ -108,13 +110,14 @@ view pack. Leaving it out was measured too: `ui_steps_session` at 169,264 then p
 layouts instead of 13.
 
 The native suite `names` (a `build.yml` gate) opens a steps screen, loads every pack, interns
-every one-character string and fails unless `NAMES_LEAST` names are still free (39 are). When it
+every one-character string and fails unless `NAMES_LEAST` names are still free (33 are). When it
 fails, take names out: string constants of up to 10 characters, and module names the shrinker keeps
 (`dist/release.json` `names` lists the ones it changed), are names too. One change is measured and
 held back: `mpy-cross -s CASALG` in place of `-s CASALG.py` (`build/archive.py`) frees 29 names, one
 a pack, but `ui_steps_session` failed 52 runs of 221 with it and 35 without. Crossing the line at engine
 load would cost about 7 KB in every session. The calculator's firmware holds its own set of
-built-in names, so its exact count is not known.
+built-in names, so its exact count is not known: only a measurement on the calculator can show
+that the 33 are enough there.
 
 ## Walkers
 
