@@ -453,3 +453,15 @@ def test_infinite_closed_forms_keep_divergence():
         assert R.go(('eval', source))[1].startswith('Diverges'), source
     record = R.go(('eval', 'integrate(e^(-(x-1)^2),x,0,oo)'))       # needs erf
     assert record[3] & R.F_APPROX and abs(float(record[1]) - 1.633051058265) < 1e-9
+
+
+def test_a_numeric_zero_limit_is_no_divergence():
+    record = R.go(('eval', 'integrate(x^2*e^(-x^2)+1/(x^2+1),x,1,oo)'))     # limit 0.0
+    want = math.exp(-1) / 2 + math.sqrt(math.pi) * math.erfc(1) / 4 + math.pi / 4
+    assert record[0] == 'ans' and abs(float(record[1]) - want) < 1e-8
+    assert C.answer('integrate(x^10*e^(-x^2)+e^(-x^2),x,0,oo)').startswith('integrate(')
+    assert R.go(('eval', 'integrate(2+sin(x)/x,x,1,oo)'))[1].startswith('Diverges')
+
+
+def test_a_removable_singularity_with_an_irrational_limit():
+    assert C.answer('integrate(sin(sqrt(2)*x)/x,x,-1,oo)').startswith('integrate(')

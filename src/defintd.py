@@ -201,7 +201,7 @@ def g_broken(f, x, points):                                   #@L 2
             A.nrun(A.nprog(f, (x,)), (R.MODS['defb'].number(p),))
         except K.CasSoft:
             v = yield R.need('lim').g_lim(f, x, p)
-            if v is None or K.N[v][0] > K.FLT:
+            if v is None or R.MODS['defb'].number(v) in (None, float('inf'), -float('inf')):
                 raise K.CasError(M_GAP)
     yield None
 

@@ -841,7 +841,7 @@ def test_parts_fit_lazymax():
 
 
 def test_parts_size_is_bounded():
-    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 745
+    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 760
 
 
 # -- several logarithms or angles (integ2c.combine) ------------------------------------------
@@ -891,3 +891,21 @@ def test_combined_equations_never_guess():
                  ('tan(4*x)-tan(3*x)-sin(3*x)=2', 8), ('sin(x^2)=cos(x)', 14)):
         r = go('solve(%s,x)' % s)       # an irreducible polynomial or no common angle: numeric
         assert r[0] == 'ans' and r[3] & R.F_APPROX and r[1].count('=') == n, (s, r)
+
+
+def test_combined_logs_need_positive_arguments():
+    # x*(x+10^9) = 2 has a root near -10^9, where x+10^9 is too close to 0 for a float to see
+    # its sign; the positive root (2E-9) is as near a branch point, so the search decides
+    for s in ('ln(x)+ln(x+10^9)=ln(2)', 'ln(x)+ln(x+10^30)=ln(2)', 'ln(x)+ln(x-10^20)=0'):
+        assert msg('solve(%s,x)' % s).startswith('No root found'), s
+    assert ans('solve(ln(x-10^20)+ln(x-10^20-1)=ln(2),x)') == 'x=100000000000000000002'
+
+
+def test_equal_exact_roots_are_listed_once():
+    r = ans('solve(cos(1-2*x)=-cos(2*pi*x),x)')     # 1/2 is a root of both factors
+    assert r.split(',').count('x=1/2') == 1 and r.count('=') == 11
+
+
+def test_numeric_system_keeps_solutions_that_share_a_value():
+    r = ans('solve([x^3-x-1=0,y^2=x],[x,y])')
+    assert r == '[x=1.32471795724475,y=-1.15096392525776],[x=1.32471795724475,y=1.15096392525776]'

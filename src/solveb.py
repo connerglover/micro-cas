@@ -8,6 +8,7 @@
 # trigsin); the rest is solved numerically. Guards with symbols hold (the generic
 # solution, as giac).
 import node as K
+import alg as A
 import run as R
 
 
@@ -120,6 +121,20 @@ def g_fac(G, ks, x, dep, md):                                   #@L 2
             f = s[0]
             s[0] = 0
             v = yield R.scoped(SO.g_eq(h, x, dep + 1, md))
+            if u[0] == K.LN and type(v) is tuple:       # a root is proved where every
+                out = []                                # logarithm is of a positive number
+                for T in v:
+                    g = 0
+                    for j in dp:
+                        try:
+                            c = R.MODS['solvee'].nv(A.subst(K.N[ks[j]][1], x, T), 1)
+                        except K.CasSoft:
+                            c = 0
+                        g |= 1 if c is None else (c < 1) << 1
+                    if g < 2:
+                        out.append(T)
+                        s[0] |= g
+                v = tuple(out)
             if not s[0] and v is not None and v != K.TRUE:
                 s[0] = f
                 yield v

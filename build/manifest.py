@@ -53,7 +53,7 @@ MODULES = (
     ('factorc',   'CVFACTC',   'L',   139,       3),
     ('factord',   'CVFACTD',   'L',   148,       4),
     ('solve',     'CVSOLVE',   'L',   150,       5),
-    ('solveb',    'CVSOLVEB',  'L',   150,       5),   # + several logarithms or angles (integ2c.combine)
+    ('solveb',    'CVSOLVEB',  'L',   165,       5),   # + several logarithms or angles (integ2c.combine)
     ('solved',    'CVSOLVED',  'L',   170,       5),   # + the wide numeric search (nsolve far)
     ('solvee',    'CVSOLVEE',  'L',   145,       6),
     ('solvec',    'CVSOLVEC',  'L',   150,       5),

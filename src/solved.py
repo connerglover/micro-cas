@@ -83,12 +83,16 @@ def g_fin(fs, ds, xs, ss):                                      #@L 2
             out.append((k, z))
     out.sort()
     res = []
-    p = None
-    for k, z in out:            # a float root found twice (two kernels): once
-        if not (p and k[0] == p[0] == 0 and K.N[z[0]][0] == K.FLT and
-                abs(k[1] - p[1]) <= 1e-10 * (1 + abs(p[1]))):
+    for k, z in out:            # a solution found twice (two kernels): once. Every value is
+        f = not res             # near the last one's, and a float or the same number
+        for i in range(0 if f else len(z)):
+            w = p[4 * i + 1]
+            f = f or k[4 * i] or p[4 * i] or abs(k[4 * i + 1] - w) > 1e-10 * (1 + abs(w)) or (
+                K.N[z[i]][0] != K.FLT and z[i] != res[-1][i] and
+                NO.normal(K.add_([z[i], K.neg_(res[-1][i])])) != K.ZERO)
+        if f:
             res.append(z)
-        p = k
+            p = k
     yield res
 
 

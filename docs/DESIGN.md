@@ -2395,7 +2395,8 @@ here.
        Any other equation whose angles are `n·u`, `n <= 6`, is written in `sin u` and `cos u` by
        Chebyshev polynomials, in `sin u` alone when the parities allow it. Every root of the
        equation is a root of the new one. The result is used only when no step of its solution
-       was numeric (`SEARCH`: 1 `nsolve`, 2 `nroots`); otherwise the search of step 8 runs on the
+       was numeric (`SEARCH`: 1 `nsolve`, 2 `nroots`) and, for logarithms, every argument is
+       provably positive at every root (a root with a negative one is dropped); otherwise the search of step 8 runs on the
        original, so an exact root is always derived and never a rounded decimal.
   8. Otherwise numeric, labelled ≈.
 
