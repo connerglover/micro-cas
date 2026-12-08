@@ -394,6 +394,14 @@ threshold.
 | `ui_steps_session` | 198 | 310 | 254 |
 | `ui_long` | 300 | 518 | 360 |
 
+The EVO ran a 20,000-iteration loop in 66 ms and this host's cas32 in about 0.5 ms. If collections
+scale the same way, the extra time is about 1.3 s a command in `ui_long` (0.6 s without the
+threshold) and about 20 ms a key in `ui_edit`. That is an estimate; time it on the calculator.
+
+**With the rest of 1.3.0** (packs without line tables, the byte trig tables, no spare names): 0 of
+1,326 runs fail over 13 path lengths, and 9 of 816 over 8 without `gc.threshold`. Below the grid, at 8
+heaps from 136,784 to 158,288 and 8 path lengths (384 runs), 165 fail; 45acf1c fails 382.
+
 A smaller threshold costs more and wins nothing clear: 4,096 took about three times the CPU of
 45acf1c. 24,576 and above left more `ui_steps` failures (18 runs at 24,576).
 

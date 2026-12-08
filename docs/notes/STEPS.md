@@ -107,7 +107,7 @@ view pack. Leaving it out was measured too: `ui_steps_session` at 169,264 then p
 layouts instead of 13.
 
 The native suite `names` (a `build.yml` gate) opens a steps screen, loads every pack, interns
-every one-character string and fails unless `NAMES_LEAST` names are still free (40 are). When it
+every one-character string and fails unless `NAMES_LEAST` names are still free (39 are). When it
 fails, take names out: string constants of up to 10 characters, and module names the shrinker keeps
 (`dist/release.json` `names` lists the ones it changed), are names too. One change is measured and
 held back: `mpy-cross -s CASALG` in place of `-s CASALG.py` (`build/archive.py`) frees 29 names, one
