@@ -157,3 +157,27 @@ def test_panic_never_retries_failing_layout(monkeypatch):
     monkeypatch.setattr(d, 'layout', failure)
     u.panic(0)
     assert 'Out of memory: restart CAS' in TD.screen_text() and '2/3' in TD.screen_text()
+
+
+def test_the_hint_row_names_the_period_of_a_trig_solution():
+    s = KS.run('solve(sin(x)=1/2,x){enter}{snap}{f5}{snap}ans(){enter}x^2=4{enter}{snap}'
+               'solve(sin(x^2)=0,x){enter}{snap}')
+    a, b, c, d = [x[1] for x in s.snaps]
+    assert 'x in [0,2pi)  ENTER: steps' in a and 'x in [0,2pi)' in b
+    assert ' in [0' not in c and 'One period only' in d
+    assert 'in [' not in ''.join([e[0] + e[1] for e in s.hist])
+    assert s.hist[0][1].startswith('x=') and s.hist[1][1].count('=') == 2
+
+
+@pytest.mark.parametrize('line', ['[solve(y^2=4,y),solve(sin(x)=1/2,x)]', '2*solve(sin(x)=0,x)'])
+def test_the_hint_row_names_no_window_inside_a_larger_answer(line):
+    t = KS.run(line + '{enter}{snap}').snaps[0][1]
+    assert 'One period only' in t and 'in [0' not in t
+
+
+def test_a_series_keeps_its_parentheses_in_the_2d_layout():
+    s = KS.run('taylor(ln(x),x=1,2){enter}{snap}')
+    assert s.hist[0][1] == '(x-1)-(x-1)^2/2+O((x-1)^3)'
+    D = s.mods['draw']
+    D.P = s.mods['parse']
+    assert D.layout('(x-1)-(x-1)^2/2')[1] > D.layout('x-1-(x-1)^2/2')[1]

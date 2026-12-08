@@ -841,7 +841,7 @@ def test_parts_fit_lazymax():
 
 
 def test_parts_size_is_bounded():
-    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 760
+    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 775     # + the range note (T1.12.md)
 
 
 # -- several logarithms or angles (integ2c.combine) ------------------------------------------
@@ -916,3 +916,33 @@ def test_equal_exact_roots_are_listed_once():
 def test_numeric_system_keeps_solutions_that_share_a_value():
     r = ans('solve([x^3-x-1=0,y^2=x],[x,y])')
     assert r == '[x=1.32471795724475,y=-1.15096392525776],[x=1.32471795724475,y=1.15096392525776]'
+
+
+# 64: one period; 64+128: one period, but not the window [0, 2pi) of the unknown itself
+@pytest.mark.parametrize('s,deg,fl', [
+    ('sin(x)=1/2', 0, 64), ('sin(x)=1/2', 1, 64), ('solve(tan(2*t)=1,t)', 0, 64),
+    ('solve(sin(x)+cos(x)=1,x)', 0, 64), ('solve(abs(sin(x))=1/2,x)', 0, 64),
+    ('solve(sin(x)+sin(sqrt(2)*x)=1,x)', 0, 64), ('solve((x-1)*sin(x)=0,x)', 0, 64),
+    ('solve(sin(2*x)=cos(x),x)', 0, 64), ('solve(sin(2*x)=cos(x),x)', 1, 64),     # one angle
+    ('solve(cos(2*x)+3*sin(x)=2,x)', 0, 64), ('solve([sin(2*x)=cos(x),y=x],[x,y])', 0, 192),
+    ('solve((x-10)*sin(x)=0,x)', 0, 192), ('solve(sin(x^2)=0,x)', 0, 192),
+    ('solve(sin(e^x)=1,x)', 0, 192), ('solve(sin(x)=a,x)', 0, 192),
+    ('solve([sin(x)=0,y=x],[x,y])', 0, 192),
+    ('x^2=4', 0, 0), ('solve(e^x=2,x)', 0, 0), ('solve(asin(x)=1/2,x)', 0, 0),
+    ('solve((x-10)*(sin(x)-2)=0,x)', 0, 0), ('solve(sin(x)=x,x)', 0, 0),
+    ('solve([x+y=1,x-y=0],[x,y])', 0, 0), ('integrate(abs(sin(x)),x,0,4)', 0, 0)])
+def test_range_flags(s, deg, fl):
+    r = go(s, deg)
+    assert r[0] == 'ans' and r[3] & 192 == fl, r
+    assert '[0' not in r[1] and 'period' not in r[1]
+    R.need('solve')                     # the integral evicted it; the fixture reads factb
+
+
+@pytest.mark.parametrize('s,deg,m', [
+    ('solve(cos(x/4)=0,x)', 0, 'No root found in [0,2pi)'),
+    ('solve(cos(x/4)=0,x)', 1, 'No root found in [0,360)'),
+    ('solve(sin(x^2+5)=0,x)', 0, 'No root found in one period'),
+    ('solve([cos(x/4)=0,y=1],[x,y])', 0, 'No root found in one period'),
+    ('solve(sin(x)=2,x)', 0, 'No solution')])
+def test_an_empty_period_is_not_no_solution(s, deg, m):
+    assert msg(s, deg) == m

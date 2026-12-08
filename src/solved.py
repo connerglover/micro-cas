@@ -7,7 +7,11 @@ import run as R
 NS = 400
 NT = 160            # samples of each tail of a wide search (nsolve far), out to FAR times
 FAR = 1e5           # the window: -10..10 becomes -1e6..1e6
-SEARCH = [0]        # 1: nsolve has run in this solve (an empty answer is then no proof); 2: nroots
+# What this solve has done, as bits (set with |=). The root list may be incomplete (an inequality
+# refuses & 15): 1 nsolve ran, or a logarithm root is unproved; 2 trig roots x in [0, 2pi) only;
+# 4 the angles of one period only; 8 decimal roots of a polynomial that no count proves, or two
+# merged. 16: nroots ran (decimals; the list is complete unless 8 is set too).
+SEARCH = [0]
 
 
 def rkey(r):                                                    #@L 3

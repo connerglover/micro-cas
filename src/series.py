@@ -2,6 +2,7 @@
 # CVSER: iterative truncated Taylor/Laurent arithmetic; coefficients are node ids.
 import node as K
 import alg as A
+import parse as P
 import run as R
 
 MAXORDER = 20
@@ -121,6 +122,7 @@ def g_taylor(args, ctx):                                        #@L 2
     if t[0] != K.NUM or t[2] or t[3] != 1 or t[1] < 0 or t[1] > MAXORDER:
         raise K.CasError('Order must be an integer from 0 to 20')
     n = t[1]
+    ctx[P.X_MV] = x                     # the display orders by x: (x-a)^k, not (a-x)^k
     s = yield g_series(f, x, a, n)
     if s is None:
         yield K.mk(tuple([K.CALL, K.sym('taylor')] + list(args)))

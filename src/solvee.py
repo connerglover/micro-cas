@@ -165,8 +165,11 @@ def g_inv(k, T, x, dep, md):                                    #@L 2
                     j += 1
                     if len(out) > SO.MAXROOTS:
                         raise K.CasSoft(SO.M_MANY)
+            R.MODS['solved'].SEARCH[0] |= 2
             yield tuple(out)
             return
+        if K.SIN <= t[0] <= K.COT:
+            R.MODS['solved'].SEARCH[0] |= 4
     out = []
     for w in ws:
         v = yield R.scoped(SO.g_eq(K.add_([u, K.neg_(w)]), x, dep, md))

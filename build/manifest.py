@@ -34,7 +34,7 @@ MODULES = (
     ('nodeb',     'CVNODEB',   'R',   320,        8),
     ('alg',       'CVALG',     'R',   880,       20),
     ('parse',     'CVPARSE',   'R',   1250,       33),
-    ('printer',   'CVPRINT',   'R',   900,       21),
+    ('printer',   'CVPRINT',   'R',   900,       22),   # + series in powers of x-a (T1.7.md)
     ('run',       'CVRUN',     'R',   687,       24),   # + memory-failure recovery (sweep), the steps job, the collection limit
     ('draw',      'CVDRAW',    'R',   1075,      28),   # + the MathPrint layout (MATHPRINT.md 5)
     ('ui',        'CVUI',      'R',   1442,      38),   # + the MathPrint editor and screen (MATHPRINT.md 2-7), the soft restart

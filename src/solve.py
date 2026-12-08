@@ -63,8 +63,14 @@ def g_solve(args, ctx):                                         #@L 2
     if t[0] == K.LST and len(t) == 2 and (vt is None or vt[0] != K.LST):
         e = t[1]
         t = K.N[e]
+    S = R.MODS['solved'].SEARCH
+    S[0] = 0
     if t[0] == K.LST or (vt is not None and vt[0] == K.LST):
         r = yield R.MODS['solvec'].g_sys(e, v, md)
+        if S[0] & 6:
+            if r is not None and r != K.TRUE and len(K.N[r]) == 1:
+                raise K.CasSoft('No root found in one period')
+            R.FLAGS |= 192
         yield r
         return
     if K.NE <= t[0] <= K.LE:
@@ -79,16 +85,21 @@ def g_solve(args, ctx):                                         #@L 2
     if e == K.FALSE or e == K.TRUE:
         yield e if e == K.TRUE else K.mk((K.LST,))
         return
-    R.MODS['solved'].SEARCH[0] = 0
     r = yield g_roots(f, v, md)
     if r is None or r == K.TRUE:
         yield r
         return
-    if not r and R.MODS['solved'].SEARCH[0] & 1:    # a numeric search that found nothing
-        raise K.CasSoft(M_NONE)
+    if not r and S[0] & 7:          # a window, or a numeric search, that holds no root
+        raise K.CasSoft('No root found in one period' if S[0] & 4 else M_NONE if not S[0] & 2
+                        else 'No root found in [0,360)' if md else 'No root found in [0,2pi)')
     out = [K.LST]
+    R.FLAGS |= S[0] & 6 and 64      # one period (D2): 64 says so, 128 that it is no window in
+                                    # x: sin(x^2) = 0, sin(x) = a, or 10 in (x-10)*sin(x) = 0
     for x in r:
         out.append(K.rel_(K.EQ, v, x))
+        x = S[0] & 6 and R.MODS['solvee'].nv(x)
+        if S[0] & 4 or x is None or not 0 <= x < (360.0 if md else R.MODS['solvee'].TWOPI):
+            R.FLAGS |= 128
     yield K.mk(tuple(out))
 
 

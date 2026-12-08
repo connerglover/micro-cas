@@ -116,3 +116,46 @@ def test_repeated_series_calls_retain_input_nodes():
         s = drive(SE.g_series(f, x, K.ZERO, 5))
         assert s[0] == 0 and s[1] == K.ONE
     assert K.N[f][0] == K.MUL
+
+
+@pytest.mark.parametrize('text,expected', [
+    ('taylor(ln(x),x=1,3)', '(x-1)-(x-1)^2/2+(x-1)^3/3+O((x-1)^4)'),
+    ('taylor(sqrt(x),x=4,2)', '2+(x-4)/4-(x-4)^2/64+O((x-4)^3)'),
+    ('taylor(x^3,x=-2,3)', '-8+12*(x+2)-6*(x+2)^2+(x+2)^3+O((x+2)^4)'),
+    ('taylor(sin(x),x=pi,4)', '-(x-pi)+(x-pi)^3/6+O((x-pi)^5)'),
+    ('taylor(sin(x),x=pi,0)', 'O(x-pi)'),
+    ('taylor(sin(x),x=a,2)', 'sin(a)+cos(a)*(x-a)-sin(a)*(x-a)^2/2+O((x-a)^3)'),
+    ('taylor(1/(x*(x-1)^2),x=1,1)', '1/(x-1)^2-1/(x-1)+1-(x-1)+O((x-1)^2)'),
+    ('taylor(x,x=2,1)', '2+(x-2)+O((x-2)^2)'),
+    ('taylor(ln(t),t=1,2)', '(t-1)-(t-1)^2/2+O((t-1)^3)'),
+    ('taylor(sin(x),x=0,5)', 'x-x^3/6+x^5/120+O(x^6)'),
+    # the linear factor of a fractional center is x-1/2 too, not (2*x-1)/2
+    ('taylor(asin(x),x=1/2,2)',
+     'pi/6+2*sqrt(3)*(x-1/2)/3+2*sqrt(3)*(x-1/2)^2/9+O((x-1/2)^3)'),
+    # one center for the whole answer: with two, no series is written around the other's
+    ('[taylor(ln(x),x=1,1),taylor(x^2,x=1,2)]',
+     '[(x-1)+O((x-1)^2),1+2*(x-1)+(x-1)^2+O((x-1)^3)]'),
+    ('[taylor(sin(x),x=0,3),taylor(sqrt(x),x=4,1)]', '[x-x^3/6+O(x^4),1+x/4+O((x-4)^2)]'),
+    ('x+O((x^2+x)^2)', 'x+O((x^2+x)^2)'),       # no center
+])
+def test_display_in_ascending_powers_of_the_center(text, expected):
+    r = R.go(('eval', text))
+    assert r[1] == expected
+    assert R.go(('eval', 'ans()'))[1] == expected       # Ans evaluates and prints the same
+    assert R.go(('eval', expected))[1] == expected      # and so does a copied answer
+
+
+@pytest.mark.oracle
+@pytest.mark.parametrize('f,a,n', [
+    ('ln(x)', '1', 12), ('sqrt(x)', '4', 5), ('1/x', '-3', 4), ('sin(x)', 'pi/3', 4),
+    ('cos(x)', 'pi', 6), ('x^4-2*x', '1/2', 3), ('x*ln(x)', '2', 4), ('e^x', '-1', 4)])
+def test_displayed_polynomial_is_the_taylor_polynomial(f, a, n):
+    s = R.go(('eval', 'taylor(%s,x=%s,%d)' % (f, a, n)))[1]
+    x = sympy.Symbol('x')
+    names = {'x': x, 'e': sympy.E}
+    p = sympy.sympify(s[:s.index('+O(')].replace('^', '**'), locals=names)
+    g = sympy.sympify(f.replace('^', '**'), locals=names)
+    c = sympy.sympify(a)
+    for k in range(n + 1):
+        assert abs(sympy.N((p.diff(x, k) - g.diff(x, k)).subs(x, c), 30)) < 1e-20, (s, k)
+    assert sympy.degree(sympy.expand(p), x) <= n

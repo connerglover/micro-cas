@@ -45,7 +45,7 @@ def g_poly(cs):                                                 #@L 2
             if v is None:
                 raise K.CasSoft('Cannot solve')
             fs.append(v)
-        R.MODS['solved'].SEARCH[0] |= 2
+        R.MODS['solved'].SEARCH[0] |= 16
         for v in R.MODS['factd'].nroots(fs):
             ss.append(K.flt(v))
     out = []
@@ -116,7 +116,7 @@ def g_fac(G, ks, x, dep, md):                                   #@L 2
         # ln(x)+ln(x-1), sin(2x) and cos(x): one logarithm, one angle
         h = R.need('int2c').combine(G, ks, dp, x)
         R.drop(('int2c',))
-        if h:                           # taken only when no step was numeric: the search
+        if h:                           # taken only when no step was numeric (25): the search
             s = R.MODS['solved'].SEARCH     # below sees every root of G itself
             f = s[0]
             s[0] = 0
@@ -135,11 +135,11 @@ def g_fac(G, ks, x, dep, md):                                   #@L 2
                         out.append(T)
                         s[0] |= g
                 v = tuple(out)
-            if not s[0] and v is not None and v != K.TRUE:
-                s[0] = f
+            if not s[0] & 25 and v is not None and v != K.TRUE:
+                s[0] |= f               # (the period bits of its trig roots stay)
                 yield v
                 return
-            s[0] |= f
+            s[0] = f
     for j in dp:                    # a radical r: sqrt(a), abs(u) (a = u^2), sin(u) next to
         k = K.N[ks[j]]              # cos(u) (a = 1-cos(u)^2): G = E+r*O, E, O in a = r^2;
         a = 0                       # square: E^2-a*O^2 = 0 (g_ok drops the extra roots)
@@ -183,4 +183,6 @@ def g_fac(G, ks, x, dep, md):                                   #@L 2
     out = []
     for v in R.MODS['solved'].nsolve(g, x, 0.0 if trig else -10.0, w if trig else 10.0, not trig):
         out.append(K.flt(v))
+    if trig:
+        R.MODS['solved'].SEARCH[0] |= 2
     yield tuple(out)
