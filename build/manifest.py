@@ -33,7 +33,7 @@ MODULES = (
     ('node',      'CVNODE',    'R',   1300,       30),   # 28 + the giant-power hooks (6.1), gcd-first rationals
     ('nodeb',     'CVNODEB',   'R',   320,        8),
     ('alg',       'CVALG',     'R',   885,       20),   # + given, the substitution checks (CASAX)
-    ('parse',     'CVPARSE',   'R',   1325,       36),   # + bars and putin, the substitutions (CASIN)
+    ('parse',     'CVPARSE',   'R',   1355,       36),   # + bars and putin, the substitutions (CASIN)
     ('printer',   'CVPRINT',   'R',   900,       21),
     ('run',       'CVRUN',     'R',   710,       25),   # + the names of other systems in start (CASIN), memory-failure recovery (sweep), the steps job, a clean history after it
     ('draw',      'CVDRAW',    'R',   1075,      28),   # + the MathPrint layout (MATHPRINT.md 5)
