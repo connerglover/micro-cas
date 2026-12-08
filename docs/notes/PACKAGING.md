@@ -97,7 +97,7 @@ defaults). `packs.merge` writes `DEV`, `SOFT`, `VIEW`, `AUX`, `EVDICT` and
 | --- | --- |
 | `DEV` | runtime key -> pack |
 | `COST` | family key -> heap estimate: compiled bytes x 1.25 + 512 (`PACKCOST`); the menu `MENUMORE` more |
-| `ROOM` | phase (`input`, `print`, `layout`) -> (soft pack, compiled bytes x 1.4 + 512) (`ROOMS`, `ROOMCOST`) |
+| `ROOM` | phase (`input`, `print`, `layout`) -> (soft pack, compiled bytes x 1.8 + 512) (`ROOMS`, `ROOMCOST`) |
 | `SOFT`, `VIEW`, `AUX` | the packs of each kind |
 | `SHEDAT` | 65,536: below this many free bytes after parsing, a command that preloads families first unloads idle soft and view packs (arithmetic keeps the layout pack) |
 | `FRAG` | 2,048 (`PACKFRAG`): the slack each load asks for |

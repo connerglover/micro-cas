@@ -240,7 +240,9 @@ ROOMS = {'input': 'CASIN', 'print': 'CASPR', 'layout': 'CASUX'}
 # bytecode (docs/notes/FASTBOOT.md). Below SHEDAT free bytes after parsing, idle soft packs
 # unload before the computation starts. FRAG is the slack each load asks for.
 PACKCOST = (1.25, 512)
-ROOMCOST = (1.4, 512)
+# More than a soft pack takes: in 35 to 40 KB of scattered free memory its import failed half-way, and
+# then everything cached had to go (docs/notes/FASTBOOT.md, "Room for the soft packs").
+ROOMCOST = (1.8, 512)
 # The menu pack: its catalog is data, which takes 1.7 times its bytecode (menu.ROOM is for opening it).
 MENUMORE = 10240
 SHEDAT = 65536
