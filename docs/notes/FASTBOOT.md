@@ -115,7 +115,7 @@ CASK1, compiles to 22,121 bytes with the pinned v1.12 compiler. These are the
 | --- | --- | --- |
 | ui | CASUI | editor state, busy/status/panic, drawing primitives; imported at boot |
 | view | CASUX | keys, screens and the 2D layout; only a computation unloads it |
-| core | CASK1 (node, alg), CASK2 (parse, run) | loaded with the engine, never unloaded |
+| core | CASK1 (node, alg), CASK2 (parse, run) | loaded with the engine; unloaded only by the soft restart (below) |
 | soft | CASIN (input parsing, `run.start`), CASPR (printer) | unloaded first when memory runs short |
 | aux | CASAX (alg helpers), CASBIG (giant powers) | computation code that never reaches the loader; unloaded last |
 | family | CASALG, CASFAC, CASSOL, CASINT, CASIN2, CASIN2B, CASIN3, CASIN3B, CASLIM, CASDEF, CASSUM, CASODE, CASMNU | one loader family each |
@@ -413,6 +413,60 @@ Tried and rejected, all with the layout retry:
   Added to the collections, a block changed nothing.
 - **Collecting only at each trampoline step**, or every 4 or 8 steps: 104-182 failing runs.
 - **Interning every name of the packs first**: 20 KB less heap at the prompt and 487 failing runs.
+
+### The soft restart (2026-12-07)
+
+`run.go` runs a command that is out of memory once more without its stale packs. If that failed too,
+the user had to quit and run CAS again to get the heap back in one piece. The launcher
+(`src/casevo.py`) now does that part for the user.
+
+1. `ui.drop(job)` puts the session's text (Ans, history, variables, functions, angle mode, an open
+   working) into `ui.SAVED`, unbinds every engine alias in the UI, and unloads every pack except
+   CASUI: each module's globals become None (`run.unload`, also for CASK2, which holds it).
+2. `ui.engine()` loads CASK1 and CASK2 into the empty heap and puts the text back. It lives in CASUI,
+   so CASUX is not below the engine (`ui.BALLAST`). The status row reads `Restarting engine...` and
+   then, with the answer, `Restarted 3.2s`.
+3. The launcher runs the job again, `go` still at depth 1.
+
+**When.** Only where the old build showed `Out of memory: restart CAS` (or its steps message): after
+`go`'s own retry, or when a `MemoryError` reached the entry loop from the answer's display or from a
+key. An answer that was computed but could not be drawn is drawn again, not computed again. A key is
+never repeated, because it may have changed the line: its restart ends in the plain screen with the
+message. A key and its job get one restart together, and a key that fails right after that screen
+gets none. The desktop never restarts (`run.MEMFREE` is None).
+
+**A restart that is cut short** (out of memory, [on]) leaves the text in `SAVED`. The next key loads
+the engine first, so the history is back before the key acts. `tests/test_restart.py` raises
+MemoryError and KeyboardInterrupt at each line of the sequence.
+
+**Cost.** At least five archive imports beyond the command's families (two core, input, printer,
+view), and the third run of the command. The packs grow by 468 bytes and the launcher by 370
+(the heap after a result is about 850 lower in `ui`).
+
+**Measured** on cas32 with `setarch -R`, 8 path lengths; native runs, not hardware evidence. Cells
+are failing commands before -> after.
+
+| heaps | `ui_long` | `ui_steps` | `ui_steps_session` | `ui_definite` | `ui_calculus` | `ui_quartic` |
+| --- | --- | --- | --- | --- | --- | --- |
+| 17, 161,360 to 193,360 | 0 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> 0 |
+| the same without `gc.threshold` | 24 -> 0 | 22 -> 8 | 0 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> 0 |
+| 8, 136,784 to 158,288 | 635 -> 213 | 327 -> 151 | 146 -> 42 | 4 -> 0 | 36 -> 24 | 30 -> 31 |
+| the same without `gc.threshold` | 825 -> 260 | 466 -> 211 | 196 -> 94 | 25 -> 8 | 68 -> 33 | 62 -> 76 |
+
+With `gc.threshold` no run of the first grid restarts. Without it 10 jobs did, and all 10 were
+rescued. The 8 commands left there are lost keys: the menu for `=` ran out of memory.
+
+- **The display matters more than the command.** Restarting only after a failed `go` rescued nothing
+  (1,178 failing commands before, 1,235 after, low heaps). Most of these sessions died because CASUX
+  no longer fitted anywhere, and then every key failed, up to and including `2+3`.
+- **Steps jobs restart too.** Over 24 heaps from 136,784 to 160,336, 275 of the 520 restarted steps jobs
+  opened their working. For `integrate(1/(x^4+1),x)` it was 35 of 37 from 144,976 up and 1 of 61
+  below, where its walk does not fit an empty heap either (the last column above; its answer counts
+  as failed when the key script, in the wrong screen, deletes the row).
+
+**Gates.** Every native suite fails when it sees `Restarting engine...`, so a restart cannot hide a
+memory regression. `ui_restart` is the exception: it makes `run.MEMFREE` report an empty heap before each
+ENTER, expects one restart for each of 21 jobs, and checks that the heap comes back each time.
 
 ### Steps (2026-11-14)
 

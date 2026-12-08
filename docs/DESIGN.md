@@ -3716,6 +3716,9 @@ CPython: an LRU victim that is live is skipped, and the next one is evicted [M].
 5. Only then build the record `('msg', 'Out of memory: restart CAS')`. The text is preallocated, so building the
    message allocates almost nothing, and it is never built with the node table still full.
 
+The launcher then replaces the engine once and runs the job again (`U.drop`, `U.engine`;
+docs/notes/FASTBOOT.md, "The soft restart"); the user sees the message only if that fails too.
+
 `R.go` follows the same order on every error path: drop references, reset, then build the message
 (§10.4). `U.panic` does the UI-side equivalent (§16.10).
 

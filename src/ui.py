@@ -18,6 +18,8 @@ TICKS = getattr(time, 'ticks_ms', None)          #@native
 TDIFF = getattr(time, 'ticks_diff', None)        #@native
 BOOT_MS = None      # from the top of casevo.py to the first screen (None: no clock)
 ENGINE_MS = None    # importing and wiring the engine
+BASE = None         # the modules loaded before the engine (engine)
+SAVED = None        # the session's text between drop() and engine()
 
 QUIT = ['quit']
 LINE = ''
@@ -1419,43 +1421,77 @@ def boot(t0=None):                                             #@L 1
 
 def engine():                                                  #@L 2
     """The run module, imported (leaf first) and wired on the first call, with the load time
-    in ENGINE_MS and a 'Loading engine...' status drawn while it loads."""
-    global K, A, P, PR, R, ENGINE_MS, STATUS, NOTE
+    in ENGINE_MS and a status drawn while it loads. A session that drop() saved goes back
+    into it; until that has succeeded the text stays in SAVED."""
+    global K, A, P, PR, R, ENGINE_MS, STATUS, NOTE, BASE, SAVED
     if R is not None:
+        SAVED = None
         return R
     t0 = clock()
-    STATUS = 'Loading engine...'
+    STATUS = 'Loading engine...' if SAVED is None else 'Restarting engine...'
     status(STATUS)
     gc.collect()
-    before = list(sys.modules)
+    if BASE is None:
+        BASE = list(sys.modules)
     try:
+        purge()                         # what an interrupted drop() left
         import node as K
         import alg as A
         import parse as P
         import printer as PR
         import run as R
+        P.SESS = R
+        K.ESC = TS.escape
+        if hasattr(gc, 'mem_free'):
+            K.MEMFREE = R.MEMFREE = gc.mem_free
+            K.COLLECT = gc.collect      # garbage collected early keeps live objects together
+            if hasattr(gc, 'threshold'):    # (docs/notes/FASTBOOT.md); unverified on the EVO
+                gc.threshold(16384)
+        R.BUSY = busy
+        D.P = P
+        D.PR = PR
+        if SAVED is not None:
+            R.ANS, R.HIST, R.VARS, R.FUNCS, R.SET, R.WARM, R.STEPS = SAVED
     except BaseException:
         # MicroPython 1.12 keeps a module whose import failed: drop everything this attempt
         # added, so the next ENTER imports a whole engine instead of a half-run one.
-        for name in list(sys.modules):
-            if name not in before:
-                del sys.modules[name]
-        K = A = P = PR = R = None
+        K = A = P = PR = R = D.P = D.PR = None
+        purge()
         raise
-    before = None
-    P.SESS = R
-    K.ESC = TS.escape
-    if hasattr(gc, 'mem_free'):
-        K.MEMFREE = R.MEMFREE = gc.mem_free
-        K.COLLECT = gc.collect          # garbage collected early keeps live objects together
-        if hasattr(gc, 'threshold'):    # (docs/notes/FASTBOOT.md); unverified on the EVO
-            gc.threshold(16384)
-    R.BUSY = busy
-    D.P = P
-    D.PR = PR
     ENGINE_MS = since(t0)
-    NOTE = STATUS = 'Engine ' + (secs(ENGINE_MS) if ENGINE_MS is not None else 'loaded')
+    NOTE = STATUS = ('Engine ' if SAVED is None else 'Restarted ') + (
+        secs(ENGINE_MS) if ENGINE_MS is not None else 'loaded')
+    SAVED = None
     return R
+
+
+def purge():                                                   #@L 3
+    """Every module loaded since the first engine() call leaves sys.modules."""
+    for n in list(sys.modules):
+        if n not in BASE:
+            del sys.modules[n]
+
+
+def drop(job):                                                 #@L 1
+    """Give the engine's heap back in one piece. The launcher calls it, its own R unbound, when
+    a key or its job (None: no job) is out of memory after every retry; engine() then loads a
+    new engine (docs/notes/FASTBOOT.md, "The soft restart"). What allocates comes first, and
+    whatever is raised here the session's text is in R or in SAVED."""
+    global K, A, P, PR, R, SAVED
+    r = R
+    h = r.HIST
+    names = list(sys.modules)
+    SAVED = (r.ANS, h, r.VARS, r.FUNCS, r.SET, r.WARM, r.STEPS)
+    K = A = P = PR = R = D.P = D.PR = None
+    D.clear_cache()
+    if job is not None and job[0] == 'eval' and h and h[-1][1] == r.M_OOM and h[-1][0] == r.LINE:
+        h.pop()                         # the job runs again and makes its own row
+    for n in names:                     # run last: unload is its function
+        if (n not in BASE or n in r.VIEW) and n != r.__name__:
+            r.unload(n)
+    r.unload(r.__name__)
+    r = h = None
+    gc.collect()
 
 
 def busy(steps):                                               #@L 2
@@ -1624,7 +1660,7 @@ def show(job, rec):                                             #@L 1
     if rec[3] & R.F_PURGEHINT:
         STATUS = 'Stored; purge(name) deletes'
     if job[0] == 'steps':               # the working is text in R.STEPS until the screen closes
-        if STATUS is R.M_OOM:           # a restart rarely frees enough for the walk itself
+        if STATUS is R.M_OOM:           # in a new engine too: quitting would not help either
             STATUS = 'Steps need too much memory'
         if rec[0] == R.R_ANS and len(R.STEPS) > 1:
             R.need('stepv').view()
@@ -1668,7 +1704,7 @@ def panic(reason):                                             #@L 1
               'Display error')[reason]
     D.reset()
     C = D.COLORS
-    hist = R.HIST if R is not None else []
+    hist = R.HIST if R is not None else SAVED[1] if SAVED is not None else []
     e = None
     if hist:
         e = hist[SEL if MODE and 0 <= SEL < len(hist) else len(hist) - 1]
@@ -1681,7 +1717,7 @@ def panic(reason):                                             #@L 1
     D.color(C['INK'])
     D.text(STATUS, 5, 2)
     if e is not None:               # an antiderivative keeps its + C (MATHPRINT.md 7.1)
-        a = e[1] + (' + C' if e[4] & R.F_PLUSC else '')
+        a = e[1] + (' + C' if e[4] & 1 else '')     # F_PLUSC
         D.text(a[:28] + '...' if len(a) > 31 else a, 5, 56)
     offset = max(0, CUR - 29)
     D.text(LINE[offset:offset+30], 10, 172)

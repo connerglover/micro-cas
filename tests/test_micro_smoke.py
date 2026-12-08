@@ -82,3 +82,23 @@ def test_names_suite_is_generated_and_named(monkeypatch, tmp_path):
     monkeypatch.setattr(MS.subprocess, 'run', lambda *a, **k:
                         subprocess.CompletedProcess(a[0], 0, 'NAMES PASS: 40 names free\n', ''))
     MS.main(['--run', 'micropython', '--suite', 'names'])
+
+
+def test_restart_suite_is_generated_and_named(monkeypatch, tmp_path):
+    source = MS.restart_ui({})
+    compile(source, 'ui_restart.py', 'exec')
+    assert 'UI RESTART PASS' in source and len(MS.RESTART_CASES) == 7
+    monkeypatch.setattr(MS, 'prepare', lambda *a: tmp_path)
+    monkeypatch.setattr(MS.subprocess, 'run', lambda *a, **k:
+                        subprocess.CompletedProcess(a[0], 0, 'UI RESTART PASS: 21 restarts\n', ''))
+    MS.main(['--run', 'micropython', '--suite', 'ui_restart'])
+
+
+def test_a_soft_restart_fails_every_other_suite():
+    """A heap gate that only passes because the engine was reloaded is no pass."""
+    shim = {}
+    exec(MS.GRAPHICS, shim)
+    shim['draw_text'](45, 19, 'Restarting engine...')
+    assert shim['ERROR'] == 'Restarting engine...'
+    ui = (Path(__file__).resolve().parents[1] / 'src/ui.py').read_text('utf-8')
+    assert "'Restarting engine...'" in ui
