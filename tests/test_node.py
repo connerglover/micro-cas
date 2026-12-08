@@ -277,7 +277,7 @@ API = ('NUM FLT SYM CON WILD COMP ADD MUL CALL LST EQ NE LT LE BIGO DNE DIVG HOL
        'SEC CSC COT ASIN ACOS ATAN SINH COSH TANH LN ABS SIGN FLOOR CEIL FACT ZERO ONE MONE TWO '
        'HALF I PI E OO UNDEF TEN LN10 TRUE FALSE BASE N H V NN NMAX mk num flt sym add_ mul_ fn_ '
        'rel_ neg_ absn negfirst nadd nmul ninv npowi nneg nsign ncmp free_of keep release reset '
-       'CasError CasSoft Undefined Cancel CasMemory ESC MEMFREE').split()
+       'CasError CasSoft Undefined Cancel CasMemory ESC MEMFREE COLLECT').split()
 
 
 def test_frozen_api_names_exist():
@@ -442,6 +442,20 @@ def test_low_memory_collects_then_raises_casmemory(monkeypatch):
         for j in range(400):
             K.num(j + 100)
     assert K.NN == 256 and len(calls) == 2          # checked every 256 ids, after gc.collect
+
+
+def test_new_nodes_collect_garbage_only_where_the_ui_set_the_hook(monkeypatch):
+    """The device keeps a command's nodes out of the holes packs leave by collecting often
+    (docs/notes/FASTBOOT.md, "Garbage between nodes"); the desktop never does."""
+    assert K.COLLECT is None
+    calls = []
+    monkeypatch.setattr(K, 'COLLECT', lambda: calls.append(K.NN))
+    for j in range(40):
+        K.num(j + 100)
+    assert len(calls) == 10 and not [n for n in calls if n & 3]     # every fourth new node
+    for j in range(40):
+        K.num(j + 100)                  # found in the table: nothing new, no collection
+    assert len(calls) == 10
 
 
 def test_reset_truncates_and_clears_caches():

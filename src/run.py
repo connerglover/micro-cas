@@ -922,7 +922,7 @@ def room(phase):                                                #@L 2
             raise
 
 
-def evict_all():                                                #@L 2
+def evict_all():                                                #@L 3
     """After MemoryError (18.6): every lazy module, including a family cut short, then gc.
     Allocates nothing that can fail first: it runs on a full heap."""
     del LOADED[:]
