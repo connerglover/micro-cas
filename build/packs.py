@@ -1011,14 +1011,17 @@ def _check_comprehensions(plan, module):
         raise PackError('%s: comprehension rebinds %s' % (module.name, sorted(hit)))
 
 
-def _dev_table(plan, tree):
-    """Point run.py's DEV entries at packs (missing modules keep their device name)."""
+def _dev_table(plan, tree, parts):
+    """Point run.py's DEV entries at packs (missing modules keep their device name). Emitted is
+    one row a family: run.need takes the pack of the first part (parts) for the others."""
     for stmt in tree.body:
         if (isinstance(stmt, ast.Assign) and len(stmt.targets) == 1 and
                 isinstance(stmt.targets[0], ast.Name) and stmt.targets[0].id == 'DEV'):
             table = ast.literal_eval(stmt.value)
             new = dict((k, plan.owner.get(v, v)) for k, v in table.items())
-            stmt.value = ast.parse(repr(dict(sorted(new.items()))), mode='eval').body
+            same = set(p for ps in parts.values() for p in ps[1:] if new.get(p) == new.get(ps[0]))
+            stmt.value = ast.parse(repr(dict((k, v) for k, v in sorted(new.items())
+                                             if k not in same)), mode='eval').body
             return new
     raise PackError('run module has no DEV table')
 
@@ -1158,7 +1161,7 @@ def merge(sources, man, clients=()):
                     meta['dropped'].setdefault(pack, []).append('%s.DEPS' % d)
                     continue
                 if table == 'DEV':
-                    meta['dev'] = _dev_table(plan, holder)
+                    meta['dev'] = _dev_table(plan, holder, getattr(man, 'PARTS', {}))
                 elif table == 'CLOSURE':        # (f,) is what run.need takes for a missing row
                     _set(holder, table, dict((k, v) for k, v in
                                              ast.literal_eval(new[0].value).items() if v != (k,)))

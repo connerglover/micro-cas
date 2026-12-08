@@ -817,8 +817,9 @@ def need(key):                                                  #@L 3
     for f in cl:
         if f in LOADED:
             continue
+        n = None
         for p in PARTS.get(f, (f,)):
-            n = DEV[p]
+            n = DEV.get(p, n)            # (a pack names its family's first part only)
             if n in sys.modules:         # on the calculator a family's parts share one pack
                 MODS[p] = sys.modules[n]
                 continue
