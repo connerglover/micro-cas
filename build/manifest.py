@@ -53,11 +53,12 @@ MODULES = (
     ('factorc',   'CVFACTC',   'L',   139,       3),
     ('factord',   'CVFACTD',   'L',   148,       4),
     ('solve',     'CVSOLVE',   'L',   150,       5),
-    ('solveb',    'CVSOLVEB',  'L',   138,       5),
+    ('solveb',    'CVSOLVEB',  'L',   150,       5),
     ('solved',    'CVSOLVED',  'L',   170,       5),   # + the wide numeric search (nsolve far)
     ('solvee',    'CVSOLVEE',  'L',   145,       6),
     ('solvec',    'CVSOLVEC',  'L',   150,       5),
-    ('ineq',      'CVINEQ',    'L',   200,       6),   # inequalities
+    ('ineq',      'CVINEQ',    'L',   175,       5),   # inequalities
+    ('ineqb',     'CVINEQB',   'L',   110,       4),   # + the typed domain
     ('forms',     'CVFORM',    'L',   75,        3),   # + the primality proof (isprime)
     ('diff',      'CVDIFF',    'L',   165,       6),   # + implicit differentiation (dep, g_imp)
     ('series',    'CVSER',     'L',   134,       4),
@@ -118,6 +119,7 @@ PARTS = {
              'diff'),
     'fact': ('fact', 'factb', 'factc', 'factd', 'form'),
     'solve': ('solve', 'solveb', 'solvec', 'solved', 'solvee'),
+    'ineq': ('ineq', 'ineqb'),
     'int': ('int', 'itab'),   # strategies load one at a time (integ.EXTRA: need, then drop)
     'int3b': ('int3b', 'int3c'),
     'lim': ('lim', 'limb', 'limc', 'ser', 'serb'),
@@ -184,7 +186,7 @@ PACKS = (
                 'diff'), 'family'),
     ('CASFAC', ('factor', 'factorb', 'factorc', 'factord', 'forms'), 'family'),
     ('CASSOL', ('solve', 'solveb', 'solvec', 'solved', 'solvee'), 'family'),
-    ('CASINQ', ('ineq',), 'family'),
+    ('CASINQ', ('ineq', 'ineqb'), 'family'),
     ('CASINT', ('itab', 'integ'), 'family'),
     ('CASIN2', ('integ2',), 'family'),
     ('CASIN2B', ('integ2b',), 'family'),

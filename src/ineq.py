@@ -14,46 +14,6 @@ import alg as A
 import run as R
 
 
-def reqs(e, x):                                                 #@L 3
-    # the requirements of the relation e, inner ones first; a soft failure for what has none
-    cs = []
-    for m in A.postorder(e):
-        t = K.N[m]
-        o = t[0]
-        ps = []
-        ok = o == K.ADD or o == K.MUL or K.NE <= o <= K.LE or K.ATAN <= o <= K.ABS
-        if o < K.COMP:
-            ok = m == x or m == K.PI or m == K.E or o <= K.FLT and not t[2]
-        elif o == K.ABS or o == K.LN:
-            ps.append((t[1], 0 if o == K.ABS else 2))
-        elif o == K.MUL:
-            for j in range(2, len(t), 2):
-                w = K.N[t[j + 1]]
-                if w[0] != K.NUM:
-                    if not K.free_of(t[j], x):      # x^x, x^pi
-                        ok = 0
-                    if t[j] != K.E:
-                        ps.append((t[j], 2))
-                elif not w[3] & 1:
-                    ps.append((t[j], 2 if w[1] < 0 else 3))
-                elif w[1] < 0:                      # an odd root is real everywhere (6.2)
-                    ps.append((t[j], 1))
-        if not ok:
-            raise K.CasSoft(R.MODS['solve'].M_CANT)
-        cs.extend(ps)
-    st = [e]
-    while st:                               # a<b<c is (a<b)<c, and c>b>a is a<(b<c)
-        o, a, b = K.N[st.pop()]
-        if K.LT <= K.N[a][0] <= K.LE:
-            st.append(a)
-            a = K.N[a][2]
-        elif K.LT <= K.N[b][0] <= K.LE:
-            st.append(b)
-            b = K.N[b][1]
-        cs.append((K.add_([b, K.neg_(a)]), o - K.LT + 2))
-    return cs
-
-
 def g_at(cs, x, xs, i, k):                                      #@L 2
     # the signs of the u of cs (a list) at one x, or () as soon as a requirement fails there. x
     # is the i-th of the points xs (k < 0), or a simple rational in the piece before it, from
@@ -175,8 +135,10 @@ def g_cut(cs, i, x, xs, md):                                    #@L 2
             if r != out[-1] and K.FLT in (K.N[r][0], K.N[out[-1]][0]):
                 raise K.CasSoft(SO.M_CANT)
             s = yield R.MODS['normb'].g_iszero(K.add_([r, K.neg_(out[-1])]))
-            if s:
+            if s == 2:
                 continue
+            if s:                           # LIKELY
+                raise K.CasSoft(SO.M_CANT)
         p = v
         out.append(r)
     if len(out) > SO.MAXROOTS:
@@ -187,7 +149,15 @@ def g_cut(cs, i, x, xs, md):                                    #@L 2
 def g_ineq(e, x, md):                                           #@L 2
     # the solutions of the relation e: TRUE, the empty list, or intervals and points: x<2,
     # 1<=x<5 as (1<=x)<5, x=1; several in a call named ' or ' (parse.lex): x<2 or x>3
-    cs = reqs(e, x)
+    cs = []
+    i = yield R.MODS['ineqb'].g_typed(x, md, cs)
+    if i is None:
+        return
+    if e != K.TRUE:
+        R.MODS['ineqb'].reqs(e, x, cs)
+    elif i & 4 or not cs:                   # x/x = 1, 5 < 7
+        yield e
+        return
     xs = ()
     for i in range(len(cs)):
         xs = yield R.scoped(g_cut(cs, i, x, xs, md))

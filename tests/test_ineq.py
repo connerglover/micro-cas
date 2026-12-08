@@ -200,6 +200,46 @@ def test_refused(s):
     assert msg('solve(%s,x)' % s) == CANT
 
 
+@pytest.mark.parametrize('s, r', [
+    ('(x-2)*(x+3)/(x-2)>0', '-3<x<2 or x>2'),
+    ('(x+2)*(x+6)/((x+2)*(x-2))<0', '-6<x<-2 or -2<x<2'),
+    ('x/x>0', 'x<0 or x>0'),
+    ('sqrt(x)^2<4', '0<=x<4'),
+    ('e^(ln(x))<2', '0<x<2'),
+    ('sqrt(x)<=sqrt(x)', 'x>=0'),
+    ('1/(0.5*x-1)*(0.5*x-1)>0', 'x<2.0 or x>2.0')])
+def test_typed_domain_survives_cancelling(s, r):
+    assert ans('solve(%s,x)' % s) == r
+    assert R.CTX is None                            # the code of the line is not kept
+
+
+def test_typed_domain_of_functions_and_commands():
+    go('f(t):=t/(t-1)')
+    assert ans('solve(f(x)*(x-1)<3,x)') == 'x<1 or 1<x<3'
+    assert ans('solve(diff(x^3-3*x,x)>0,x)') == 'x<-1 or x>1'
+    assert ans('solve(integrate(1/t,t,1,2)*x>0,x)') == 'x>0'        # 1/t is not in x
+    assert msg('solve(x/x=1,x)') == msg('solve(5<7,x)') == EVERY
+    assert msg('solve(log(x,x)<3,x)') == msg('[solve(x<2,x),solve(x>1,x)]') == CANT
+
+
+@pytest.mark.parametrize('s', ['1<x>3', '5>x<3', 'x>1!=2', '(-2)^x>0', '0^x>=0'])
+def test_ambiguous_chains_and_bases(s):
+    assert msg('solve(%s,x)' % s) == CANT
+
+
+@pytest.mark.parametrize('s', [
+    'x^7-2*(1000*x-1)^2>0', 'x^5-2*(1000*x-1)^2>0',     # two roots that floats cannot part
+    '(x-ln(2))*(x-6931471805599453/10^16)<0',           # LIKELY equal is not equal
+    '(x-sqrt(2))*(x-141421356237309504880168/10^23)<0'])
+def test_roots_too_close_to_tell(s):
+    assert msg('solve(%s,x)' % s) == CANT
+
+
+def test_descending_chain_prints_as_typed():
+    assert ans('7>=2*x+3>1') == '7>=2*x+3>1'
+    assert ans('5>x>1') == '5>x>1'
+
+
 def test_decimal_endpoints():
     r = go('solve(x^3-x-1>=0,x)')
     assert r[1][:13] == 'x>=1.32471795' and r[3] & 4
@@ -294,20 +334,24 @@ def rand(g, kind):
         return 'ln(%s)%sln(%s)' % (lin(g), r, lin(g))
     if kind == 8:
         return 'e^(2*x)%+d*e^x%s%d' % (c, r, g.randint(-6, 6))
+    if kind == 11:                      # factors and functions that the constructors cancel
+        a = lin(g)
+        return g.choice(['{0}*{1}/({0}*{2}){3}0', 'sqrt({0})*{1}/sqrt({0}){3}{2}',
+                         '{0}/{0}{3}{1}', 'sqrt({0})^2{3}{1}', 'e^(ln({0}))*{1}{3}{2}',
+                         'ln({0})+{1}{3}ln({0})+{2}', 'abs({0})/{0}{3}{1}']).format(
+                             a, lin(g), lin(g), r)
     if kind == 9:
         return '%d%s%s%s%d' % (c, r, g.choice([lin, poly])(g), r, g.randint(-4, 9))
     return 'sqrt(%s)%s2*sqrt(%s)' % (lin(g), r, lin(g))
 
 
-@pytest.mark.parametrize('kind', range(11))
+@pytest.mark.parametrize('kind', range(12))
 def test_random_against_sampling(kind):
     g = random.Random(1300 + kind)
     n = 40
     done = 0
     for _ in range(n):
         s = rand(g, kind)
-        while len(set(re.split('[<>]=?', s))) < 2:  # sides that cancel fold before solve (8.2)
-            s = rand(g, kind)
         if check(s):
             done += 1
         K.reset()

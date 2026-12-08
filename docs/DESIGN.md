@@ -2401,8 +2401,11 @@ here.
   `!=` and chains `a<b<c`). One unknown, real domain.
   1. `reqs` writes the problem as requirements on expressions `u`: `u > 0`, `u >= 0`, `u != 0`, or
      only "the sign of u matters" (the argument of an `abs`). The domain gives some (logarithm
-     arguments, even radicands, denominators: read from the relation as typed, so
-     `ln(x)+x<ln(x)+2` keeps `x>0`), the inequality the last ones.
+     arguments, even radicands, denominators), the inequality the last ones. The constructors
+     cancel before `solve` is called, so `g_typed` builds every quotient, power and function
+     typed inside `solve(` once more, each on its own, from the code of the line (`run.CTX`):
+     `(x-2)*(x+3)/(x-2)>0` keeps `x!=2`, `sqrt(x)^2<4` keeps `x>=0`. It also refuses a chain
+     that mixes directions (`1<x>3`), whose node reads differently, and a line with two `solve(`.
   2. `g_cut` collects the solver's roots of every `u`, in order. A `u` with an `abs` is solved once
      per piece with the `abs` resolved, so `abs(x)>x` and `abs(x-1)+abs(x+1)<=2` work although the
      equation has no finite root list. A sum of logarithms is solved through its exponential. Extra
@@ -2414,10 +2417,10 @@ here.
 
   Refused with `Cannot solve`, since the root list is not proved complete or the answer depends on
   more than x: a numeric search (`solved.SEARCH`, also set for polynomials of degree 3 and up with
-  irrational coefficients), trigonometric, step and unknown functions, a second symbol, `x^x`. An
+  irrational coefficients, or when Sturm's count of the real roots does not match the decimal
+  list), trigonometric, step and unknown functions, a second symbol, `x^x`, `(-2)^x`. An
   irreducible polynomial of degree 3 and up with integer coefficients has decimal endpoints, as
-  its equation has. What the constructors cancel before `solve` sees it stays cancelled:
-  `(x-3)/(x-3)>0` is `1>0`, every x, as for equations.
+  its equation has.
 - **Implicit solve and store** are handled by the runner (§7.9).
 
 ### 11.3 T2 notes

@@ -729,7 +729,9 @@ def items(n, need, c):                                          #@L 4
         b = t[2]
         s = RNAME[op - K.EQ]
         mv = c[1]
-        if op >= K.LT and mv and K.free_of(a, mv) and not K.free_of(b, mv):
+        u = N[b]
+        if op >= K.LT and (K.LT <= u[0] <= K.LE and not K.LT <= N[a][0] <= K.LE or
+                           mv and K.free_of(a, mv) and not K.free_of(b, mv)):
             a = t[2]                       # the main variable on the left: 3<x is x>3
             b = t[1]
             s = '>' if op == K.LT else '>='
@@ -737,6 +739,9 @@ def items(n, need, c):                                          #@L 4
         u = N[a]
         if op >= K.LT and K.LT <= u[0] <= K.LE:             # (1<x)<5 is the chain 1<x<5
             seq[:1] = [(u[1], Q_ADD), RNAME[u[0] - K.EQ], (u[2], Q_ADD)]
+            if s[0] == '>':                                 # 1<(x<5) is 5>x>1
+                seq[0], seq[2] = seq[2], seq[0]
+                seq[1] = '>' if u[0] == K.LT else '>='
         p = Q_REL
     elif op == K.CALL and N[t[1]][1] == ' or ':             # x<2 or x>3 (ineq)
         seq = []

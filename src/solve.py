@@ -74,10 +74,10 @@ def g_solve(args, ctx):                                         #@L 2
     if K.N[v][0] != K.SYM:
         raise K.CasError(M_ARG)
     ctx[P.X_MV] = v
-    if e == K.FALSE or e == K.TRUE:
-        yield e if e == K.TRUE else K.mk((K.LST,))
+    if e == K.FALSE:
+        yield K.mk((K.LST,))
         return
-    if K.NE <= t[0] <= K.LE:
+    if K.NE <= t[0] <= K.LE or e == K.TRUE:     # (TRUE may have lost a domain: x/x>0)
         r = yield R.need('ineq').g_ineq(e, v, md)
         yield r
         return
