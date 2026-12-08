@@ -84,6 +84,7 @@ MODULES = (
     ('odec',      'CVODEC',    'L',   134,       6),
     ('oded',      'CVODED',    'L',   120,       4),
     ('sdiff',     'CVSDIFF',   'L',   155,       6),   # step-by-step working (notes/STEPS.md)
+    ('tangent',   'CVTAN',     'L',   150,       5),   # tangent, csquare, quo, rem (notes/T2.md)
     ('sint',      'CVSINT',    'L',   200,       9),
     ('sintb',     'CVSINTB',   'L',   200,       10),
     ('sintc',     'CVSINTC',   'L',   200,       10),
@@ -123,6 +124,7 @@ PARTS = {
     'def': ('def', 'defb', 'defc', 'defd'),
     'sum': ('sum', 'sumb', 'sumc'),
     'ode': ('ode', 'odeb', 'odec', 'oded'),
+    'sdiff': ('sdiff', 'tangent'),      # the classroom commands need no pack of their own
     'menu': ('menu', 'menub', 'cat'),
 }
 
@@ -198,7 +200,7 @@ PACKS = (
     # equations and limits), loaded only by a steps job, which loads the explained command's
     # own families through run.need; and the steps screen. Small packs, so that a walk holds
     # no code but its own beside the command's.
-    ('CASSTD', ('sdiff',), 'family'),
+    ('CASSTD', ('sdiff', 'tangent'), 'family'),
     ('CASSTI', ('sint',), 'family'),
     ('CASSTB', ('sintb',), 'family'),
     ('CASSTC', ('sintc',), 'family'),

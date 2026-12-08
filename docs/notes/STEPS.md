@@ -53,7 +53,8 @@ MicroCAS follows that shape. CalcPlex publishes no source; its page describes th
    the antiderivative's steps and the answer line only.
 5. **The session is untouched**: no history entry, no Ans, no store. `finish` returns at once
    for a steps job and empties `STEPS` on any failure.
-6. **Seven small packs**, each a loader family of its own: CASSTD (`sdiff`), CASSTI (`sint`, the
+6. **Seven small packs**, each a loader family of its own: CASSTD (`sdiff`, and the classroom
+   commands of `tangent`, T2.md), CASSTI (`sint`, the
    integral walk driver), CASSTB (`sintb`: integration by parts, resident polynomial division and
    quadratic rationals), CASSTC (`sintc`: trig identities/reductions, `sec^3`/`csc^3` cyclic IBP,
    radicals/trig-sub, hyperbolics and half-angle sub), CASSTF (`sintd`: the fundamental theorem of a
