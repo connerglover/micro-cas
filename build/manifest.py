@@ -57,6 +57,7 @@ MODULES = (
     ('solved',    'CVSOLVED',  'L',   170,       5),   # + the wide numeric search (nsolve far)
     ('solvee',    'CVSOLVEE',  'L',   145,       6),
     ('solvec',    'CVSOLVEC',  'L',   150,       5),
+    ('ineq',      'CVINEQ',    'L',   200,       6),   # inequalities
     ('forms',     'CVFORM',    'L',   75,        3),   # + the primality proof (isprime)
     ('diff',      'CVDIFF',    'L',   165,       6),   # + implicit differentiation (dep, g_imp)
     ('series',    'CVSER',     'L',   134,       4),
@@ -183,6 +184,7 @@ PACKS = (
                 'diff'), 'family'),
     ('CASFAC', ('factor', 'factorb', 'factorc', 'factord', 'forms'), 'family'),
     ('CASSOL', ('solve', 'solveb', 'solvec', 'solved', 'solvee'), 'family'),
+    ('CASINQ', ('ineq',), 'family'),
     ('CASINT', ('itab', 'integ'), 'family'),
     ('CASIN2', ('integ2',), 'family'),
     ('CASIN2B', ('integ2b',), 'family'),
