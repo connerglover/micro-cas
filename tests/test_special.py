@@ -12,7 +12,42 @@ from test_node import pw, pwe, q, sm, sub, prod, sqrt, div, pimul, ev, close, st
 TRIG = {K.SIN: math.sin, K.COS: math.cos, K.TAN: math.tan,
         K.SEC: lambda a: 1 / math.cos(a), K.CSC: lambda a: 1 / math.sin(a),
         K.COT: lambda a: 1 / math.tan(a)}
-KEYS = sorted(K.COS_T)                          # 0 10 12 15 20 24 30 36 40 45 48 50 60
+# The values node.TVAL encodes, by angle m (m*pi/120). A value is a tuple of terms: (p, q, r) is
+# (p/q)*sqrt(r) (r = 1: p/q), and (p, q, a, b, c) is (p/q)*sqrt(a + b*sqrt(c)).
+COS_T = {0: ((1, 1, 1),), 10: ((1, 4, 6), (1, 4, 2)), 12: ((1, 4, 10, 2, 5),),
+         15: ((1, 2, 2, 1, 2),), 20: ((1, 2, 3),), 24: ((1, 4, 1), (1, 4, 5)),
+         30: ((1, 2, 2),), 36: ((1, 4, 10, -2, 5),), 40: ((1, 2, 1),),
+         45: ((1, 2, 2, -1, 2),), 48: ((-1, 4, 1), (1, 4, 5)), 50: ((1, 4, 6), (-1, 4, 2)),
+         60: ()}
+TAN_T = {0: (), 10: ((2, 1, 1), (-1, 1, 3)), 12: ((1, 5, 25, -10, 5),),
+         15: ((-1, 1, 1), (1, 1, 2)), 20: ((1, 3, 3),), 24: ((1, 1, 5, -2, 5),),
+         30: ((1, 1, 1),), 36: ((1, 5, 25, 10, 5),), 40: ((1, 1, 3),),
+         45: ((1, 1, 1), (1, 1, 2)), 48: ((1, 1, 5, 2, 5),), 50: ((2, 1, 1), (1, 1, 3))}
+SEC_T = {0: ((1, 1, 1),), 10: ((1, 1, 6), (-1, 1, 2)), 12: ((1, 5, 50, -10, 5),),
+         15: ((1, 1, 4, -2, 2),), 20: ((2, 3, 3),), 24: ((-1, 1, 1), (1, 1, 5)),
+         30: ((1, 1, 2),), 36: ((1, 5, 50, 10, 5),), 40: ((2, 1, 1),),
+         45: ((1, 1, 4, 2, 2),), 48: ((1, 1, 1), (1, 1, 5)), 50: ((1, 1, 6), (1, 1, 2))}
+KEYS = sorted(COS_T)                            # 0 10 12 15 20 24 30 36 40 45 48 50 60
+
+
+def slot(value):
+    """Six bytes, each 64 + an int: two terms p q r (p = 0: none), or p q a b c 0."""
+    if value and len(value[0]) == 5:
+        row = value[0] + (0,)
+    else:
+        row = sum(value + ((0, 1, 1),) * (2 - len(value)), ())
+    assert len(row) == 6
+    return bytes(64 + v for v in row)
+
+
+def hash_rows(op, keys):
+    """Three bytes (low first) of H of the value at m, then at -m, for each key m."""
+    out = b''
+    for m in keys:
+        for v in (m, -m):
+            h = K.H[_forward(op, v)]
+            out += bytes((h & 255, h >> 8 & 255, h >> 16 & 255))
+    return out
 
 
 def angle(m):
@@ -56,7 +91,7 @@ def test_seed_atan_sqrt3():
 def _reducible(m):
     """True if the table covers angle m*pi/120 (by symmetry)."""
     r = m % 120
-    return min(r, 120 - r) in K.COS_T or (m % 60) in (0,)
+    return min(r, 120 - r) in COS_T or (m % 60) in (0,)
 
 
 @pytest.mark.parametrize('op', sorted(TRIG))
@@ -65,7 +100,7 @@ def test_every_table_angle_folds_to_its_exact_value(op):
     n = 0
     for m in range(-240, 480):
         r = m % 120
-        if min(r, 120 - r) not in K.COS_T:
+        if min(r, 120 - r) not in COS_T:
             continue
         a = m * math.pi / 120
         pole = abs(math.cos(a)) < 1e-9 if op in (K.TAN, K.SEC) else \
@@ -121,17 +156,22 @@ def _forward(op, m):
     return K.fn_(op, angle(m))
 
 
+def test_value_table_regenerates():
+    assert K.TKEY == bytes(KEYS)
+    assert [60 - m for m in KEYS] == KEYS[::-1]             # the inverses use slot 12 - i for 60 - m
+    assert sorted(TAN_T) == sorted(SEC_T) == KEYS[:12]      # no tan or sec at pi/2
+    want = b''.join(slot(t[m]) for t in (TAN_T, SEC_T, COS_T) for m in sorted(t))
+    assert K.TVAL == want, want
+
+
 def test_inverse_hash_tables_regenerate():
-    asin = {}
-    atan = {}
-    for m in range(-60, 61):
-        if abs(m) in K.COS_T:
-            asin.setdefault(K.H[_forward(K.SIN, m)], []).append(m)
-        if abs(m) in K.TAN_T:
-            atan.setdefault(K.H[_forward(K.TAN, m)], []).append(m)
-    assert all(len(v) == 1 for v in asin.values()) and all(len(v) == 1 for v in atan.values())
-    assert {h: v[0] for h, v in asin.items()} == K.ASIN_H
-    assert {h: v[0] for h, v in atan.items()} == K.ATAN_H
+    for op, table, keys in ((K.SIN, K.ASIN_H, KEYS), (K.TAN, K.ATAN_H, KEYS[:12])):
+        want = hash_rows(op, keys)
+        assert table == want, want
+        # find() stops at the row of each value: no unaligned or duplicate match comes first
+        rows = [want[i:i + 3] for i in range(0, len(want), 3)]
+        for i, row in enumerate(rows):
+            assert want.find(row) == (0 if i == 1 else 3 * i)       # -0 repeats 0
 
 
 def test_inverse_trig_of_every_table_value():
@@ -141,7 +181,7 @@ def test_inverse_trig_of_every_table_value():
             assert K.fn_(K.ASIN, v) == (angle(sgn * m) if m else K.ZERO)
             want = (60 - sgn * m)
             assert K.fn_(K.ACOS, v) == (angle(want) if want else K.ZERO)
-    for m in sorted(K.TAN_T):
+    for m in sorted(TAN_T):
         for sgn in (1, -1):
             v = _forward(K.TAN, sgn * m)
             assert K.fn_(K.ATAN, v) == (angle(sgn * m) if m else K.ZERO)

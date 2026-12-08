@@ -138,32 +138,26 @@ class CasMemory(BaseException):
 
 
 # -- special values (6.4): angles in units of pi/120 in [0, 60] ----------------------------------
-# A value is a tuple of terms: (p, q, r) is (p/q)*sqrt(r) (r = 1: p/q), and (p, q, a, b, c) is
-# (p/q)*sqrt(a + b*sqrt(c)). sin and csc use cos and sec at 60 - m; cot uses tan at 60 - m.
-COS_T = {0: ((1, 1, 1),), 10: ((1, 4, 6), (1, 4, 2)), 12: ((1, 4, 10, 2, 5),),
-         15: ((1, 2, 2, 1, 2),), 20: ((1, 2, 3),), 24: ((1, 4, 1), (1, 4, 5)),
-         30: ((1, 2, 2),), 36: ((1, 4, 10, -2, 5),), 40: ((1, 2, 1),),
-         45: ((1, 2, 2, -1, 2),), 48: ((-1, 4, 1), (1, 4, 5)), 50: ((1, 4, 6), (-1, 4, 2)),
-         60: ()}
-TAN_T = {0: (), 10: ((2, 1, 1), (-1, 1, 3)), 12: ((1, 5, 25, -10, 5),),
-         15: ((-1, 1, 1), (1, 1, 2)), 20: ((1, 3, 3),), 24: ((1, 1, 5, -2, 5),),
-         30: ((1, 1, 1),), 36: ((1, 5, 25, 10, 5),), 40: ((1, 1, 3),),
-         45: ((1, 1, 1), (1, 1, 2)), 48: ((1, 1, 5, 2, 5),), 50: ((2, 1, 1), (1, 1, 3))}
-SEC_T = {0: ((1, 1, 1),), 10: ((1, 1, 6), (-1, 1, 2)), 12: ((1, 5, 50, -10, 5),),
-         15: ((1, 1, 4, -2, 2),), 20: ((2, 3, 3),), 24: ((-1, 1, 1), (1, 1, 5)),
-         30: ((1, 1, 2),), 36: ((1, 5, 50, 10, 5),), 40: ((2, 1, 1),),
-         45: ((1, 1, 4, 2, 2),), 48: ((1, 1, 1), (1, 1, 5)), 50: ((1, 1, 6), (1, 1, 2))}
-# H of the value sin(m*pi/120) (ASIN_H) and tan(m*pi/120) (ATAN_H) -> m, for m in -60..60; the
-# value is rebuilt and compared by id before it is trusted (tests/test_special.py regenerates)
-ASIN_H = {1: 0, 7211684: 10, 7002003: -10, 23803571: 12, 24112004: -12, 32200764: 15,
-          1080259: -15, 10: 20, 33554114: -20, 30887740: 24, 2911427: -24, 305706: 30,
-          33524181: -30, 9442636: 36, 9750651: -36, 305962: 40, 33523925: -40, 1343779: 45,
-          32482012: -45, 2660899: 48, 30652892: -48, 26342508: 50, 26552667: -50, 9: 60,
-          33554113: -60}
-ATAN_H = {1: 0, 24076161: 10, 23724726: -10, 26956604: 12, 6320323: -12, 23839414: 15,
-          24059777: -15, 306986: 20, 33524949: -20, 32201532: 24, 1079491: -24, 9: 30,
-          33554113: -30, 6592035: 36, 27243996: -36, 304938: 40, 33522901: -40, 9494857: 45,
-          9714814: -45, 1347107: 48, 32484828: -48, 9478473: 50, 9829502: -50}
+# TKEY[i] is the i-th table angle m; 60 - m is TKEY[12 - i]. TVAL holds six bytes a value, each
+# 64 + an int: tan of the angles 0..50, then sec, then cos with 60 too. p q r p q r is the sum of
+# (p/q)*sqrt(r) (p = 0: no term), and p q a b c 0 is (p/q)*sqrt(a + b*sqrt(c)). sin and csc use
+# cos and sec at 60 - m; cot uses tan at 60 - m. tests/test_special.py holds the values readably
+# and regenerates all four strings; as tuples and dicts they took 2.9 KB of heap.
+TKEY = b'\x00\x0a\x0c\x0f\x14\x18\x1e\x24\x28\x2d\x30\x32\x3c'
+TVAL = (b'@AA@AABAA?ACAEY6E@?AAAABACC@AAAAE>E@AAA@AAAEYJE@AAC@AAAAAAABAAEBE@BAAAAC'
+        b'AAA@AAAAF?ABAEr6E@AAD>B@BCC@AA?AAAAEAAB@AAAErJE@BAA@AAAADBB@AAAAAEAAFAAB'
+        b'AAA@AAADFADBADJBE@ABBAB@ABC@AAADAADEABB@AAADJ>E@ABA@AAABB?B@?DAADEADF?DB@AA@AA')
+# The low 24 bits of H, low byte first, of sin (ASIN_H) and tan (ATAN_H) at m, then -m, for each
+# angle of TKEY (ATAN_H stops at 50); the value is rebuilt and compared by id before it is trusted
+ASIN_H = (b'\x01\x00\x00\x01\x00\x00\xa4\x0a\x6e\x93\xd7\x6a\xb3\x36\x6b\x84\xeb\x6f'
+          b'\x3c\x58\xeb\xc3\x7b\x10\x0a\x00\x00\xc2\xfe\xff\x3c\x4f\xd7\xc3\x6c\x2c'
+          b'\x2a\xaa\x04\xd5\x89\xff\x4c\x15\x90\x7b\xc8\x94\x2a\xab\x04\xd5\x88\xff'
+          b'\x23\x81\x14\xdc\xa2\xef\x23\x9a\x28\xdc\xb9\xd3\x6c\xf4\x91\x5b\x29\x95'
+          b'\x09\x00\x00\xc1\xfe\xff')
+ATAN_H = (b'\x01\x00\x00\x01\x00\x00\x81\x5f\x6f\xb6\x02\x6a\x3c\x53\x9b\xc3\x70\x60'
+          b'\xb6\xc2\x6b\x81\x1f\x6f\x2a\xaf\x04\xd5\x8c\xff\x3c\x5b\xeb\xc3\x78\x10'
+          b'\x09\x00\x00\xc1\xfe\xff\x23\x96\x64\xdc\xb5\x9f\x2a\xa7\x04\xd5\x84\xff'
+          b'\x49\xe1\x90\x7e\x3c\x94\x23\x8e\x14\xdc\xad\xef\x49\xa1\x90\x7e\xfc\x95')
 
 
 # -- the intern table ----------------------------------------------------------------------------
@@ -1290,21 +1284,26 @@ def fn_(op, a):                                                 #@L 5
                 if m > 60:
                     m = 120 - m
                     z = -1
-                tb = TAN_T.get(m)
+                tb = 0
             else:
                 if m > 120:
                     m = 240 - m
                 if m > 60:
                     m = 120 - m
                     z = -1
-                tb = (COS_T if op <= COS else SEC_T).get(m)
+                tb = 144 if op <= COS else 72
             if m == 60 and op != SIN and op != COS:
                 raise Undefined()               # tan(pi/2), sec(pi/2), csc(0), cot(0)
+            j = TKEY.find(bytes((m,)))
+            tb = tb + 6 * j if j >= 0 else None
     elif ASIN <= op <= ATAN and not V[a]:      # inverse trig of a (signed) table value
-        m = (ATAN_H if op == ATAN else ASIN_H).get(H[a])
-        if m is not None:
-            z = -1 if m < 0 else 1
-            tb = TAN_T[m * z] if op == ATAN else COS_T[60 - m * z]
+        h = H[a]
+        j = (ATAN_H if op == ATAN else ASIN_H).find(bytes((h & 255, h >> 8 & 255, h >> 16 & 255)))
+        if j >= 0 and j % 3 == 0:
+            z = -1 if j % 6 else 1
+            j //= 6
+            m = TKEY[j] * z
+            tb = 6 * j if op == ATAN else 216 - 6 * j               # cos at 60 - m
     elif op == LN:
         if a == ZERO:
             raise Undefined()
@@ -1366,15 +1365,16 @@ def fn_(op, a):                                                 #@L 5
         r = mk((NUM, x, 0, 1))
     if tb is not None:                                          # build a table value
         lst = []
-        for v in tb:
-            x = mk(nnorm(v[0] * z, 0, v[1]))
-            if len(v) == 5:
-                w = mk((ADD, mk((NUM, v[2], 0, 1)), mk((MUL, ONE, mk((NUM, v[4], 0, 1)), HALF)),
-                        mk((NUM, v[3], 0, 1))))
-                x = mk((MUL, x, w, HALF))
-            elif v[2] > 1:
-                x = mk((MUL, x, mk((NUM, v[2], 0, 1)), HALF))
-            lst.append(x)
+        j = tb
+        while j < tb + 6 and TVAL[j] != 64:
+            x = mk(nnorm((TVAL[j] - 64) * z, 0, TVAL[j + 1] - 64))
+            w = mk((NUM, TVAL[j + 2] - 64, 0, 1))
+            j += 3
+            if TVAL[tb + 5] == 64:              # sqrt(a + b*sqrt(c)): the whole value
+                w = mk((ADD, w, mk((MUL, ONE, mk((NUM, TVAL[j + 1] - 64, 0, 1)), HALF)),
+                        mk((NUM, TVAL[j] - 64, 0, 1))))
+                j += 3
+            lst.append(x if w == ONE else mk((MUL, x, w, HALF)))
         r = add_(lst)
         if op >= ASIN:                                          # the angle, if it matches
             if op == ACOS:
