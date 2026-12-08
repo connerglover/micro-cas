@@ -129,6 +129,14 @@ def test_repeated_series_calls_retain_input_nodes():
     ('taylor(x,x=2,1)', '2+(x-2)+O((x-2)^2)'),
     ('taylor(ln(t),t=1,2)', '(t-1)-(t-1)^2/2+O((t-1)^3)'),
     ('taylor(sin(x),x=0,5)', 'x-x^3/6+x^5/120+O(x^6)'),
+    # the linear factor of a fractional center is x-1/2 too, not (2*x-1)/2
+    ('taylor(asin(x),x=1/2,2)',
+     'pi/6+2*sqrt(3)*(x-1/2)/3+2*sqrt(3)*(x-1/2)^2/9+O((x-1/2)^3)'),
+    # one center for the whole answer: with two, no series is written around the other's
+    ('[taylor(ln(x),x=1,1),taylor(x^2,x=1,2)]',
+     '[(x-1)+O((x-1)^2),1+2*(x-1)+(x-1)^2+O((x-1)^3)]'),
+    ('[taylor(sin(x),x=0,3),taylor(sqrt(x),x=4,1)]', '[x-x^3/6+O(x^4),1+x/4+O((x-4)^2)]'),
+    ('x+O((x^2+x)^2)', 'x+O((x^2+x)^2)'),       # no center
 ])
 def test_display_in_ascending_powers_of_the_center(text, expected):
     r = R.go(('eval', text))

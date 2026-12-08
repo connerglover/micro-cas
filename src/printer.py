@@ -818,7 +818,13 @@ def text(root, ctx):                                            #@L 3
     m0 = K.NN
     deg = 1 if ctx is not None and ctx[P.X_DEG] else 0
     new = {}
-    h = 0                                       # the base x-a of a series remainder, below
+    h = None                                    # the base x-a of every series remainder;
+    for m in A.postorder(root):                 # 0: none, or two of them
+        if N[m][0] == K.BIGO:
+            x = N[m][1]
+            if N[x][0] == K.MUL and len(N[x]) == 4:
+                x = N[x][2]
+            h = x if h is None or h == x else 0
     for m in A.postorder(root):                 # the display pass: bottom-up (children
         u = N[m]                                # first, as FlowCE), through the constructors
         if deg and K.ASIN <= u[0] <= K.ATAN:
@@ -833,7 +839,7 @@ def text(root, ctx):                                            #@L 3
                 e = new.get(u[j + 1], u[j + 1])
                 if b != u[j] or e != u[j + 1]:
                     ch = 1
-                if e == K.ONE and N[b][0] == K.ADD:
+                if e == K.ONE and N[b][0] == K.ADD and u[j] != h:
                     r = scont(b)
                     if r is not None:
                         b = K.add_([b], (K.NUM, r[1], 0, r[0]))
@@ -846,18 +852,14 @@ def text(root, ctx):                                            #@L 3
             x = A.rebuild(m, new)
             if x != m:
                 new[m] = x
-        if u[0] == K.BIGO:
-            h = N[new.get(m, m)][1]
-            if N[h][0] == K.MUL and len(N[h]) == 4:
-                h = N[h][2]
     root = new.get(root, root)
     c = (deg, mainv(root, ctx), 0, 0, 0)
+    h = new.get(h, h)
     if h and N[h][0] == K.ADD:                   # x-a or a-x: its variable and its sign
         m = pickmv(h) if K.free_of(h, c[1]) else c[1]
-        u = N[h]
-        for j in range(2, len(u), 2):
-            if u[j] == m and (u[j + 1] == K.ONE or u[j + 1] == K.MONE):
-                c = c[:2] + (h, m, u[j + 1])
+        for x in (K.ONE, K.MONE):
+            if K.free_of(K.add_([h, m if x == K.MONE else K.neg_(m)]), m):
+                c = c[:2] + (h, m, x)
     s = None
     for z in (0, 1):
         t = N[root]
