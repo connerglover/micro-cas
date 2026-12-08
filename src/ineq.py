@@ -39,6 +39,7 @@ def g_at(cs, x, xs, i, k):                                      #@L 2
                 i < n and SE.nv(K.add_([xs[i], K.neg_(v)]), 1) != 1:
             raise K.CasSoft(R.MODS['solve'].M_CANT)
     fl = K.N[v][0] == K.FLT
+    g = k >= 0              # inside a piece 'likely 0' is not enough: e^x-1/10^400 underflows
     out = []
     for u, k in cs:
         e = A.subst(u, x, v)
@@ -52,7 +53,7 @@ def g_at(cs, x, xs, i, k):                                      #@L 2
             s = 0
         elif SE.nv(e) is not None:
             s = SE.nv(e, 1)
-            if s is None and not fl and (yield R.MODS['normb'].g_iszero(e)):
+            if s is None and not fl and (yield R.MODS['normb'].g_iszero(e)) > g:
                 s = 0                       # else too close to 0 for floats: undecided
         if s is None:
             raise K.CasSoft(R.MODS['solve'].M_CANT)

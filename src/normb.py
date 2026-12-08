@@ -60,7 +60,8 @@ def g_iszero(e):                                                #@L 2
             r = R.MODS['norm'].normal(r)
         if r == K.ZERO:
             v = YES
-        elif not K.HUGE and not R.MODS['normc'].kinds(r) & 2 or A.nprobe(e) == A.NO:
+        elif K.csign(r) or not K.HUGE and not R.MODS['normc'].kinds(r) & 2 or \
+                A.nprobe(e) == A.NO:            # csign: e^1000 has no float value
             v = A.NO
     K.keep(m0, None)
     yield v
