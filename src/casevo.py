@@ -15,34 +15,34 @@ k = last = n = 0    # n: 1 a job, or a key after one that worked, may get a new 
 a = r = None        # the key's job and its record, until the answer is on the screen
 while True:
     try:
-        if n == 2:                  # out of memory after every retry: a heap in one piece
-            n = 0
-            R = None
-            U.drop(a)
-            R = U.engine()          # before the UI code loads again: ui.BALLAST
+        while True:             # inside the try: [on] is raised at the jump back
+            if n == 2:                  # out of memory after every retry: a heap in one piece
+                n = 0
+                R = None
+                U.drop(a)
+                R = U.engine()          # before the UI code loads again: ui.BALLAST
+                if a is None:
+                    U.panic(0)          # the key is lost, the session is not
             if a is None:
-                U.panic(0)          # the key is lost, the session is not
-        if a is None:
-            last = k
-            k = TS.wait_key()
-            if U.SAVED is not None:
-                R = U.engine()      # the load after a drop was cut short: the history again
-            a = U.key(k)
-            r = None
-            n = 1
-            if a is U.QUIT:
-                break
-        if a is not None:
-            R = U.engine()
-            if r is None:
-                r = R.go(a)
-            if n and r[1] is R.M_OOM and R.MEMFREE is not None:
+                last = k
+                k = TS.wait_key()
+                if U.SAVED is not None:
+                    R = U.engine()      # the load after a drop was cut short: the history again
+                a = U.key(k)
                 r = None
-                raise MemoryError()
-            R.room('layout')        # on the calculator: make room before the UI code reloads
-            U.show(a, r)
-            a = None
-        continue
+                n = 1
+                if a is U.QUIT:
+                    break
+            if a is not None:
+                R = U.engine()
+                if r is None:
+                    r = R.go(a)
+                if n and r[1] is R.M_OOM and R.MEMFREE is not None:
+                    r = None
+                    raise MemoryError()
+                R.room('layout')        # on the calculator: make room before the UI code reloads
+                U.show(a, r)
+                a = None
     except BaseException as e:      # a plain screen with the message; anything else re-raised
         e = U.reason(e)
         if e == 0 and n and U.R is not None and U.R.MEMFREE is not None:
@@ -51,5 +51,5 @@ while True:
             U.panic(e)
             a = None
             n = 0
-    if last == 21 and k == 22:      # 2nd MODE quits even when the key code cannot load
+    if a is U.QUIT or last == 21 and k == 22:   # 2nd MODE quits even when the key code cannot load
         break
