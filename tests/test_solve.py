@@ -640,9 +640,7 @@ def test_numeric_fallback():
     r = go('x^x=4')
     assert abs(float(r[1][2:]) - 2.0) < 1e-12
     r = go('cos(2x)=cos(x)')
-    got = [float(t.split('=')[1]) for t in r[1].split(',')]
-    assert [round(v, 9) for v in got] == [0.0, round(2 * math.pi / 3, 9),
-                                         round(4 * math.pi / 3, 9)]
+    assert r[1] == 'x=0,x=2*pi/3,x=4*pi/3' and not r[3] & R.F_APPROX    # one angle (combine)
 
 
 def test_nsolve_drops_poles():
@@ -843,4 +841,53 @@ def test_parts_fit_lazymax():
 
 
 def test_parts_size_is_bounded():
-    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 730
+    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 745
+
+
+# -- several logarithms or angles (integ2c.combine) ------------------------------------------
+
+@pytest.mark.parametrize('s,want', [
+    ('ln(x)+ln(x-1)=ln(2)', 'x=2'),                     # x = -1 is extraneous
+    ('ln(x)+ln(x-3)=ln(4)', 'x=4'),
+    ('log(x)+log(x-3)=1', 'x=5'),
+    ('ln(x)+ln(x+1)=1', 'x=(sqrt(4*e+1)-1)/2'),
+    ('ln(x)-ln(x-1)=2', 'x=e^2/(e^2-1)'),
+    ('ln(x+1)+ln(x-1)=ln(x)', 'x=(sqrt(5)+1)/2'),
+    ('ln(x)+ln(x+1)+ln(x+2)=ln(6)', 'x=1'),
+    ('ln(abs(x))+ln(abs(x-1))=ln(2)', 'x=-1,x=2'),
+    ('sin(2*x)=cos(x)', 'x=pi/6,x=pi/2,x=5*pi/6,x=3*pi/2'),
+    ('sin(2*x)=sin(x)', 'x=0,x=pi/3,x=pi,x=5*pi/3'),
+    ('cos(2*x)=sin(x)', 'x=pi/6,x=5*pi/6,x=3*pi/2'),
+    ('sin(x)=cos(x/2)', 'x=pi/3,x=pi,x=5*pi/3'),
+    ('sin(2*x)=cos(3*x)', 'x=pi/10,x=pi/2,x=9*pi/10,x=13*pi/10,x=3*pi/2,x=17*pi/10'),
+    ('sin(x+pi/4)=cos(x)', 'x=pi/8,x=9*pi/8'),
+    ('cos(2*x)+3*sin(x)=2', 'x=pi/6,x=pi/2,x=5*pi/6'),
+    ('sin(2*x)=tan(x)', 'x=0,x=pi/4,x=3*pi/4,x=pi,x=5*pi/4,x=7*pi/4'),
+    ('sin(x)+sin(2*x)+sin(3*x)=0', 'x=0,x=pi/2,x=2*pi/3,x=pi,x=4*pi/3,x=3*pi/2'),
+])
+@pytest.mark.strict_depth
+def test_combined_logs_and_angles(s, want):
+    r = go('solve(%s,x)' % s)
+    assert r[:2] == ('ans', want) and not r[3] & R.F_APPROX
+    left, right = s.split('=')
+    env = dict(sin=math.sin, cos=math.cos, tan=math.tan, ln=math.log, log=math.log10,
+               abs=abs, pi=math.pi, sqrt=math.sqrt, e=math.e)
+    f = compile(('(%s)-(%s)' % (left, right)).replace('^', '**'), s, 'eval')
+    for v in want[2:].split(',x='):
+        v = eval(v.replace('^', '**'), dict(env))
+        assert abs(eval(f, dict(env, x=v))) < 1e-12
+
+
+def test_combined_angles_in_degrees():
+    assert ans('solve(sin(2*x)=cos(x),x)', deg=1) == 'x=30,x=90,x=150,x=270'
+    assert ans('solve(sin(2*x)=cos(3*x),x)', deg=1) == 'x=18,x=90,x=162,x=234,x=270,x=306'
+
+
+def test_combined_equations_never_guess():
+    assert msg('solve(ln(x-3)+ln(x-5)=ln(1-x),x)') == 'No solution'     # x < 1 and x > 5
+    assert msg('solve(ln(x^2)=2*ln(x),x)') == 'Cannot solve'            # every x > 0
+    assert msg('solve(ln(x)+ln(x-a)=ln(2),x)') == 'Cannot solve'        # the sign of a
+    for s, n in (('ln(x)+ln(x+1)+ln(x+2)=ln(7)', 1), ('sin(2*x)+cos(x)=1', 2),
+                 ('tan(4*x)-tan(3*x)-sin(3*x)=2', 8), ('sin(x^2)=cos(x)', 14)):
+        r = go('solve(%s,x)' % s)       # an irreducible polynomial or no common angle: numeric
+        assert r[0] == 'ans' and r[3] & R.F_APPROX and r[1].count('=') == n, (s, r)

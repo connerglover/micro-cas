@@ -53,7 +53,7 @@ MODULES = (
     ('factorc',   'CVFACTC',   'L',   139,       3),
     ('factord',   'CVFACTD',   'L',   148,       4),
     ('solve',     'CVSOLVE',   'L',   150,       5),
-    ('solveb',    'CVSOLVEB',  'L',   138,       5),
+    ('solveb',    'CVSOLVEB',  'L',   150,       5),   # + several logarithms or angles (integ2c.combine)
     ('solved',    'CVSOLVED',  'L',   170,       5),   # + the wide numeric search (nsolve far)
     ('solvee',    'CVSOLVEE',  'L',   145,       6),
     ('solvec',    'CVSOLVEC',  'L',   150,       5),
@@ -68,11 +68,11 @@ MODULES = (
     ('itab',      'CVITAB',    'L',   2,         2),
     ('integ2',    'CVINT2',    'L',   150,       5),
     ('integ2b',   'CVINT2B',   'L',   134,       5),
-    ('integ2c',   'CVINT2C',   'L',   60,        3),   # x^4+p*x^2+q over R (partial fractions)
+    ('integ2c',   'CVINT2C',   'L',   200,       9),   # x^4+p*x^2+q over R; closed forms: whole, combine
     ('integ3',    'CVINT3',    'L',   145,       5),
     ('integ3b',   'CVINT3B',   'L',   110,       5),   # + hyperbolic functions, the changes of integ3c
     ('integ3c',   'CVINT3C',   'L',   150,       6),   # changes of variable: t = root, x^n, e^(a*x), ln(x), 1/x
-    ('defint',    'CVDEF',     'L',   149,       5),
+    ('defint',    'CVDEF',     'L',   155,       5),   # + closed forms without a primitive (integ2c.whole)
     ('defintb',   'CVDEFB',    'L',   150,       6),
     ('defintc',   'CVDEFC',    'L',   130,       5),
     ('defintd',   'CVDEFD',    'L',   190,       5),

@@ -7,7 +7,7 @@ import run as R
 NS = 400
 NT = 160            # samples of each tail of a wide search (nsolve far), out to FAR times
 FAR = 1e5           # the window: -10..10 becomes -1e6..1e6
-SEARCH = [0]        # 1 once nsolve has run in this solve: an empty answer is then no proof
+SEARCH = [0]        # 1: nsolve has run in this solve (an empty answer is then no proof); 2: nroots
 
 
 def rkey(r):                                                    #@L 3
@@ -137,7 +137,7 @@ def nsolve(g, x, lo, hi, far=0):                                #@L 3
     # has its root at 29.5). A root where g only touches zero (no sign change) is sought
     # where a sample is nearer zero than both neighbours, by parabola vertices on a shrinking
     # step; the tolerance test below decides, as for every root.
-    SEARCH[0] = 1
+    SEARCH[0] |= 1
     try:
         p = A.nprog(g, (x,))
     except K.CasSoft:

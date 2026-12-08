@@ -59,10 +59,17 @@ def g_defint(args, primitive):                                 #@L 2
         yield K.ZERO
         return
     lo, hi = R.MODS['defb'].number(a), R.MODS['defb'].number(b)
+    add = None                          # the part without a primitive, when it has a closed form
     direction = K.ONE
     if lo is not None and hi is not None and lo > hi:
         a, b, lo, hi, direction = b, a, hi, lo, K.MONE
     numeric = lo is not None and hi is not None and not (K.V[f] & ~K.V[x])
+    if primitive is not None and primitive[1] != K.ZERO and (b == K.OO or K.isninf(a)):
+        add = R.need('int2c').whole(primitive[1], x, a, b)
+        R.drop(('int2c',))
+        if add is not None and primitive[0] == K.ZERO:      # a theorem needs no cross-check
+            yield K.mul_(direction, [(R.MODS['norm'].normal(add), K.ONE)])
+            return
     points = ()
     steps = None
     if numeric:
@@ -70,7 +77,7 @@ def g_defint(args, primitive):                                 #@L 2
         if -float('inf') < lo and hi < float('inf'):
             steps = yield R.MODS['defd'].g_steps(f, x, lo, hi)
     exact = None
-    if primitive is not None and primitive[1] == K.ZERO:
+    if primitive is not None and (add is not None or primitive[1] == K.ZERO):
         F = primitive[0]
         if numeric:
             jumps = yield R.MODS['defc'].g_points(F, x, lo, hi)
@@ -88,7 +95,7 @@ def g_defint(args, primitive):                                 #@L 2
             edges.append(b)
         else:
             edges = [a, b]
-        total = []
+        total = [add or K.ZERO]
         good = True
         for j in range(len(edges) - 1):
             left = yield g_endpoint(F, x, edges[j], 1)
@@ -105,6 +112,13 @@ def g_defint(args, primitive):                                 #@L 2
         if good:
             exact = R.MODS['norm'].normal(K.add_(total))
     estimate = None
+    if (exact is None or K.N[exact][0] == K.FLT) and primitive is not None and (
+            b == K.OO or K.isninf(a)):              # no limit, or a numeric one
+        add = R.need('int2c').whole(R.MODS['norm'].normal(f, 1), x, a, b)
+        R.drop(('int2c',))
+        if add is not None:
+            exact = R.MODS['norm'].normal(add)
+            numeric = False
     if numeric:
         if exact is None:
             poles = points

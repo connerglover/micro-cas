@@ -44,6 +44,7 @@ def g_poly(cs):                                                 #@L 2
             if v is None:
                 raise K.CasSoft('Cannot solve')
             fs.append(v)
+        R.MODS['solved'].SEARCH[0] |= 2
         for v in R.MODS['factd'].nroots(fs):
             ss.append(K.flt(v))
     out = []
@@ -105,6 +106,25 @@ def g_fac(G, ks, x, dep, md):                                   #@L 2
         if out is not None:         # else: no inverse (x^x, floor(x), ...): numeric below
             yield out if out == K.TRUE else tuple(out)
             return
+    u = K.N[ks[dp[0]]]
+    f = 0                           # 1 a kernel is no logarithm, 2 two angles differ
+    for j in dp:
+        t = K.N[ks[j]]
+        f |= (t[0] != K.LN) | (t[1] != u[1]) << 1
+    if (f == 2 or f == 3 and trig) and K.V[FA.mkpoly(G, ks, 1)] == K.V[x]:
+        # ln(x)+ln(x-1), sin(2x) and cos(x): one logarithm, one angle
+        h = R.need('int2c').combine(G, ks, dp, x)
+        R.drop(('int2c',))
+        if h:                           # taken only when no step was numeric: the search
+            s = R.MODS['solved'].SEARCH     # below sees every root of G itself
+            f = s[0]
+            s[0] = 0
+            v = yield R.scoped(SO.g_eq(h, x, dep + 1, md))
+            if not s[0] and v is not None and v != K.TRUE:
+                s[0] = f
+                yield v
+                return
+            s[0] |= f
     for j in dp:                    # a radical r: sqrt(a), abs(u) (a = u^2), sin(u) next to
         k = K.N[ks[j]]              # cos(u) (a = 1-cos(u)^2): G = E+r*O, E, O in a = r^2;
         a = 0                       # square: E^2-a*O^2 = 0 (g_ok drops the extra roots)
