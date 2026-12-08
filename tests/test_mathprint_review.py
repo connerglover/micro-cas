@@ -1,5 +1,9 @@
 """MathPrint review regressions (docs/notes/MATHPRINT.md 0.8): each test pins one finding of the
 post-implementation review, through the real entry program (tests/support/keyscript.py)."""
+import types
+
+import pytest
+
 import keyscript as KS
 
 
@@ -443,3 +447,50 @@ def test_layout_memory_error_before_the_engine_goes_flat_without_a_retry(monkeyp
     monkeypatch.setattr(d, 'mlayout', failing)
     u.key(93)
     assert len(calls) == 1 and u.ED1D and u.EFLAT and u.R is None     # drawn 1D
+
+
+def test_answer_layout_memory_error_evicts_the_idle_packs_and_retries_once(monkeypatch):
+    s = KS.run('1{frac}2{enter}')
+    u, d, r = s.mods['ui'], s.mods['draw'], s.mods['run']
+    real = d.layout
+    log = []
+    fails = [1]
+
+    def flaky(*a):
+        log.append('layout')
+        if fails[0]:
+            fails[0] -= 1
+            raise MemoryError('layout')
+        return real(*a)
+    monkeypatch.setattr(d, 'layout', flaky)
+    monkeypatch.setattr(r, 'evict_all', lambda: log.append('evict'))
+    u.FULL = True
+    u.redraw()
+    assert log == ['layout', 'evict', 'layout'] and u.VIEW is not None
+    del log[:]
+    u.FULL = True
+    u.redraw()                          # room again: nothing is evicted
+    assert log == ['layout']
+    fails[0] = 2                        # still no room: the entry loop's panic screen, as before
+    u.FULL = True
+    with pytest.raises(MemoryError):
+        u.redraw()
+
+
+@pytest.mark.parametrize('limit', (True, False))
+def test_engine_sets_the_collection_hooks_of_the_runtime(monkeypatch, limit):
+    """gc.threshold is not verified on the EVO: without it, only the nodes collect."""
+    s = KS.run('1')
+    u = s.mods['ui']
+    assert u.R is None
+    seen = []
+    gc = types.SimpleNamespace(collect=lambda: 0, mem_free=lambda: 1 << 20)
+    if limit:
+        gc.threshold = seen.append
+    monkeypatch.setattr(u, 'gc', gc)
+    u.engine()
+    try:
+        assert u.K.COLLECT is gc.collect and u.K.MEMFREE is gc.mem_free
+        assert seen == ([16384] if limit else [])
+    finally:
+        u.K.COLLECT = u.K.MEMFREE = u.R.MEMFREE = None

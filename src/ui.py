@@ -1276,7 +1276,13 @@ def redraw():                                                  #@L 2
             if f[2] == R.R_ANS:
                 # an antiderivative's + C is drawn as part of the answer: on its row, spaced
                 # as its operators, scrolled and aligned with it (MATHPRINT.md 7.1)
-                b = D.layout(f[1] + ('+C' if f[4] & R.F_PLUSC else ''), VIEWW, HEROH)
+                t = f[1] + ('+C' if f[4] & R.F_PLUSC else '')
+                try:
+                    b = D.layout(t, VIEWW, HEROH)
+                except MemoryError:     # the idle packs (a cache) give way, then one more try
+                    D.clear_cache()
+                    R.evict_all()
+                    b = D.layout(t, VIEWW, HEROH)
                 rw = b[1]
                 ra = b[2]
                 cap = LISTH
@@ -1441,6 +1447,9 @@ def engine():                                                  #@L 2
     K.ESC = TS.escape
     if hasattr(gc, 'mem_free'):
         K.MEMFREE = R.MEMFREE = gc.mem_free
+        K.COLLECT = gc.collect          # garbage collected early keeps live objects together
+        if hasattr(gc, 'threshold'):    # (docs/notes/FASTBOOT.md); unverified on the EVO
+            gc.threshold(16384)
     R.BUSY = busy
     D.P = P
     D.PR = PR

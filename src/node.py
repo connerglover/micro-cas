@@ -114,6 +114,7 @@ DEBUG_ARENA = False
 
 ESC = None  #@native
 MEMFREE = None  #@native
+COLLECT = None  #@native
 ONRESET = None  #@native
 
 
@@ -209,6 +210,10 @@ def mk(t):                                                      #@L 7
     i = NN
     if i >= NMAX:
         raise CasError(M_COMPLEX)
+    if not i & 3 and COLLECT is not None:
+        # Device: garbage left between nodes spreads the live ones over the holes of evicted
+        # packs, and later imports find no run (FASTBOOT.md, "Garbage between nodes").
+        COLLECT()
     if not i & 255 and MEMFREE is not None and MEMFREE() < LOWMEM:
         gc.collect()
         if MEMFREE() < LOWMEM:

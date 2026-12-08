@@ -347,6 +347,61 @@ Tried and rejected: importing CASAX before the family packs so that it sits low.
 the path noise, for an eager load on every calculus command. The remaining gap between the live
 peak and the floor is layout, and closing it would take a different allocation scheme.
 
+### Garbage between nodes (2026-12-07)
+
+**Cause.** MicroPython allocates first-fit from the low end and collects only when a request
+fails. A command's garbage therefore pushes its live nodes, strings and interned names up into the
+holes that evicted packs leave. The collection that comes at last frees the garbage but not the
+pins between it, so an import then finds 30-80 KB free and no run of 1-2 KB.
+
+**Fix.** Collect before the garbage spreads.
+
+- `node.mk` calls `node.COLLECT` (`gc.collect`, set by `ui.engine`; None on the desktop) at every
+  fourth new node. It needs nothing beyond what the EVO is known to have.
+- `ui.engine` also calls `gc.threshold(16384)` where the runtime has it: a collection after every
+  16 KB allocated, which covers parsing, imports, printing and layouts too. The pinned runtime has
+  it. **The EVO is not verified** (`probe/PROBE5.py` prints it under `nogc` when it is missing), so
+  the table gives the result without it as well.
+- `ui.redraw`: an answer layout that runs out of memory evicts the idle packs (`run.evict_all`) and
+  is tried once more. This was exhaustion, not fragmentation: 2-7 KB free beside cached printer,
+  aux and family packs. A typed line already had such a retry.
+
+Measured on the pinned cas32 with `setarch -R`: 17 heaps from 161,360 to 193,360 at 8 path lengths,
+so 136 runs a suite. These are native runs, not hardware evidence. Cells are failing runs / failing
+commands.
+
+| build | `ui_long` | `ui_steps` | `ui_steps_session` | `ui_definite` | `ui_calculus` | `ui_quartic` |
+| --- | --- | --- | --- | --- | --- | --- |
+| 45acf1c | 85/319 | 61/257 | 20/34 | 13/26 | 19/25 | 67/83 |
+| layout retry only | 47/331 | 69/304 | 9/24 | 16/38 | 18/27 | 38/76 |
+| this change | 0/0 | 4/12 | 0/0 | 0/0 | 0/0 | 0/0 |
+| this change without `gc.threshold` | 14/70 | 26/84 | 0/0 | 0/0 | 0/0 | 3/2 |
+
+Over 13 path lengths 6 of 1,326 runs fail (45acf1c: 435), all `ui_steps` at or below 173,648.
+
+**Cost.** User CPU of a whole native session at 189,776, in ms: 45acf1c / this change / without the
+threshold.
+
+| suite | 45acf1c | this change | without `gc.threshold` |
+| --- | --- | --- | --- |
+| `ui_edit` | 73 | 127 | 73 |
+| `ui_definite` | 87 | 154 | 107 |
+| `ui_calculus` | 118 | 202 | 145 |
+| `ui_steps_session` | 198 | 310 | 254 |
+| `ui_long` | 300 | 518 | 360 |
+
+A smaller threshold costs more and wins nothing clear: 4,096 took about three times the CPU of
+45acf1c. 24,576 and above left more `ui_steps` failures (18 runs at 24,576).
+
+Tried and rejected, all with the layout retry:
+
+- **A reserve block** held while nodes are built and released for each import. One block that left
+  4-24 KB free: 115-134 failing runs of 816 (197 with the layout retry alone). Several blocks over
+  all holes: 131-231, because the imports of aux packs inside a step then fail and force the retry.
+  Added to the collections, a block changed nothing.
+- **Collecting only at each trampoline step**, or every 4 or 8 steps: 104-182 failing runs.
+- **Interning every name of the packs first**: 20 KB less heap at the prompt and 487 failing runs.
+
 ### Steps (2026-11-14)
 
 Step-by-step working ([STEPS.md](STEPS.md)) adds four packs that only a steps job imports:
