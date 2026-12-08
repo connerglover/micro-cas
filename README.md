@@ -16,10 +16,14 @@
 ## ✨ Features
 
 - Exact arithmetic, radicals and complex numbers; huge powers stay exact (`3^(2^20)`)
-- Simplify, expand, factor, partial fractions and equation solving
-- Derivatives, limits, indefinite and definite integrals, Taylor series and sums
+- Simplify, expand, factor, partial fractions, polynomial division and completing the square
+- Equations, systems and inequalities: `solve(x^2-5x+6>0,x)` gives `x<2 or x>3`
+- Derivatives (also mixed partials), tangent lines, limits, indefinite and definite integrals, Taylor series and sums
 - Step-by-step working for derivatives, integrals, limits and equations
-- Differential equations, gradients, arc length and polar/parametric areas
+- Vectors: arithmetic, dot and cross product, norm, gradient, divergence and curl
+- Differential equations, arc length and polar/parametric areas
+- Everyday functions such as `gcd`, `lcm`, `mod`, `nCr`, `nPr`, `min`, `max`, `round`, `re` and `im`
+- Substitution with `|`: `diff(x^3,x)|x=2` gives `12`
 - MathPrint 2D editor with fraction, root, integral, sum and limit templates
 - Scrollable history: copy any input or answer back, delete entries, switch answer forms
 - Stored variables and functions, Ans, and argument help for every command
