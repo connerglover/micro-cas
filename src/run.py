@@ -444,11 +444,13 @@ def go(job):                                                    #@L 1
     if err is KBI:
         del STEPS[:]
         raise KeyboardInterrupt()
+    n = len(HIST)
     try:
         if err is not None:
             rec = msg_rec(err)
         return finish(job, rec)
-    except MemoryError:                  # the session store after the reset: still no raise
+    except MemoryError:                  # the session store after the reset: still no raise,
+        del HIST[n:]                     # and no row that its variable or Ans does not match
         evict_all()
         return REC_OOM
 

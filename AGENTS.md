@@ -113,6 +113,10 @@ Desktop build scripts can use the modern Python version pinned in CI.
   memory by itself while a stale C-stack word still points at it.
 - On MicroPython 1.12 a failed import leaves the half-run module in
   `sys.modules`. Remove it before retrying (`run.need`, `ui.engine`).
+- `ui.drop` replaces the whole engine after a final Out of memory. Session state that must
+  survive a command belongs in its `SAVED` tuple, as text; nothing outside the UI's lazy aliases
+  and the launcher's `R` may hold an engine module between keys. A native suite that needs a
+  restart fails (except `ui_restart`).
 - Interned names are permanent, and their pool for names 1,261 to 2,540 is one
   5,136-byte block allocated where it happens to fit when name 1,261 is interned
   ([docs/notes/STEPS.md](docs/notes/STEPS.md)). No session may reach that name: the native
@@ -195,6 +199,7 @@ python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke -
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 177456 --suite ui_definite
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 189776 --suite ui_steps
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 173360 --suite ui_steps_session
+python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 173360 --suite ui_restart
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 400000 --suite names
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 212000 --suite probe
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas64> --heap 500000

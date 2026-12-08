@@ -21,6 +21,8 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 
+# ERROR keeps the first text that no suite may draw. A soft restart (ui.drop) is one: it would hide
+# a command that no longer fits its heap behind seconds of reloading. Only ui_restart wants it.
 GRAPHICS = '''# Minimal native-MicroPython smoke shim for ti_draw; no framebuffer or transcript.
 # fill_rect raises like the device below width/height 2 (docs/notes/FASTBOOT.md).
 ERROR = None
@@ -40,7 +42,7 @@ def draw_text(x, y, text):
     low = text.lower()
     if ERROR is None:
         for bad in ('internal error', 'display error', 'out of memory',
-                    'expression too complex', 'interrupted'):
+                    'expression too complex', 'interrupted', 'restarting engine'):
             if bad in low:
                 ERROR = text
                 break
@@ -355,6 +357,79 @@ print({done} % (len(expected), len(SEEN)))
            done=repr(marker + ' PASS: %d commands, %d with steps; normal quit'))
 
 
+# The soft restart (docs/notes/FASTBOOT.md) on the real runtime: before each ENTER the loaded
+# engine's run.MEMFREE reports an empty heap, so the command fails twice and must pass in the next
+# engine, with everything the session holds. (keys, answer or None for the steps of the last one)
+RESTART_CASES = (
+    ('integrate(x^2,x,0,a)', '8/3'),
+    ('diff(f(x)*sin(x),x)', '(2*x+1)*cos(x)+2*sin(x)'),
+    ('', None),
+    ('solve(x^2-5x+6,x)', 'x=2,x=3'),
+    ('integrate(x*e^x,x)', 'x*e^x-e^x'),
+    ('', None),
+    ('limit(sin(a*x)/x,x,0)', '2'),
+)
+RESTART_LEAK = 2048         # bytes the third round may have less than the second, at the least
+
+
+def restart_ui(names, cases=RESTART_CASES):
+    """Fail every case in its engine, in three rounds: each needs one restart, and the third
+    round finds the heap of the second (the first interns names and fills the history page)."""
+    cases = cases * 3
+    sys.path.insert(0, str(ROOT / 'tests/support'))
+    import keyscript
+    keys = list(keyscript.parse('2=>a{enter}f(x)=a*x+1{enter}'))
+    arm = []
+    for command, answer in cases:
+        keys.extend(keyscript.parse(command))
+        arm.append(len(keys))               # wait_key is about to return this ENTER
+        keys.extend(keyscript.parse('{enter}'))
+        if answer is None:
+            keys.extend(keyscript.parse('{down}{clear}'))
+    keys.extend(keyscript.parse('{2nd,mode}'))
+    assert all(type(key) is int for key in keys)
+    return '''import sys
+import gc
+import ti_system as TS
+import ti_draw as G
+TS.KEYS={keys}
+ARM={arm}
+FREE=[]
+DONE=[]
+_wait=TS.wait_key
+def empty():
+    return 0
+def wait():
+    if G.ERROR=='Restarting engine...':
+        G.ERROR=None
+        DONE.append(TS.POS)
+        r=getattr(sys.modules['CASUI'],{run})
+        if not getattr(r,{steps}):
+            getattr(r,{evict})()
+            FREE.append(gc.mem_free())
+            print('heap after restart %d: %d' % (len(DONE),FREE[-1]))
+    if TS.POS in ARM:
+        setattr(getattr(sys.modules['CASUI'],{run}),{memfree},empty)
+    return _wait()
+TS.wait_key=wait
+import CAS
+assert TS.POS==len(TS.KEYS), 'key replay did not finish'
+assert G.ERROR is None,G.ERROR
+assert DONE==[p+1 for p in ARM],('restarts',DONE,ARM)
+rows=[r[1] for r in getattr(CAS.R,{hist})]
+assert rows=={rows},rows
+assert getattr(CAS.R,{vars})=={{'a':'2'}} and list(getattr(CAS.R,{funcs}))==['f']
+n=len(FREE)//3
+assert min(FREE[2*n:])>=min(FREE[n:2*n])-{leak},('heap lost',FREE)
+print('UI RESTART PASS: %d restarts; normal quit' % len(DONE))
+'''.format(keys=repr(tuple(keys)), arm=repr(tuple(arm)), leak=RESTART_LEAK,
+           run=repr(names.get('R', 'R')), steps=repr(names.get('STEPS', 'STEPS')),
+           evict=repr(names.get('evict_all', 'evict_all')),
+           memfree=repr(names.get('MEMFREE', 'MEMFREE')), hist=repr(names.get('HIST', 'HIST')),
+           vars=repr(names.get('VARS', 'VARS')), funcs=repr(names.get('FUNCS', 'FUNCS')),
+           rows=repr(['2', 'f(x) defined'] + [a for _, a in cases if a is not None]))
+
+
 # The interned-name pool (docs/notes/STEPS.md, "The name pool"): MicroPython allocates one block of
 # 5,136 bytes when name 1,261 is interned, for good and wherever it fits, so no session may reach
 # that name. This one opens a steps screen, loads every pack and interns every one-character
@@ -464,6 +539,7 @@ def prepare(dist, output, archive=None):
         'ui_steps.py': steps_ui(names),
         'ui_steps_session.py': steps_ui(names, SESSION_CASES, 'UI STEPS SESSION'),
         'ui_long.py': long_ui(names),
+        'ui_restart.py': restart_ui(names),
         'names.py': names_ui(sorted(name[:-3] for name in meta['files'] if name != 'CAS.py')),
     }
     for name, source in scripts.items():
@@ -515,7 +591,7 @@ def main(argv=None):
     parser.add_argument('--heap', type=int, default=512000,
                         help='native MicroPython heap bytes (default 512000 = 500 KiB)')
     parser.add_argument('--suite', choices=('all', 'ui', 'ui_calculus', 'ui_definite', 'ui_edit', 'ui_steps',
-                                                'ui_steps_session', 'ui_long', 'names',
+                                                'ui_steps_session', 'ui_long', 'ui_restart', 'names',
                                                 'probe', 'startup'),
                         default='all')
     args = parser.parse_args(argv)

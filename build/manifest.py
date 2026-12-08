@@ -20,7 +20,7 @@ VERSION = '1.2.0'
 # The entry program (DESIGN 0.6): the RAM launcher CAS (src/casevo.py), which the user runs
 # from the Python app; a program runs as ``from CAS import *``. No pack may share its name.
 ENTRY = ('casevo', 'CAS')
-ENTRY_BUDGET = (30, 1)          # max lines, KB (DESIGN 4.1)
+ENTRY_BUDGET = (52, 2)          # max lines, KB (DESIGN 4.1); + the soft restart (FASTBOOT.md)
 
 # One row per device module. A lazy logical module longer than LAZYMAX lines is written as
 # parts (DESIGN 4.3, D17); each part is a row of its own. Device names are CV plus up to 6
@@ -35,9 +35,9 @@ MODULES = (
     ('alg',       'CVALG',     'R',   880,       20),
     ('parse',     'CVPARSE',   'R',   1250,       33),
     ('printer',   'CVPRINT',   'R',   900,       21),
-    ('run',       'CVRUN',     'R',   675,       23),   # + memory-failure recovery (sweep), the steps job
+    ('run',       'CVRUN',     'R',   677,       24),   # + memory-failure recovery (sweep), the steps job, a clean history after it
     ('draw',      'CVDRAW',    'R',   1075,      28),   # + the MathPrint layout (MATHPRINT.md 5)
-    ('ui',        'CVUI',      'R',   1410,      37),   # + the MathPrint editor and screen (MATHPRINT.md 2-7)
+    ('ui',        'CVUI',      'R',   1440,      38),   # + the MathPrint editor and screen (MATHPRINT.md 2-7), the soft restart
     # lazy (L) and lazy UI (U) modules and parts, DESIGN 4.1 and 4.3
     ('rules',     'CVRULE',    'L',   150,       4),
     ('rulesb',    'CVRULEB',   'L',   147,       4),
@@ -162,7 +162,7 @@ PACKS = (
     # The interactive UI: keys, screens and 2D layout. A 'view' pack is unloaded only while a
     # computation runs (run.go), since menus load families from inside key(). busy, status,
     # panic and the drawing primitives stay in CASUI for use during and after a computation.
-    ('CASUX', ('ui.key', 'ui.show', 'ui.redraw', 'ui.boot', 'ui.engine',
+    ('CASUX', ('ui.key', 'ui.show', 'ui.redraw', 'ui.boot',
                'ui.argpos', 'ui.arghelp', 'ui.ARGPH', 'draw.ARGS', 'ui.empty_slot', 'ui.wrapped', 'draw.leaf', 'draw.row',
                'draw.frame', 'draw.large', 'draw.tree', 'draw.measure', 'draw.place',
                'draw.layout', 'draw.render', 'draw.glyph', 'ui.PLAIN', 'ui.SECOND', 'ui.ALPHA', 'ui.kmap',
