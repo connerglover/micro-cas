@@ -51,7 +51,7 @@ def vec(o, a, b):                                               #@L 3
     return K.mk(tuple(out))
 
 
-def g_each(it, args, ctx):                                      #@L 2
+def g_apply(it, args, ctx):                                     #@L 2
     # The command item it of g_eval on every entry of the list args[0]: x*[1,2] is [x,2*x] before
     # integrate sees it, and the strategies know no lists.
     out = [K.LST]

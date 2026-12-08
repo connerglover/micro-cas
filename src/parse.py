@@ -1294,7 +1294,7 @@ def g_eval(code, ctx):                                          #@L 2
     - functions: fnb, in the angle mode; approx/evalf: approx() at once;
     - a command (SESS.CMDS, through SESS.ALIAS): r = yield its generator(args, ctx), after
       SESS.need loaded its module; a None result fails g_eval too (bare return). integrate, sum,
-      riemann, limit and taylor of a list: grad.g_each, entry by entry. In inert mode
+      riemann, limit and taylor of a list: grad.g_apply, entry by entry. In inert mode
       a command is CALL(SYM(name), args), like any other unknown call;
     - lists: LST.
     Then the default result path, unless inert: when the last item is a command with
@@ -1386,7 +1386,7 @@ def g_eval(code, ctx):                                          #@L 2
                         raise K.CasError(M_ARGS)
                     if K.N[a[0]][0] == K.LST and ent[0] in ('int', 'lim', 'sum', 'ser'):
                         M = S.need('grad')                              #@calls 3
-                        x = yield M.g_each(it, a, ctx)                  #@calls 2
+                        x = yield M.g_apply(it, a, ctx)                  #@calls 2
                     elif nm == 'integrate' and n == 4 and ent[1] == 'g_integrate':
                         # The primitive first, with the search as its only code: CASDEF
                         # loads after the strategies leave (docs/notes/FASTBOOT.md).
@@ -1409,7 +1409,7 @@ def g_eval(code, ctx):                                          #@L 2
             x = K.mk((K.LST,) + tuple(st[len(st) - n:]))
             del st[len(st) - n:]
         elif not k:
-            x = it[1]                   # an argument from grad.g_each
+            x = it[1]                   # an argument from grad.g_apply
         else:
             raise K.CasError(M_SYNTAX)
         st.append(x)
