@@ -952,10 +952,12 @@ def putin(code):                                                #@L 6
     undefined. The same for a parameter of the commands named below: sum(r^k,k,0,oo)|r=2 must not
     put 2 into 1/(1-r). Where E or v has another command, or the substitution meets a command's
     variable (the names in its second argument, kept as item 4 of the call), the '|' stays, and
-    g_eval substitutes into the value of E. Refused there: the derivative of a step function,
-    which is 0 between its steps, and a number for a parameter of a definite integral, tangent,
-    quo or rem, whose value in a need not hold for it (only a limit of integration inside a
-    derivative may take one: the fundamental theorem), or for the order of a derivative.
+    g_eval substitutes into the value of E. Refused there: the derivative of a step function
+    (mod and round too), which is 0 between its steps, a complex value where E has abs, norm, re,
+    im, conj or arg (conj(x) is x for a symbol, not for i), and a number for a parameter of a
+    definite integral, tangent, quo or rem, whose value in a need not hold for it (only a limit
+    of integration inside a derivative may take one: the fundamental theorem), or for the order
+    of a derivative.
     The variables of diff are its second argument and the later ones that its function holds
     (the others are orders: diff(x^5,x,n)|n=2), and every name of an equation."""
     S = SESS
@@ -971,7 +973,7 @@ def putin(code):                                                #@L 6
             b = st.pop()
             a = st[-1]
             cmd = 0
-            step = 0
+            step = cx = 0
             bn = ()                     # the variables of the commands of E
             dn = ()                     # ... and of its derivatives
             fr = []                     # the parameters of its definite integrals
@@ -980,7 +982,11 @@ def putin(code):                                                #@L 6
                 if u[0] == 'F':
                     f = S.ALIAS.get(u[1], u[1])
                     d = f in ('diff', 'grad', 'div', 'curl')
-                    if f == 'floor' or f == 'ceil' or f == 'sign':
+                    c = EV.find(' ' + f + ':')
+                    c = EV[c + len(f) + 2] if c >= 0 else ''    # c, h: mod, round; from i: re, im
+                    if c > 'h' or f == 'abs' or f == 'norm':
+                        cx |= 1
+                    if c == 'c' or c == 'h' or f == 'floor' or f == 'ceil' or f == 'sign':
                         step = 1
                     elif j < b and len(u) > 4:
                         bn += u[4]
@@ -995,11 +1001,14 @@ def putin(code):                                                #@L 6
                         for c in u[5]:
                             if c[0] not in u[4]:
                                 fr.append((j,) + c)
-                    elif f in S.CMDS:
-                        cmd |= 1 + d
-                elif j >= b and u[0] == 's' and u[1] in bn:
-                    cmd |= 1 + (u[1] in dn)
-            if cmd > 1 and step:
+                    elif f in S.CMDS or f == 'O':
+                        cmd |= 1 + d    # (O: A.given drops the remainder of a series in Ans)
+                elif j >= b and u[0] == 's':
+                    if u[1] in bn:
+                        cmd |= 1 + (u[1] in dn)
+                    elif u[1] == 'i':
+                        cx |= 2
+            if cmd > 1 and step or cmd and cx > 2:
                 raise K.CasError('Cannot substitute here')
             ls.append(len(out) - 1)
             if cmd and fr:

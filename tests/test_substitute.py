@@ -240,3 +240,20 @@ def test_the_test_menu_types_it_and_the_editor_draws_it():
 ])
 def test_with_the_new_commands(s, want):
     assert out(s) == (want or 'Cannot substitute here')
+
+
+@pytest.mark.parametrize('s, want', [
+    ('diff(mod(x,3),x)|x=3', None), ('nderiv(mod(x,3),x,3)', None),     # no derivative at a jump
+    ('diff(round(x),x)|x=1/2', None),
+    ('factor(conj(x)*x)|x=i', None), ('factor(abs(x)^2-1)|x=i', None),  # conj(x) = x: x is real
+    ('conj(x)*x|x=i', '1'), ('diff(x^2,x)|x=i', '2*i'), ('factor(conj(x)*x)|x=3', '9'),
+])
+def test_what_a_command_loses(s, want):
+    assert out(s) == (want or 'Cannot substitute here')
+
+
+def test_the_remainder_of_a_series_in_ans():
+    out('taylor(ln(x),x=1,3)')
+    assert out('ans()|x=1') == '0'
+    out('taylor(ln(x),x=1,2)')
+    assert out('ans()|x=1/2') == '-5/8'
