@@ -1,10 +1,11 @@
 # Install MicroCAS on the TI-84 EVO
 
-Use **microcas-calculator.zip**, the compiled EVO package: **MicroCAS 1.2.0**
-(format `packs-v1`). On a GitHub Release the same file is named
-`microcas-v1.2.0.zip`. Releases before 1.0.2 were named cas-evo
+This guide is for **MicroCAS 1.2.0** (package format `packs-v1`). The easiest way to
+install it is the browser installer at <https://cas.connerglover.com>. The same
+package is a ZIP for manual transfer: the site calls it `microcas-calculator.zip`,
+and on a Release it is `microcas-v1.2.0.zip`. Releases before 1.0.2 were named cas-evo
 (`cas-evo-calculator.zip`, `cas-evo-<tag>.zip`); they are the same program.
-It preserves all v1 features with **29 compiled library packs in archive**
+The package preserves all v1 features with **29 compiled library packs in archive**
 (`CAS*.8mp2`) and **one launcher in RAM** (`CAS.8xpy2`): 30 files, well below the 3.5 MB storage allowance. `archive.json` in the ZIP
 lists each file's size. Runtime Python heap is a separate, smaller budget.
 
@@ -17,22 +18,13 @@ two packs before its first screen, and loads the engine on the first ENTER. It
 never compiles the engine on the calculator. The launcher CAS remains a small
 Python source program so it appears in the Python app.
 
-## Get the program
-
-From a successful **Build calculator app** GitHub Actions run, download the
-**microcas-calculator** artifact. Extract the download, then extract
-`microcas-calculator.zip` inside it into a new folder. For local builds, use
-`dist/microcas-calculator.zip`. `dist/microcas-packs.zip` is an internal build
-input, not the calculator download. Do not mix files from different packages.
-
-## Transfer and launch
+## Install with the browser
 
 1. Exit Python, turn on the EVO, and connect a USB data cable. Close TI Connect
    and any other calculator connection tabs.
-2. Download and extract **microcas-web-installer** from the same successful Actions
-   run. In that folder, run `python serve_installer.py --directory website`, then
-   open `http://127.0.0.1:4173` in desktop Chrome or Edge. For a repository build,
-   build the website first and run `python build/serve_website.py`.
+2. Open <https://cas.connerglover.com> in desktop Chrome or Edge. Nothing else has to
+   be downloaded: the page contains the package and checks it before it
+   connects. Other browsers can only download the ZIP.
 3. Choose **Connect your EVO**, select the calculator's serial port, then
    **Install MicroCAS**. The installer reads the calculator's file list once,
    checks space, and deletes the files of earlier MicroCAS or cas-evo versions
@@ -52,13 +44,21 @@ input, not the calculator download. Do not mix files from different packages.
    answer's form, `exact`. Opening a menu first also loads the engine. Later
    commands reuse it.
 
-For manual transfer, use [WebTILP](https://adriweb.github.io/tilibs/). Send every
-`.8mp2` library from the ZIP to **Archive**, then send `CAS.8xpy2` to **RAM**.
-Keep the names unchanged. Do not send JSON, Markdown,
-checksum files, raw `.mpy`, or source files from `src/` or `dist/device/`.
-WebTILP handles the older EVO 7.0 compiled-module container when needed.
-For a manual transfer, remove an earlier version first; see
-[Remove an earlier version](#remove-an-earlier-version).
+## Install by hand
+
+1. Get the ZIP from **Download ZIP** on <https://cas.connerglover.com> or from the
+   [latest Release](https://git.connerglover.com/conner/micro-cas/releases), and
+   extract it into a new folder. Do not mix files from different packages.
+2. Remove an earlier version first; see
+   [Remove an earlier version](#remove-an-earlier-version).
+3. Connect the EVO as above and open [WebTILP](https://adriweb.github.io/tilibs/).
+   Send every `.8mp2` library to **Archive**, then send `CAS.8xpy2` to **RAM**. Keep the
+   names unchanged. Do not send the other files of the ZIP (JSON, Markdown,
+   checksums), raw `.mpy` files or source files. WebTILP handles the older EVO
+   7.0 compiled-module container when needed.
+4. Start CAS as in steps 4 to 6 above.
+
+## What the installer and the files do
 
 The browser installer removes an earlier version for you. It reads the
 calculator's file list once and deletes every Python file whose name belongs to
@@ -80,8 +80,28 @@ Reinstall the complete package if a library is missing.
 The EVO format and archive behavior come from
 [WebTILP's EVO implementation](https://github.com/adriweb/tilibs) and the
 [EVO Python transfer implementation](https://github.com/Evo-Programming/evo_usb_py).
-Physical USB transfer and execution of this MicroCAS package still need hardware
-acceptance; native tests are not an EVO emulator.
+
+**Tested on a calculator:** CAS has been run on a physical TI-84 EVO, for 1.2.0 with test
+builds made in the two days before the release (November 2026). Five integrals with
+their steps back to back, and a session of 21 mixed calculus commands, ran without a
+memory error. The steps of `integrate(1/(x^4+1),x)` did not fit in memory; the answer did. The
+automatic tests of each release run the compiled files on a desktop build of the same
+MicroPython, which is not an EVO emulator.
+
+## Test a build that is not released
+
+For developers. After a local build (`README.md`, "Building", then
+`python build/website.py`), run `python build/serve_website.py` and open
+`http://127.0.0.1:4173` in desktop Chrome or Edge; the ZIP is
+`dist/microcas-calculator.zip`. `dist/microcas-packs.zip` is an internal build input,
+not the calculator download.
+
+The release workflow runs on Forgejo for a pushed `v*` tag: it tests and packages,
+attaches the ZIP to the tag's Release and updates the website. Started by hand on a
+branch it only builds, and its run page keeps two artifacts for 14 days:
+`microcas-calculator` (the ZIP) and `microcas-web-installer`. Extract the second one, run
+`python serve_installer.py --directory website` in that folder, and open the same
+address.
 
 ## Remove an earlier version
 
@@ -215,10 +235,10 @@ The EVO probes measured **185,296 bytes of free Python heap** at the start of a
 small program and 173,360 bytes after importing `ti_plotlib`, `ti_graphics`,
 `ti_image` and more, which MicroCAS does not import. The build runs the compiled
 packs on native 32-bit MicroPython v1.12: startup on a 95,000-byte total heap,
-`2+3` and long 2D lines at 173,360 bytes, seven calculus commands at 189,776
-bytes, the steps of nine commands at 189,776 bytes, and 55 diagnostic calculations
+`2+3` and long 2D lines at 173,360 bytes, nine commands with heavy definite integrals
+at 189,776 bytes, the steps of nine commands at 189,776 bytes, and 55 diagnostic calculations
 at 212,000 bytes. Steps need more memory than the answer did: the steps of the
-heaviest integrals may show `Out of memory` where their answers fit. Graphics are stubbed, so
+longest integrals may show `Steps need too much memory` where their answers fit. Graphics are stubbed, so
 these are not calculator measurements. **MODE > About MicroCAS** shows the free
 heap, and a calculation that runs out of memory shows `Out of memory: restart CAS`;
 the next command usually still works, but a long session splits the free memory into
