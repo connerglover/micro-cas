@@ -38,7 +38,8 @@ ARGS = (';simplify:11C;expand:11D;factor:11EF;solve:12GH;together:11I;partfrac:1
         'integrate:24NOPQ;limit:34RFST;limit#2:22RU;taylor:23VWX;taylor#4:33VFYX;sum:44Zabc;'
         'riemann:56dFefgh;desolve:12ij;desolve#3:11ikj;grad:11lm;polararea:44nopq;'
         'paramarea:55rstbu;arclen:44vFbu;arclen#5:55rstbu;approx:11w;purge:11xy*;log:12Az;'
-        'surd:2201;sqrt:110;exp:112;abs:113;sign:11A;floor:11A;ceil:11A;/:2245;^:112;')
+        'surd:2201;sqrt:110;exp:112;abs:113;sign:11A;floor:11A;ceil:11A;/:2245;^:112;'
+        'tangent:33vFY;tangent#2:22vU;csquare:113F;quo:2245F;rem:2245F;')
 MPREC = {'=>': 1, ':=': 1, '=': 3, '!=': 3, '<': 3, '<=': 3, '>': 3, '>=': 3, '+': 4, '-': 4,
          '*': 5, '/': 5, '^': 7}
 # parse.FNT: the functions the engine cuts out of a longer name (ysin( is y*sin(, kln( k*ln()

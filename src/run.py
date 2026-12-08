@@ -32,6 +32,10 @@ CMDS = {
     'riemann': ('sum', 'g_riemann', 5, 6, 0, ()),
     'desolve': ('ode', 'g_desolve', 1, 3, 0, ()),
     'grad': ('diff', 'g_grad', 1, 2, 0, ()),
+    'tangent': ('tangent', 'g_diff', 2, 3, P.F_NOAUTO, ()),
+    'csquare': ('tangent', 'g_form', 1, 2, P.F_NOAUTO, ()),
+    'quo': ('tangent', 'g_ratio', 2, 3, P.F_NOAUTO, ()),
+    'rem': ('tangent', 'g_piece', 2, 3, P.F_NOAUTO, ()),
 }
 ALIAS = {'int': 'integrate', 'd': 'diff', 'deriv': 'diff', 'lim': 'limit', 'series': 'taylor',
          'ratnormal': 'together', 'dsolve': 'desolve', 'gradient': 'grad'}
