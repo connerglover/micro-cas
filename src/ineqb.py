@@ -1,5 +1,6 @@
 #@L 2
-# Inequalities, part b: the requirements of a relation (see ineq).
+# Inequalities, part b: the requirements of a relation (see ineq). Its runtime key is
+# 'real', a name that the packs intern already (docs/notes/STEPS.md, the name pool).
 # The constructors cancel factors and undo functions as they build the relation: the domain of
 # what was typed is read from its code (g_typed): (x-2)/(x-2)>0, sqrt(x)^2<4, e^ln(x)<2.
 import node as K
@@ -59,7 +60,7 @@ def g_typed(x, deg, cs):                                        #@L 2
         o = it[1]
         n = it[2] if k == 'F' else o if k == 'L' else 0
         if k == 'o':
-            n = 1 if o in "neg!'" else 2
+            n = 1 if o == 'neg' or o == '!' or o == "'" else 2
         elif k == 'n' and type(o) is float:
             o = K.N[P.exact(o)]
             it = (k, (o[1], o[3]))

@@ -107,7 +107,7 @@ KEYS = {
     'int2': 'integ2', 'int2b': 'integ2b', 'int2c': 'integ2c', 'int3': 'integ3', 'int3b': 'integ3b', 'int3c': 'integ3c',
     'def': 'defint', 'defb': 'defintb', 'defc': 'defintc', 'defd': 'defintd', 'sum': 'sums', 'sumb': 'sumsb', 'sumc': 'sumsc',
     'form': 'forms', 'cat': 'catalog', 'catb': 'catalogb',
-    'stepv': 'stepview',
+    'stepv': 'stepview', 'real': 'ineqb',
 }
 
 # Families of parts (runtime keys; DESIGN 4.3, 15.1, docs/notes/FASTBOOT.md). need() loads and
@@ -119,7 +119,7 @@ PARTS = {
              'diff'),
     'fact': ('fact', 'factb', 'factc', 'factd', 'form'),
     'solve': ('solve', 'solveb', 'solvec', 'solved', 'solvee'),
-    'ineq': ('ineq', 'ineqb'),
+    'ineq': ('ineq', 'real'),
     'int': ('int', 'itab'),   # strategies load one at a time (integ.EXTRA: need, then drop)
     'int3b': ('int3b', 'int3c'),
     'lim': ('lim', 'limb', 'limc', 'ser', 'serb'),
