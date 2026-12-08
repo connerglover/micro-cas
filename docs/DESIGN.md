@@ -2409,6 +2409,10 @@ here.
   - `CALL integrate` with variable bounds: FTC, `f(b)·b' - f(a)·a'`.
   - Higher order: loop with `g_autosimp` between steps.
   - Partial derivatives use another variable. Degree mode needs nothing special (§6.5).
+  - Mixed partials (`orders`): `diff(f,x,y)`, `diff(f,x,2,y)`, `diff(f,x,y,2)`. A number is the
+    order of the variable before it, a symbol the next variable; at most 20 derivatives in all.
+    For an equation the third argument stays the dependent variable (`diff(eq,x,y,2)` is y'').
+- **Vectors** (`grad.py`, pack CASVEC): docs/notes/T3.md.
 - **Series engine** (alg §3.2). `series_fold(e, x, a, n)` (L3, CVSER):
   - Substitute `x = a + h`, or `x = 1/h` at ∞.
   - Fold over `postorder` with one truncated series per node: a flat tuple `(v, c0, c1, ..., cN)`

@@ -36,9 +36,9 @@ def done(out, title, lhs, ctx):                                 #@L 3
 
 
 def g_walk(args, ctx):                                          #@L 2
-    """diff(e, [x], [n]): the rule at each node from the top down (sum, constant multiple,
+    """diff(e, [x], [n], [y, ...]): the rule at each node from the top down (sum, constant multiple,
     product, quotient, power, chain, known derivative), each line with the parts still to do
-    as diff(...). A higher order is one line per derivative."""
+    as diff(...). A higher or mixed order is one line per derivative."""
     R.need('norm')                      # diff, normal and the simplifier, for the whole walk
     DF = R.MODS['diff']
     out = []
@@ -68,13 +68,15 @@ def g_walk(args, ctx):                                          #@L 2
                 d if s is None else s)
         yield done(out, 'Answer', dy, ctx)
         return
-    n = K.N[args[2]] if len(args) > 2 else K.N[K.ONE]
-    if K.N[x][0] != K.SYM or n[0] != K.NUM or n[2] or n[3] != 1 or not 1 <= n[1] <= 6:
+    vs = DF.orders(args, x)
+    if not 1 <= len(vs) <= 6:
         raise K.CasError(R.M_NOSTEPS)
     ctx[P.X_MV] = x
     S = R.STEPS
-    if n[1] > 1:
-        for j in range(n[1]):
+    x = vs[0]
+    if len(vs) > 1:
+        for j in range(len(vs)):
+            x = vs[j]
             d = yield DF.g_deriv(e, x)
             s = yield R.MODS['norm'].g_autosimp(d)
             if s is not None:

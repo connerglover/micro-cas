@@ -1290,6 +1290,7 @@ def g_eval(code, ctx):                                          #@L 2
     - names: CONSTS, else a symbol (theta, left, mid, ... too);
     - operators: the constructors; '-' is add_([a, add_([b], -1)]), neg is add_([a], -1);
       a relation with a sentinel operand is built as it stands (no fold);
+    - an operator other than a relation on a list: grad.vec, the vector arithmetic;
     - functions: fnb, in the angle mode; approx/evalf: approx() at once;
     - a command (SESS.CMDS, through SESS.ALIAS): r = yield its generator(args, ctx), after
       SESS.need loaded its module; a None result fails g_eval too (bare return). In inert mode
@@ -1326,12 +1327,15 @@ def g_eval(code, ctx):                                          #@L 2
             if o == "'":
                 raise K.CasError(M_PRIME)
             b = st.pop()
-            if o == 'neg':
+            a = b if o == 'neg' or o == '!' else st.pop()
+            if not inert and S is not None and o not in RELOPS and (
+                    K.N[a][0] == K.LST or K.N[b][0] == K.LST):
+                x = S.need('grad').vec(o, a, b)                         #@calls 3
+            elif o == 'neg':
                 x = K.add_([b], K.MONE)
             elif o == '!':
                 x = K.fn_(K.FACT, b)
             else:
-                a = st.pop()
                 if o == '+':
                     x = K.add_([a, b])
                 elif o == '-':

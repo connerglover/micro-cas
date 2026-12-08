@@ -31,7 +31,7 @@ SRC = os.path.join(ROOT, 'src')
 ALIASES = {
     'node': 'K', 'parse': 'P', 'printer': 'PR', 'alg': 'A', 'run': 'R', 'draw': 'D',
     'ui': 'U', 'rules': 'RU', 'poly': 'PO', 'norm': 'NO', 'ident': 'ID', 'factor': 'FA',
-    'solve': 'SO', 'forms': 'FO', 'diff': 'DF', 'series': 'SE', 'limit': 'LI',
+    'solve': 'SO', 'forms': 'FO', 'diff': 'DF', 'grad': 'GR', 'series': 'SE', 'limit': 'LI',
     'integ': 'IN', 'itab': 'IT', 'integ2': 'I2', 'integ3': 'I3', 'defint': 'DI',
     'sums': 'SU', 'ode': 'OD', 'menu': 'M', 'catalog': 'CA', 'sdiff': 'SD',
     'sint': 'SI', 'salg': 'SA', 'stepview': 'SV',
@@ -43,7 +43,7 @@ RESIDENT = ('node', 'parse', 'printer', 'alg', 'run', 'draw', 'ui')
 UI_MODULES = ('ui', 'draw', 'menu', 'menub', 'stepview', 'casevo')
 # Modules where '/' is banned (exact arithmetic; section 17.4). Parts are included by family.
 EXACT_MODULES = ('node', 'parse', 'run', 'rules', 'poly', 'norm', 'ident', 'factor', 'solve',
-                 'diff', 'series', 'integ', 'itab', 'integ2', 'integ3', 'forms', 'sums',
+                 'diff', 'grad', 'series', 'integ', 'itab', 'integ2', 'integ3', 'forms', 'sums',
                  'ode', 'sdiff', 'sint', 'salg')
 # Native modules device code may import (device-python section 4.2).
 NATIVE_MODULES = ('math', 'gc', 'sys', 'array', 'time', 'collections', 'random',

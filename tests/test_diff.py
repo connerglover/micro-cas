@@ -105,7 +105,7 @@ def test_nth_derivative_and_constant():
     assert deriv('sin(y)+7') == K.ZERO
 
 
-@pytest.mark.parametrize('order', ['-1', '21', '1/2', 'i', 'x'])
+@pytest.mark.parametrize('order', ['-1', '21', '1/2', 'i', '2*x'])
 def test_invalid_order(order):
     with pytest.raises(K.CasError):
         drive(R.MODS['diff'].g_diff((nd('x^2'), K.sym('x'), nd(order)), [0, None, 0, 0]))
@@ -152,7 +152,7 @@ def test_degree_mode_is_encoded_in_expression(text, point, expected):
 
 def test_gradient():
     args = (nd('x*y^2+sin(z)'), nd('[x,y,z]'))
-    result = drive(R.MODS['diff'].g_grad(args, [0, None, 0, 0]))
+    result = drive(R.need('grad').g_grad(args, [0, None, 0, 0]))
     assert K.N[result][0] == K.LST
     assert tuple(symbolic(i) for i in K.N[result][1:]) == tuple(
         symbolic(nd(s)) for s in ('y^2', '2*x*y', 'cos(z)'))
@@ -160,7 +160,7 @@ def test_gradient():
 
 def test_default_variable_and_gradient():
     assert drive(R.MODS['diff'].g_diff((nd('y^2'),), [0, None, 0, 0])) == nd('2*y')
-    result = drive(R.MODS['diff'].g_grad((nd('y+x^2'),), [0, None, 0, 0]))
+    result = drive(R.need('grad').g_grad((nd('y+x^2'),), [0, None, 0, 0]))
     assert K.N[result] == (K.LST, nd('2*x'), K.ONE)
 
 
@@ -174,7 +174,7 @@ def test_gradient_command_pipeline():
 
 
 def test_algorithm_gradient_seed():
-    result = drive(R.MODS['diff'].g_grad((nd('x^2*y+sin(z)'),), [0, None, 0, 0]))
+    result = drive(R.need('grad').g_grad((nd('x^2*y+sin(z)'),), [0, None, 0, 0]))
     assert K.N[result] == (K.LST, nd('2*x*y'), nd('x^2'), nd('cos(z)'))
 
 
@@ -206,7 +206,7 @@ def test_vector_derivative_preserves_constant_components():
 @pytest.mark.parametrize('variables', ['x', '[x,2]', '[x,x+1]'])
 def test_gradient_rejects_nonvariables(variables):
     with pytest.raises(K.CasError):
-        drive(R.MODS['diff'].g_grad((nd('x^2'), nd(variables)), [0, None, 0, 0]))
+        drive(R.need('grad').g_grad((nd('x^2'), nd(variables)), [0, None, 0, 0]))
 
 
 def test_module_fits_lazy_part():
