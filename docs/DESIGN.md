@@ -2426,6 +2426,7 @@ here.
   - `g_series` (L2) retries with order + 2, + 4, + 8 while the leading coefficient is zero (checked
     by `normal`).
   - `taylor(f, x=a, n)` defaults to `n = 5`. The output is the polynomial plus `BIGO((x-a)^(n+1))`.
+    It prints in ascending powers of `x-a`, the linear term included ([T1.7](notes/T1.7.md)).
 - **limit** (alg §3.3). `g_limit` tries these strategies in order, each in a scoped region; the
   first success wins:
   0. **Piecewise functions.** If f contains `floor`, `ceil`, `sign` or `abs` of an argument that

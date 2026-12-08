@@ -364,12 +364,13 @@ def mainv(e, ctx):                                              #@L 6
     return pickmv(e)
 
 
-def sorder(n, mv):                                              #@L 6
+def sorder(n, mv, h=0):                                         #@L 6
     # The display order of the terms of the sum n (12.3): a list of (t, k), with t a term id
     # (0 for the real constant, K.I for the imaginary part of a complex constant) and k its
     # coefficient id. Descending x_power, the constant last; a series (an O() term)
     # ascending, O() last. Ties: tkey (total degree, kind), then H, then the id. mv: the
-    # main variable; a sum free of it uses its own (pickmv): descending powers of y.
+    # main variable; a sum free of it uses its own (pickmv): descending powers of y. With
+    # h = x-a the powers of a series are those of h.
     N = K.N
     t = N[n]
     if not mv or K.free_of(n, mv):
@@ -378,6 +379,7 @@ def sorder(n, mv):                                              #@L 6
     for j in range(2, len(t), 2):
         if N[t[j]][0] == K.BIGO:
             sg = 1
+            mv = h or mv
     lst = []
     if t[1] != K.ZERO:                          # the constant: last, or first in a series
         c = N[t[1]]
@@ -457,10 +459,12 @@ def pdisp(n, k, c):                                             #@L 5
         tb = N[b]
         iv = 1 if w[0] <= K.FLT and not w[2] and w[1] < 0 else 0
         if tb[0] == K.ADD and w[0] == K.NUM and not w[2] and w[3] == 1:
-            o = sorder(b, c[1])
+            o = sorder(b, c[1], c[2])
             g = csgn(N[o[0][1]])
             if len(o) == 2 and g < 0 and csgn(N[o[1][1]]) > 0:
                 g = 1
+            if b == c[2] and c[4] == K.MONE:            # a series in x-pi: never pi-x
+                g = -1
             if g < 0:                                   # the displayed lead is negative
                 b = K.neg_(b)
                 tb = N[b]
@@ -615,7 +619,8 @@ def pdisp(n, k, c):                                             #@L 5
 def items(n, need, c):                                          #@L 4
     # The display sequence of node n: literal strings and (child id, need) pairs in display
     # order, wrapped in parentheses when the node's own precedence is below need. c is
-    # (deg, mainvar) from text. None: an integer over the str() size guard (6.1).
+    # (deg, mainvar, h, x, k) from text: h is 0, or the base x-a (k: ONE) or a-x (k: MONE) of
+    # the series remainder. None: an integer over the str() size guard (6.1).
     N = K.N
     t = N[n]
     op = t[0]
@@ -670,7 +675,16 @@ def items(n, need, c):                                          #@L 4
     elif op == K.CON:
         seq = [CNAME[t[1]]]
     elif op == K.ADD:
-        o = sorder(n, c[1])
+        a = b = 0
+        for j in range(2, len(t) if c[2] else 0, 2):
+            if t[j] == c[3]:
+                a = t[j + 1] if c[4] == K.ONE else K.neg_(t[j + 1])
+            if N[t[j]][0] == K.BIGO:
+                b = 1
+        if a and b:         # b*x in a series is b*(x-a), which add_ folds into the sum: one
+            b = K.add_([n, K.add_([c[2]], K.neg_(a))])          # term of a display-only sum
+            n = K.mk((N[b] if N[b][0] == K.ADD else (K.ADD, K.ZERO, b, K.ONE)) + (c[2], a))
+        o = sorder(n, c[1], c[2])
         ps = []
         for r in o:
             if r[0]:
@@ -743,7 +757,8 @@ def items(n, need, c):                                          #@L 4
             seq.append((t[j], Q_ARG))
         seq.append(')' if op == K.CALL else ']')
     elif op == K.BIGO:
-        seq = ['O(', (t[1], Q_ARG), ')']
+        a = K.neg_(t[1]) if t[1] == c[2] and c[4] == K.MONE else t[1]
+        seq = ['O(', (a, Q_ARG), ')']
     elif op == K.HOLD:                     # keep prime powers, negative ones below the bar
         m = N[t[1]]
         seq = []
@@ -803,6 +818,7 @@ def text(root, ctx):                                            #@L 3
     m0 = K.NN
     deg = 1 if ctx is not None and ctx[P.X_DEG] else 0
     new = {}
+    h = 0                                       # the base x-a of a series remainder, below
     for m in A.postorder(root):                 # the display pass: bottom-up (children
         u = N[m]                                # first, as FlowCE), through the constructors
         if deg and K.ASIN <= u[0] <= K.ATAN:
@@ -830,8 +846,18 @@ def text(root, ctx):                                            #@L 3
             x = A.rebuild(m, new)
             if x != m:
                 new[m] = x
+        if u[0] == K.BIGO:
+            h = N[new.get(m, m)][1]
+            if N[h][0] == K.MUL and len(N[h]) == 4:
+                h = N[h][2]
     root = new.get(root, root)
-    c = (deg, mainv(root, ctx))
+    c = (deg, mainv(root, ctx), 0, 0, 0)
+    if h and N[h][0] == K.ADD:                   # x-a or a-x: its variable and its sign
+        m = pickmv(h) if K.free_of(h, c[1]) else c[1]
+        u = N[h]
+        for j in range(2, len(u), 2):
+            if u[j] == m and (u[j + 1] == K.ONE or u[j + 1] == K.MONE):
+                c = c[:2] + (h, m, u[j + 1])
     s = None
     for z in (0, 1):
         t = N[root]
