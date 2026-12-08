@@ -239,9 +239,8 @@ ROOMS = {'input': 'CASIN', 'print': 'CASPR', 'layout': 'CASUX'}
 # unload before the computation starts. FRAG is the slack each load asks for.
 PACKCOST = (1.25, 512)
 ROOMCOST = (1.4, 512)
-# The menu pack: its catalog is data, which takes 1.7 times its bytecode, and an open menu needs about
-# 6 KB more. With PACKCOST alone opening a menu ran out of memory beside cached families (FASTBOOT.md).
-MENUMORE = 10240
+# The menu pack: its catalog is data, which takes 1.7 times its bytecode (menu.ROOM is for opening it).
+MENUMORE = 5120
 SHEDAT = 65536
 PACKFRAG = 2048
 
