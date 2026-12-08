@@ -473,6 +473,17 @@ P|d([x,y])|d*([x,y])
 P|2d(x^2,x)|2*d(x^2,x)
 P|xd(x^2,x)|x*d(x^2,x)
 P|d(f(x,y))|d*(f(x,y))
+# names before '(' (docs/notes/T1.3.md): never cut before a command
+P|nsolve(x,x)|nsolve(x,x)
+P|texpand(x)|texpand(x)
+P|xint(x,x)|xint(x,x)
+P|versin(x)|versin(x)
+P|xyzabs(x)|x*y*z*abs(x)
+P|pirsin(x)|pi*r*sin(x)
+P|ab(x+1)|a*b*(x+1)
+P|ab(x,1)|ab(x,1)
+P|re(x)|re(x)
+P|2x\|x=3y|2*x\|x=3*y
 
 @ casevo vars=d,ab,k funcs=myf,q
 # stored variables are VALUE, defined functions USERFN (DESIGN 7.3)

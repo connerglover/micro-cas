@@ -1048,7 +1048,7 @@ the layout engine uses them to map a caret (§13.8).
 |---|---|
 | `K_NUM` | `(p, q)` for an exact decimal-free number, or a float for a decimal |
 | `K_NAME` | the name |
-| `K_OP` | `+ - * / ^ = != < <= > >= =>` |
+| `K_OP` | `+ - * / ^ = != < <= > >= =>` and the substitution bar `\|` (§7.9) |
 | `K_LP`, `K_RP`, `K_LB`, `K_RB`, `K_COMMA` | brackets and separators |
 | `K_POST` | postfix `!` or `'` |
 
@@ -1107,6 +1107,10 @@ This is an exact port of cat §5.6.
 
 - **`im_cut`:** a fewest-pieces dynamic program over at most 32 letters. Greek names stay whole.
   There are at most 3 pieces, and ties go to the longest first piece.
+- **Before a `(`** (docs/notes/T1.3.md): no cut directly before a command name, no product of
+  three or more plain letters, and no product before an argument list with a comma. Such a name
+  stays whole, and `run.start` reports `Unknown function: name` unless it is another system's
+  name of a command (`fnint`, `nderiv`, `nsolve`, ...).
 - **The `lend`/`lcall` state machine:** the call letters are `f`, `g` and `h`, plus `y`, `y'`,
   `y''` and `u` on a line containing `desolve`. So `y'(0)=0` is the condition `CALL(y', 0) = 0`,
   not `y'*(0)`.
@@ -1329,6 +1333,10 @@ value stack of ids. It calls only constructors: `mul_`, `fn_` and `rel_` (L5), a
 4. A lone equation `lhs=rhs` with exactly one unknown symbol (not counting `pi`, `e`, `i` and `oo`)
    becomes `solve(lhs=rhs, unknown)`. The equation `x=(-x/2)^2` falls here.
 5. Otherwise, evaluate.
+
+   A substitution `E | x=2, y=3` (docs/notes/T1.3.md) is done before rule 4, on the tokens and
+   the RPN; only a `|` that meets a command's variable, or a command without a rule there,
+   reaches `g_eval`.
 6. `+C` flag: the input is a top-level `integrate(` or `int(` call with 1 or 2 arguments (FlowCE
    `is_antideriv`).
 
