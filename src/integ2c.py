@@ -116,14 +116,11 @@ def whole(f, x, a, b):                                          #@L 3
         # with x = m+y: the sum of C(n,j)*m^(n-j)*y^j, and I(j), the integral of
         # y^j*e^(-alpha*y^2) from 0, is (j-1)/(2*alpha)*I(j-2)
         mom = [K.mul_(K.HALF, [(K.mul_(K.TWO, [(K.PI, K.ONE), (h, K.ONE)]), K.HALF)]), h]
-        ts = []
-        k = 1
+        ts, k = [], 1
         for j in range(n + 1):
             if j > 1:
                 mom.append(K.mul_(K.num(j - 1), [(mom[j - 2], K.ONE), (h, K.ONE)]))
-            g = 0
-            for w in sides:
-                g += w ** j
+            g = (1 in sides) + (-1 in sides) * (-1) ** j
             if g and (m != K.ZERO or j == n):
                 z = [(mom[j], K.ONE)]
                 if j < n:
