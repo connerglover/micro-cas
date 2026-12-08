@@ -208,7 +208,12 @@ def test_catalog_rows_and_argument_help():
         seen.add(case)                              # the first word of a case is the menu's
         row = by[name + '(']
         assert len(row) == 5 and row[3].startswith(name + '(') and ans(row[3]), row
-        assert ';' + name + ':' in D.ARGS and U.arghelp(name, 0, 1) == 'Argument (required)'
-    assert len(seen) == 12 and U.arghelp('round', 1, 2) == 'Argument (optional)'
-    assert U.arghelp('gcd', 2, 3) == 'Argument (optional)'
+        hint = U.arghelp(name, 0, 1)
+        assert ';' + name + ':' in D.ARGS and hint.endswith(' (required)') and 'Argument' not in hint
+    assert len(seen) == 12 and U.arghelp('round', 1, 2) == 'Decimals (empty: 0)'
+    assert U.arghelp('gcd', 2, 3) == 'Integer (optional)'
+    assert U.arghelp('nCr', 0, 2) == 'Number of items n (required)'
+    assert U.arghelp('nPr', 1, 2) == 'Number chosen k (required)'
+    assert U.arghelp('max', 1, 2) == 'Real number (required)'
+    assert U.arghelp('arg', 0, 1) == 'Number, e.g. 3+4i (required)'
     assert U.tidy('round(x,)') == 'round(x)'

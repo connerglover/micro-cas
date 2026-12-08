@@ -1,9 +1,9 @@
 # Install MicroCAS on the TI-84 EVO
 
-This guide is for **MicroCAS 1.2.0** (package format `packs-v1`). The easiest way to
+This guide is for **MicroCAS 1.3.0** (package format `packs-v1`). The easiest way to
 install it is the browser installer at <https://cas.connerglover.com>. The same
 package is a ZIP for manual transfer: the site calls it `microcas-calculator.zip`,
-and on a Release it is `microcas-v1.2.0.zip`. Releases before 1.0.2 were named cas-evo
+and on a Release it is `microcas-v1.3.0.zip`. Releases before 1.0.2 were named cas-evo
 (`cas-evo-calculator.zip`, `cas-evo-<tag>.zip`); they are the same program.
 The package preserves all v1 features with **32 compiled library packs in archive**
 (`CAS*.8mp2`) and **one launcher in RAM** (`CAS.8xpy2`): 33 files, well below the 3.5 MB storage allowance. `archive.json` in the ZIP

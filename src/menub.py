@@ -19,7 +19,7 @@ def entries(cat, tab, prefix):                                 #@L 3
                 hit = True
         if hit and row[0].lower().startswith(prefix):
             out.append(row)
-        elif hit and row[1].startswith(prefix):
+        elif hit and row[1].lower().startswith(prefix):      # ncr: nCr(
             more.append(row)
     if tab == 4:
         for rows in (out, more):
