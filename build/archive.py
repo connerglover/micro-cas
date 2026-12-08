@@ -61,7 +61,7 @@ def compile_archive(package, output, compiler, lines=False):
                 target = output / (module + '.mpy')
                 subprocess.run([str(compiler), '-mcache-lookup-bc', '-msmall-int-bits=31'] +
                                ([] if lines else OPT) +
-                               ['-s', name, '-o', str(target), str(source_dir / name)], check=True)
+                               ['-s', module, '-o', str(target), str(source_dir / name)], check=True)
                 data = target.read_bytes()
                 if data[:4] != HEADER:
                     raise ValueError('wrong EVO bytecode ABI: ' + target.name)
