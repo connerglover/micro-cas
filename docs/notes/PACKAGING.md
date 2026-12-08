@@ -168,9 +168,9 @@ heap remain device checks.
 MicroPython v1.12 at `1f371947309c5ea6023b6d9065415697cbc75578` compiles the
 packs with `-mcache-lookup-bc -msmall-int-bits=31 -O3`; the required header is
 `4d05031f` (MPY v5.3, 31-bit small ints). `-O3` drops the line-number tables,
-which a loaded pack keeps in the heap: the resident engine (CASK1, CASK2 and
-CASALG) holds 79,040 bytes instead of 82,896 (native 32-bit measurement of
-1.2.0). It also removes `assert` and `__debug__` code, which `src/` must not
+which a loaded pack keeps in the heap: importing CASK1, CASK2 and CASALG of
+1.2.0 takes 77,216 bytes instead of 80,848, and the 30 files shrink from 229,582
+to 216,145 bytes (native 32-bit). It also removes `assert` and `__debug__` code, which `src/` must not
 use (`tests/test_build.py`). `build/release.py` sizes the packs with the same
 flag, so the loader's `COST` and `ROOM` estimates describe the shipped packs. The builder rejects another ABI. A
 newer `mpy-cross` is not interchangeable with the EVO compiler. Renaming `.py`
