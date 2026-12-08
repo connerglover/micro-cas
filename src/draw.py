@@ -42,7 +42,7 @@ ARGS = (';simplify:11C;expand:11D;factor:11EF;solve:12GH;together:11I;partfrac:1
         'gcd:22A*;lcm:22A*;mod:22AA;nCr:22AA;nPr:22AA;min:22A*;max:22A*;round:12AA;re:11A;im:11A;'
         'conj:11A;arg:11A;'
         'tangent:33vFY;tangent#2:22vU;csquare:113F;quo:2245F;rem:2245F;')
-MPREC = {'=>': 1, ':=': 1, '=': 3, '!=': 3, '<': 3, '<=': 3, '>': 3, '>=': 3, '+': 4, '-': 4,
+MPREC = {'=>': 1, ':=': 1, '|': 2, '=': 3, '!=': 3, '<': 3, '<=': 3, '>': 3, '>=': 3, '+': 4, '-': 4,
          '*': 5, '/': 5, '^': 7}
 # parse.FNT: the functions the engine cuts out of a longer name (ysin( is y*sin(, kln( k*ln()
 MFNT = ('asinh', 'acosh', 'atanh', 'log10', 'sinh', 'cosh', 'tanh', 'asin', 'acos', 'atan',
@@ -486,8 +486,8 @@ def mcall(s, i, j):                                            #@L 6
     """Where the call name starts in the name s[i:j] right before a '(' at j, as the engine
     reads it (parse.iscall, ti_rewrite, ti_implicit): -1 for a product (one letter but f, g, h:
     x(x+1) is x*(x+1); pi(2)); a later index when the letters before a function the engine
-    cuts out are a product (ysin( is y*sin(, xsqrt( x*sqrt(; before surd and the template
-    commands at most two letters); else i."""
+    cuts out are a product (ysin( is y*sin(, xsqrt( x*sqrt(, pirsin( pi*r*sin(; without pi or
+    theta at most three letters; arcsin( and versin( are one name); else i."""
     if j - i == 1:
         return i if s[i] in 'fgh' else -1
     nm = s[i:j]
@@ -499,7 +499,9 @@ def mcall(s, i, j):                                            #@L 6
                 return i                # sinsin( stays whole (parse.fnpre)
         for k in range(1, j - i - 1):
             t = nm[k:]
-            if t in MFNT or k <= 2 and t in TPL:
+            if (t in MFNT or t == 'surd') and (
+                    k < 3 or k == 3 and nm[:3] not in 'arc Arc ver' or 'pi' in nm[:k] or
+                    'theta' in nm[:k]):
                 return i + k
     return i
 
@@ -570,7 +572,7 @@ def mlex(s):                                                   #@L 4
         elif j < n and (s[j] == '=' and c in '<>!:' or c == '=' and s[j] == '>'):
             j += 1
             k = 'o'
-        elif c in '+-*/^=<>':
+        elif c in '+-*/^=<>|':
             k = 'o'
         elif c == '!' or c == "'":
             k = '!'

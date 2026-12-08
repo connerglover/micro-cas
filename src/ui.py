@@ -375,7 +375,7 @@ def tidy(s, back=0):                                           #@L 3
                     num = False
             if not (num or not sign and b == a + 2 and s[a + 1].isalpha()):
                 continue
-            if sign and c and c not in '+-,)=<>':
+            if sign and c and c not in '+-,)=<>|':
                 continue
             if a and (s[a - 1].isalpha() or s[a - 1].isdigit() or s[a - 1] == '.'):
                 continue
@@ -439,9 +439,9 @@ def empty_slot():                                              #@L 3
             return i + 1                    # an empty group: 2*()
         i = s.find('()', i + 2)
     for i in range(1, len(s)):              # an operator before an autoclosed closer: sin(2+)
-        if s[i] in ')]}' and s[i-1] in '+-*/^=<>' and i not in ok:
+        if s[i] in ')]}' and s[i-1] in '+-*/^=<>|' and i not in ok:
             return i
-    if s and s[-1] in '+-*/^,(=':
+    if s and s[-1] in '+-*/^,(=|':
         return len(s)
     return -1
 
@@ -676,7 +676,7 @@ def keep(os, oe, u):                                           #@L 4
             depth += 1
         elif c in ')]}':
             depth -= 1
-        elif not depth and c in '+-*/^=<>,:':
+        elif not depth and c in '+-*/^=<>,:|':
             op = True
     if not op:
         return False

@@ -125,6 +125,43 @@ def subst(e, x, v):                                             #@L 3
     return new.get(e, e)
 
 
+def given(e, b=0, cmds=None):                                   #@L 3
+    # e|[x, v, ...] (parse.putin): the arguments of the subst call that does it, (a list of e
+    # and the u of its sign(u), ids, values). Refused when x is bound: in an unevaluated command,
+    # diff(g(x),x) or integrate(x^x,x). A remainder O(...) that depends on x is dropped, so the
+    # Taylor polynomial is evaluated. With b = 0: the value from that call's result e; it is
+    # refused where a u is 0, because sign(x), the derivative of abs(x), has no value at 0 there.
+    if not b:
+        t = K.N[e]
+        for j in range(2, len(t)):
+            if t[j] == K.ZERO:
+                raise K.CasError('Cannot substitute here')
+        return t[1]
+    c = K.N[b]
+    xs = []
+    vs = []
+    for j in range(1, len(c), 2):
+        xs.append(c[j])
+        vs.append(c[j + 1])
+    us = [K.LST, e]
+    for n in postorder(e):
+        t = K.N[n]
+        if t[0] != K.CALL and t[0] != K.BIGO and t[0] != K.SIGN:
+            continue
+        for j in range(1, len(c), 2):
+            if K.free_of(n, c[j]):
+                continue
+            if t[0] == K.SIGN:
+                us.append(t[1])
+            elif t[0] == K.BIGO:
+                xs.append(n)
+                vs.append(K.ZERO)
+            elif K.N[t[1]][1] in cmds:
+                raise K.CasError('Cannot substitute here')
+            break
+    return K.mk(tuple(us)), tuple(xs), tuple(vs)
+
+
 # -- shape predicates (alg 1.3) ------------------------------------------------------------------
 
 def pco(e, x, n):                                               #@L 6

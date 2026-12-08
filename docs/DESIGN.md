@@ -1049,7 +1049,7 @@ the layout engine uses them to map a caret (§13.8).
 |---|---|
 | `K_NUM` | `(p, q)` for an exact decimal-free number, or a float for a decimal |
 | `K_NAME` | the name |
-| `K_OP` | `+ - * / ^ = != < <= > >= =>` |
+| `K_OP` | `+ - * / ^ = != < <= > >= =>` and the substitution bar `\|` (§7.9) |
 | `K_LP`, `K_RP`, `K_LB`, `K_RB`, `K_COMMA` | brackets and separators |
 | `K_POST` | postfix `!` or `'` |
 
@@ -1108,6 +1108,10 @@ This is an exact port of cat §5.6.
 
 - **`im_cut`:** a fewest-pieces dynamic program over at most 32 letters. Greek names stay whole.
   There are at most 3 pieces, and ties go to the longest first piece.
+- **Before a `(`** (docs/notes/T1.3.md): no cut directly before a command name, no product of
+  three or more plain letters, and no product before an argument list with a comma. Such a name
+  stays whole, and `run.start` reports `Unknown function: name` unless it is another system's
+  name of a command (`fnint`, `nderiv`, `nsolve`, ...).
 - **The `lend`/`lcall` state machine:** the call letters are `f`, `g` and `h`, plus `y`, `y'`,
   `y''` and `u` on a line containing `desolve`. So `y'(0)=0` is the condition `CALL(y', 0) = 0`,
   not `y'*(0)`.
@@ -1331,6 +1335,10 @@ value stack of ids. It calls only constructors: `mul_`, `fn_` and `rel_` (L5), a
 4. A lone equation `lhs=rhs` with exactly one unknown symbol (not counting `pi`, `e`, `i` and `oo`)
    becomes `solve(lhs=rhs, unknown)`. The equation `x=(-x/2)^2` falls here.
 5. Otherwise, evaluate.
+
+   A substitution `E | x=2, y=3` (docs/notes/T1.3.md) is done before rule 4, on the tokens and
+   the RPN; only a `|` that meets a command's variable, or a command without a rule there,
+   reaches `g_eval`.
 6. `+C` flag: the input is a top-level `integrate(` or `int(` call with 1 or 2 arguments (FlowCE
    `is_antideriv`).
 
@@ -2337,7 +2345,7 @@ here.
 | sums and series | T3 | CVSUM | `g_sum` | closed forms + tests | known-series table | partial sums | 1,000 direct terms | ≈ / the `DIVG` sentinel |
 | Riemann sums | T3 | CVSUM | `g_riemann` | loop or symbolic sum + limit | – | equals ∫ in the limit | – | numeric table |
 | ODEs | T3 | CVODE | `g_desolve` | classifier | RHS shapes | substitute into the ODE | order <= 2 | `no closed form found` |
-| gradient | T3 | CVDIFF | `g_grad` | list of partials | – | SymPy | – | – |
+| gradient | T3 | CVGRAD | `g_grad` | list of partials | – | SymPy | – | – |
 | multiple integrals | T3 | CVDEF | nested `integrate` | inner first | – | Gauss-Legendre product | – | ≈ |
 | polar/parametric area, arc length | T3 | macros -> CVDEF | `polararea`, `paramarea`, `arclen` | build the integrand, then definite | macros | quadrature | – | ≈ |
 
@@ -2399,7 +2407,7 @@ here.
        `n·(highest power)` over the kernels is at most 6 (tan, cot, sec and csc count twice): larger
        ones, such as `tan(2x)+tan(3x) = 1`, ran out of memory on a heap of 173,360 bytes. Every root of the
        equation is a root of the new one. The result is used only when no step of its solution
-       was numeric (`SEARCH`: 1 `nsolve`, 2 `nroots`) and, for logarithms, every argument is
+       was numeric (`SEARCH` bits 1, 8, 16: `nsolve`, unproved, `nroots`) and, for logarithms, every argument is
        provably positive at every root (a root with a negative one is dropped); otherwise the search of step 8 runs on the
        original, so an exact root is always derived and never a rounded decimal.
   8. Otherwise numeric, labelled ≈.
@@ -2428,7 +2436,7 @@ here.
   4. The answer is TRUE, the empty list, or the maximal runs: `x<2 or x>3`, `1<=x<5`, `x=1`.
 
   Refused with `Cannot solve`, since the root list is not proved complete or the answer depends on
-  more than x: a numeric search (`solved.SEARCH`, also set for polynomials of degree 3 and up with
+  more than x: a numeric search or a list of one period (`solved.SEARCH & 15`, also set for polynomials of degree 3 and up with
   irrational coefficients, or when Sturm's count of the real roots does not match the decimal
   list), trigonometric, step and unknown functions, a second symbol, `x^x`, `(-2)^x`. An
   irreducible polynomial of degree 3 and up with integer coefficients has decimal endpoints, as
@@ -3091,7 +3099,7 @@ CMDS = {
     'sum':       ('sum', 'g_sum', 2, 4, 0, ()),
     'riemann':   ('sum', 'g_riemann', 5, 6, 0, ()),
     'desolve':   ('ode', 'g_desolve', 1, 3, 0, ()),
-    'grad':      ('diff', 'g_grad', 1, 2, 0, ()),
+    'grad':      ('grad', 'g_grad', 1, 2, 0, ()),
 }
 ALIAS = {'int': 'integrate', 'd': 'diff', 'deriv': 'diff', 'lim': 'limit',
          'series': 'taylor', 'ratnormal': 'together', 'dsolve': 'desolve',

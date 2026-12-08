@@ -6,7 +6,7 @@ import ui as U
 import draw as D
 
 TABS = ('algebra', 'calculus', 'trig', 'more', 'all')
-TEST = ('=', '!=', '<', '<=', '>', '>=', '!')
+TEST = ('=', '!=', '<', '<=', '>', '>=', '!', '|')
 PAGE = 6
 TOP = 22            # first list row; rows are 17 px apart (one 15-row text cell and a gap)
 NOTE = 128          # the selected row's explanation: up to 3 lines
@@ -69,7 +69,8 @@ def open(kind, line='', cur=0, command=''):                     #@L 2
             notes = D.wrap('Loaded: ' + ', '.join(R.LOADED), 31)
         elif kind == 'test':
             for j in range(len(TEST)):
-                D.text(('>' if j == selected else ' ') + str(j+1) + ' ' + TEST[j], 5, TOP + 17*j)
+                D.text(('>' if j == selected else ' ') + str(j+1) + ' ' + TEST[j] +
+                       ('   x^2|x=3' if j == 7 else ''), 5, TOP + 17*j)
         elif kind == 'help':
             if helpentry is not None:
                 D.text(helpentry[0][:31], 5, TOP)

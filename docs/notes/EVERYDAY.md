@@ -50,3 +50,7 @@ real value of its symbols (`sqrt(x)`, `ln(x)`, `f(x)`) is refused: `re needs the
 Left out: the infix `5 nCr 2` (the app reads key codes, so no TI token reaches the parser), gcd of
 polynomials, `sin` and the other functions of a non-real argument inside `re` and `im`, and lists as
 the argument of the one-argument functions.
+
+A word of `parse.EV` is not cut out of a longer name, as `sin` is: `xgcd(4,6)`, `dim(2)`, `are(x)`
+and `fmin(...)` are unknown functions, not `x*gcd(4,6)`, `d*im(2)` or `f*min(...)`. `Re(`, `Im(` and
+`GCD(` are read in any letter case, like the names of commands.

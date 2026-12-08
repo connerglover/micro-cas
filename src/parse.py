@@ -16,7 +16,7 @@ import alg as A
 # token kinds (DESIGN 7.2)
 K_NUM = 0           # value (p, 1) for an integer, a float for a decimal (D8)
 K_NAME = 1          # value: the name ('pi' for the pi glyph, 'theta' for the theta glyph)
-K_OP = 2            # + - * / ^ = != < <= > >= => :=
+K_OP = 2            # + - * / ^ = != < <= > >= => := |
 K_LP = 3            # (
 K_RP = 4            # )
 K_LB = 5            # [ or {
@@ -77,13 +77,13 @@ GREEK = {'alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta', 'theta', '
 CALL1 = ('f', 'g', 'h')                 # call letters (DESIGN 7.5)
 
 # -- rpn tables (DESIGN 7.7) --------------------------------------------------------------------
-PREC = {'=>': 1, ':=': 1, ' or ': 2, '=': 3, '!=': 3, '<': 3, '<=': 3, '>': 3, '>=': 3,
-        '+': 4, '-': 4, '*': 5, '/': 5, 'neg': 6, '^': 7}
+PREC = {'=>': 1, ':=': 1, '|': 2, ' or ': 2, '=': 3, '!=': 3, '<': 3, '<=': 3, '>': 3,
+        '>=': 3, '+': 4, '-': 4, '*': 5, '/': 5, 'neg': 6, '^': 7}
 PAIR = {'(': ')', '[': ']', '{': '}'}
 OP2 = ('!=', '<=', '>=', '=>', ':=')
-CH1 = "+-*/^=<>()[]{},!'"              # the one-character tokens, and their kinds
-CHK = (K_OP, K_OP, K_OP, K_OP, K_OP, K_OP, K_OP, K_OP, K_LP, K_RP, K_LB, K_RB, K_LB, K_RB,
-       K_COMMA, K_POST, K_POST)
+CH1 = "|+-*/^=<>()[]{},!'"             # the one-character tokens, and their kinds
+CHK = (K_OP, K_OP, K_OP, K_OP, K_OP, K_OP, K_OP, K_OP, K_OP, K_LP, K_RP, K_LB, K_RB, K_LB,
+       K_RB, K_COMMA, K_POST, K_POST)
 
 # -- builder tables (DESIGN 7.6, 7.8, 9.2) --------------------------------------------------------
 # ctx, the evaluation context: the list [deg, mainvar, approx, inert]. g_eval sets X_APPROX when
@@ -426,7 +426,13 @@ def ti_rewrite(toks):                                           #@L 6
         rest = None
         if f == 0:
             # rule 1: letters times a function in one name (xsinx, 2xlnx)
-            if c == C_UNK and fi < L and not (nx and nx[0] == K_OP and nx[1] == ':='):
+            # before a '(' only a whole function after at most three letters, or after a product
+            # with a known value in it: 2pirsin(x), but texpand(x) and versin(x) stay whole
+            if c == C_UNK and fi < L and not (nx and nx[0] == K_OP and nx[1] == ':=') and \
+                    not (p + 1 < n and w[p + 1][0] == K_LP and (
+                        v[fi:] not in FNAMES and classify(v[fi:]) != C_UFN or
+                        (fi > 3 or fi == 3 and v[:3] in 'arc Arc ver') and 'pi' not in v[:fi] and 'theta' not in v[:fi] and
+                        classify(v[:fi]) != C_VAL)):
                 a, b = cutname(t, fi)
                 out.append(a)
                 out.append((K_OP, '*', a[3], a[3], F_IMPL))
@@ -624,7 +630,8 @@ def ti_implicit(toks, cut=1):                                   #@L 6
                     break
         if ok:
             # im_cut: the fewest pieces; a piece is a letter, a VALUE name, or (last, before
-            # '(') a FUNCTION or USERFN name; ties go to the longest first piece
+            # '(') a USERFN name or a FUNCTION that is not a command (nsolve( is no n*solve();
+            # ties go to the longest first piece
             cnt = [0] * (L + 1)
             nxt = [0] * (L + 1)
             a = L - 1
@@ -640,7 +647,8 @@ def ti_implicit(toks, cut=1):                                   #@L 6
                             if sub != 'oo' and sub != 'inf':
                                 tc = classify(sub)
                                 good = tc == C_VAL or paren and b == L and \
-                                    (tc == C_FN or tc == C_UFN)
+                                    (tc == C_UFN or tc == C_FN and sub in FNAMES and
+                                     sub not in ('approx', 'evalf', 'purge'))
                         if good:
                             best = cnt[b] + 1
                             bn = b
@@ -648,8 +656,17 @@ def ti_implicit(toks, cut=1):                                   #@L 6
                 cnt[a] = best
                 nxt[a] = bn
                 a -= 1
-            if cnt[0] > 3 or cnt[0] == L and paren and L > 2:
+            # never a product: three or more plain letters before a '(', re( and im( (Re, Im), and any
+            # letters but d (D9) before an argument list with a comma, cr(5,2). (Strings of over
+            # 10 characters: a shorter one costs an interned name)
+            if cnt[0] > 3 or paren and cnt[0] == L and (L > 2 or v in 're im Re Im'):
                 ok = 0
+            elif paren:
+                a = 0
+                while nxt[a] < L:
+                    a = nxt[a]
+                if v[a:] != 'd' and classify(v[a:]) < C_FN and iscall('d', C_UNK, 0, w, q):
+                    ok = 0
         if ok:
             s0 = t[2]
             a = 0
@@ -854,6 +871,209 @@ def tokens(text, ctxt=1):                                       #@L 3
     return t
 
 
+def hides(v, hid):                                              #@L 6
+    for h in hid:
+        if v in h[0]:
+            return True
+    return False
+
+
+def bars(toks):                                                 #@L 6
+    """Substitutions (docs/notes/T1.3.md): E | x=2, y=3 becomes (E)|[x,(2),y,(3)], in every
+    bracket. A condition ends at the next '|', at a comma or at its bracket; after a comma comes
+    the next condition, except in a call or a list, where the comma ends the argument. The '('
+    of E carries the names as its flags: expand_names leaves their stored values out of E. The
+    names and the '|' get the flag F_IMPL, so a second pass changes nothing."""
+    out = []
+    st = [[0, 0, -1, []]]               # per bracket: start of E, a call or list, start of the
+    pc = 0                              # condition (-1: none yet), names
+    for t in list(toks) + [None]:
+        k = K_RP if t is None else t[0]
+        bar = k == K_OP and t[1] == '|' and not t[4]
+        fr = st[-1]
+        if not (bar or k == K_COMMA or k == K_RP or k == K_RB):
+            out.append(t)
+            if k == K_LP or k == K_LB:
+                st.append([len(out), k == K_LB or pc, -1, []])
+            pc = k == K_NAME and t[4] & F_CALL
+            continue
+        pc = 0
+        c = fr[2]
+        more = bar or k == K_COMMA and c >= 0 and not fr[1]
+        if c >= 0:                      # the end of a condition: name = value
+            u = out[c:]
+            if len(u) > 3 and u[0][0] == K_LP and u[2][0] == K_RP:
+                u = [u[1]] + u[3:]      # (x)=2, from a definition's or a template's argument
+            for v in u:
+                if v[1] == ' or ':
+                    u = ()
+            if len(u) < 3 or u[0][0] != K_NAME or u[0][4] or u[1][1] != '=' or \
+                    u[0][1] in fr[3] or u[0][1] in CONSTS or classify(u[0][1]) > C_VAL:
+                raise K.CasError('Use | name=value')
+            v = u[0]
+            s = v[2]
+            e = u[-1][3]
+            fr[3].append(v[1])
+            out[c:] = [(K_NAME, v[1], s, v[3], F_IMPL), (K_COMMA, ',', s, s, 0),
+                       (K_LP, '(', s, s, 0)] + u[2:] + [(K_RP, ')', e, e, 0)]
+            if more:
+                out.append((K_COMMA, ',', e, e, 0))
+            else:
+                out.append((K_RB, ']', e, e, 0))
+                c = fr[0]
+                out[c] = (K_LP, '(', out[c][2], out[c][3], tuple(fr[3]))
+                fr[2] = -1
+                fr[3] = []
+        elif bar:
+            s = t[2]
+            if len(out) == fr[0]:
+                raise K.CasError('Missing operand', s)
+            e = out[fr[0]][2]
+            out.insert(fr[0], (K_LP, '(', e, e, 0))
+            out.append((K_RP, ')', s, s, 0))
+            out.append((K_OP, '|', s, t[3], F_IMPL))
+            out.append((K_LB, '[', s, s, 0))
+        if more:
+            fr[2] = len(out)
+            continue
+        if t is None:
+            return out
+        out.append(t)
+        if k != K_COMMA:
+            if len(st) > 1:             # (an extra closer: rpn reports it)
+                st.pop()
+        elif fr[1]:
+            fr[0] = len(out)
+
+
+def putin(code):                                                #@L 6
+    """The RPN with its substitutions done where no command takes part: in (E)|[x,(v),...] the
+    code of v takes the place of every x of E, so sqrt(x^2)|x=i is sqrt(i^2) and x/x|x=0 is
+    undefined. The same for a parameter of the commands named below: sum(r^k,k,0,oo)|r=2 must not
+    put 2 into 1/(1-r). Where E or v has another command, or the substitution meets a command's
+    variable (the names in its second argument, kept as item 4 of the call), the '|' stays, and
+    g_eval substitutes into the value of E. Refused there: the derivative of a step function,
+    which is 0 between its steps, and a number for a parameter of a definite integral, tangent,
+    quo or rem, whose value in a need not hold for it (only a limit of integration inside a
+    derivative may take one: the fundamental theorem), or for the order of a derivative.
+    The variables of diff are its second argument and the later ones that its function holds
+    (the others are orders: diff(x^5,x,n)|n=2), and every name of an equation."""
+    S = SESS
+    out = []
+    st = []                             # where the code of each operand starts
+    ls = st                             # ... and of each item of the last list
+    for it in code:
+        k = it[0]
+        n = it[1]
+        if k == 'n' or k == 's':
+            st.append(len(out))
+        elif k == 'o' and n == '|':
+            b = st.pop()
+            a = st[-1]
+            cmd = 0
+            step = 0
+            bn = ()                     # the variables of the commands of E
+            dn = ()                     # ... and of its derivatives
+            fr = []                     # the parameters of its definite integrals
+            for j in range(a, len(out)):
+                u = out[j]
+                if u[0] == 'F':
+                    f = S.ALIAS.get(u[1], u[1])
+                    d = f in ('diff', 'grad', 'div', 'curl')
+                    if f == 'floor' or f == 'ceil' or f == 'sign':
+                        step = 1
+                    elif j < b and len(u) > 4:
+                        bn += u[4]
+                        if d:
+                            dn += u[4]
+                        if f == 'diff':
+                            e = fr
+                            fr = []
+                            for c in e:
+                                if c[0] < j - u[6] or c[2]:
+                                    fr.append(c)
+                        for c in u[5]:
+                            if c[0] not in u[4]:
+                                fr.append((j,) + c)
+                    elif f in S.CMDS:
+                        cmd |= 1 + d
+                elif j >= b and u[0] == 's' and u[1] in bn:
+                    cmd |= 1 + (u[1] in dn)
+            if cmd > 1 and step:
+                raise K.CasError('Cannot substitute here')
+            ls.append(len(out) - 1)
+            if cmd and fr:
+                for j in range(0, len(ls) - 1, 2):
+                    step = 1            # the value is a number, as far as the code shows
+                    for u in out[ls[j + 1]:ls[j + 2]]:
+                        if u[0] == 's' and u[1] not in CONSTS:
+                            step = 0
+                        elif u[0] == 'F' and S.ALIAS.get(u[1], u[1]) in S.CMDS:
+                            step = 1
+                    for c in fr:
+                        if step and c[1] == out[ls[j]][1]:
+                            raise K.CasError('Cannot substitute here')
+            if not cmd:
+                new = {}
+                for j in range(0, len(ls) - 1, 2):
+                    new[out[ls[j]][1]] = out[ls[j + 1]:ls[j + 2]]
+                e = out[a:b - 1 if out[b - 1][0] == 'P' else b]
+                del out[a:]
+                for u in e:
+                    if u[0] == 's' and u[1] in new:
+                        out.extend(new[u[1]])
+                        continue
+                    if len(u) > 5:      # the parameters of a put-in value, for an outer '|'
+                        for c in list(u[5]):
+                            for v in new.get(c[0], ()):
+                                if v[0] == 's':
+                                    u[5].append((v[1], c[1]))
+                    out.append(u)
+                continue
+        elif k == 'o':
+            if n != 'neg' and n != '!' and n != "'":
+                st.pop()
+        elif k != 'P':
+            n = len(st) - (it[2] if k == 'F' else n)
+            if k == 'L':
+                ls = st[n:]
+            elif it[1] in ('dot', 'cross', 'norm') or it[2] == (2 if it[1] in ('quo', 'rem') else 1) \
+                    and it[1] in ('simplify', 'expand', 'together', 'quo', 'rem'):
+                it += ((), ())
+            elif it[2] > 1 and S.ALIAS.get(it[1], it[1]) in (
+                    'integrate', 'sum', 'limit', 'solve', 'diff', 'tangent', 'csquare', 'quo',
+                    'rem', 'grad', 'div', 'curl'):
+                f = S.ALIAS.get(it[1], it[1])
+                bn = ()
+                fr = []                 # (name, in the integrand)
+                e = ()                  # the names of the first argument
+                for j in range(st[n], len(out)):
+                    u = out[j][1]
+                    a = j < st[n + 1]
+                    if a and f == 'diff' and u == '=':
+                        bn = e          # an implicit derivative: y depends on x
+                    if out[j][0] != 's':
+                        continue
+                    if a:
+                        e += (u,)
+                        a = 0
+                    elif it[2] > 2 and j >= st[n + 2]:
+                        a = f in ('quo', 'rem') or f == 'diff' and u in e   # diff(f,x,y,2), or
+                    else:                                                   # the order n
+                        a = f not in ('quo', 'rem') and not (bn and it[2] == 2 and out[-1][1] == '=')
+                    if a:
+                        bn += (u,)      # (limit(f,x=a): x only)
+                    if it[2] == 4 and f == 'integrate' or f in ('tangent', 'quo', 'rem') or (
+                            f == 'diff' and u not in e and not a):
+                        fr.append((u, j < st[n + 1] or f != 'integrate'))
+                it += (bn, fr, len(out) - st[n])
+            del st[n + 1:]
+            if n == len(st):
+                st.append(len(out))     # f() or []
+        out.append(it)
+    return out
+
+
 def expand_names(toks):                                         #@L 5
     """Stage 6 (DESIGN 7.6), one loop over a work list:
     1. sum( and riemann( whose second argument is the bare letter i: every name i in the call
@@ -862,7 +1082,8 @@ def expand_names(toks):                                         #@L 5
     3. a user function call f(a1, ...) (SESS.FUNCS[f] = (params, body text)) becomes
        ( body ), with each parameter name replaced by (ai);
     4. a macro call (SESS.MACROS[m] = (min, max, template with #1 .. #9)) likewise; a template
-       None takes AMAC[m][count - min].
+       None takes AMAC[m][count - min]. nderiv(f,x,a), the derivative at a point, is a template
+       too. A name that a substitution gives a value (bars) is not expanded inside it.
     A splice goes back on the work list, so names inside it expand too. At most MAXEXP
     expansions and MAXDEF nested ones (M_DEEP). Never expanded: the name after '=>', a name
     before ':=', and the arguments of purge(...). Spliced tokens take the offsets of the name
@@ -871,24 +1092,30 @@ def expand_names(toks):                                         #@L 5
     VS = NOSES if S is None else S.VARS
     FS = NOSES if S is None else S.FUNCS
     MS = NOSES if S is None else S.MACROS
-    w = list(toks)
+    ND = 'nderiv(diff(#1,#2)|#2=#3'     # not an identifier: no name for the calculator's pool
+    w = bars(toks)
     out = []
+    hid = []                            # per open substitution: its names, the tokens left after
     ends = []                           # per open expansion: the tokens left after it
     cnt = 0
     p = 0
     while p < len(w):
         while ends and len(w) - p <= ends[-1]:
             ends.pop()
+        while hid and len(w) - p <= hid[-1][1]:
+            hid.pop()
         t = w[p]
         q = p + 1
         if t[0] != K_NAME:
+            if t[0] == K_LP and t[4]:
+                hid.append((t[4], len(w) - mclose(w, p)))
             out.append(t)
             p = q
             continue
         v = t[1]
         seg = None
         if t[4] & F_CALL and (v == 'purge' or v == 'sum' or v == 'riemann' or v in FS or
-                              v in MS):
+                              v in MS or ND.startswith(v + '(')):
             m = mclose(w, q)
             if v == 'purge':            # names to forget, never their values
                 while p <= m and p < len(w):
@@ -948,8 +1175,8 @@ def expand_names(toks):                                         #@L 5
                         seg.extend(args[j])
                         seg.append((K_RP, ')', t[2], t[3], 0))
                 q = m + 1
-            elif v in MS:
-                lo, hi, tx = MS[v]
+            else:
+                lo, hi, tx = MS[v] if v in MS else (3, 4, ND[7:])   # (4: the step of nDeriv)
                 if n < lo or n > hi:
                     raise K.CasError(M_ARGS)
                 if tx is None:
@@ -969,7 +1196,7 @@ def expand_names(toks):                                         #@L 5
                     for u in lex(s):
                         seg.append((u[0], u[1], t[2], t[3], u[4]))
                 q = m + 1
-        elif v in VS and not t[4] & F_CALL and not (out and out[-1][0] == K_OP and
+        elif v in VS and not t[4] and not hides(v, hid) and not (out and out[-1][0] == K_OP and
                                                      out[-1][1] == '=>') and \
                 not (q < len(w) and w[q][0] == K_OP and w[q][1] == ':='):
             seg = []
@@ -983,6 +1210,7 @@ def expand_names(toks):                                         #@L 5
         if cnt > MAXEXP or len(ends) >= MAXDEF:
             raise K.CasError(M_DEEP)
         ends.append(len(w) - q)
+        seg = bars(seg)
         seg.insert(0, (K_LP, '(', t[2], t[3], 0))
         seg.append((K_RP, ')', t[2], t[3], 0))
         seg.extend(w[q:])
@@ -1299,7 +1527,8 @@ def g_eval(code, ctx):                                          #@L 2
       it stays a FLT);
     - names: CONSTS, else a symbol (theta, left, mid, ... too);
     - operators: the constructors; '-' is add_([a, add_([b], -1)]), neg is add_([a], -1);
-      a relation with a sentinel operand is built as it stands (no fold);
+      a relation with a sentinel operand is built as it stands (no fold); '|' substitutes into
+      the value of its left side (A.given; putin did the substitutions without a command);
     - an operator other than a relation on a list: grad.vec, the vector arithmetic;
     - functions: fnb, in the angle mode; approx/evalf: approx() at once;
     - a command (SESS.CMDS, through SESS.ALIAS): r = yield its generator(args, ctx), after
@@ -1339,7 +1568,7 @@ def g_eval(code, ctx):                                          #@L 2
                 raise K.CasError(M_PRIME)
             b = st.pop()
             a = b if o == 'neg' or o == '!' else st.pop()
-            if not inert and S is not None and o not in RELOPS and (
+            if not inert and S is not None and o not in RELOPS and o != '|' and (
                     K.N[a][0] == K.LST or K.N[b][0] == K.LST):
                 x = S.need('grad').vec(o, a, b)                         #@calls 3
             elif o == 'neg':
@@ -1361,6 +1590,9 @@ def g_eval(code, ctx):                                          #@L 2
                     u = K.N[a]
                     x = K.mk((u if u[0] == K.CALL and K.N[u[1]][1] == o else
                               (K.CALL, K.sym(o), a)) + (b,))
+                elif o == '|':
+                    r = A.given(a, b, S.CMDS)
+                    x = A.given(A.subst(r[0], r[1], r[2]))
                 else:
                     r = RELOPS.get(o)
                     if r is None:

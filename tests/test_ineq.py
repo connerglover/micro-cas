@@ -356,3 +356,23 @@ def test_random_against_sampling(kind):
             done += 1
         K.reset()
     assert done >= n * 0.9, (kind, done)
+
+
+@pytest.mark.parametrize('s', ['sin(2*x)>cos(x)', 'ln(x)+ln(x+10^9)<ln(2)', 'x^40+x+1>0'])
+def test_an_unproved_root_list_is_refused(s):
+    assert R.go(('eval', 'solve(%s,x)' % s))[1] == 'Cannot solve'       # solved.SEARCH & 15
+
+
+def test_every_bit_of_an_incomplete_list_refuses(monkeypatch):
+    R.need('solve')
+    R.need('ineq')
+    S = R.MODS['solve']
+    g = S.g_roots
+    for bit in (0, 1, 2, 4, 8, 16):
+        def roots(f, x, md):
+            r = yield g(f, x, md)
+            R.MODS['solved'].SEARCH[0] |= bit
+            yield r
+        monkeypatch.setattr(S, 'g_roots', roots)
+        want = 'x<-2 or x>2' if bit in (0, 16) else 'Cannot solve'
+        assert R.go(('eval', 'solve(x^2>4,x)'))[1] == want, bit

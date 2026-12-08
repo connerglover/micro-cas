@@ -71,7 +71,7 @@ def varrows():                                                 #@L 3
 def apply(choice):                                             #@L 3
     """Put a menu's choice (text, wrap, offset) in the entry (ui.key, MATHPRINT.md 3): a
     wrapping command takes the line (or ans()) as its first argument when only closers follow
-    the caret; a relation leaves its group first
+    the caret; a relation or | leaves its group first
     and ! wraps a power before it; a call's text is PENDING until its slots are filled."""
     text, wrap, offset = choice
     line, at = U.LINE, U.CUR
@@ -84,7 +84,7 @@ def apply(choice):                                             #@L 3
             U.STATUS = 'Input limit: 256 characters'
             return
         U.LINE, U.CUR = '', 0
-    if not wrap and text in ('=', '!=', '<', '<=', '>', '>='):
+    if not wrap and text in ('=', '!=', '<', '<=', '>', '>=', '|'):
         U.leave(0)
     line, at = U.LINE, U.CUR
     if text == '!':

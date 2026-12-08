@@ -527,6 +527,19 @@ def start(job):                                                 #@L 2
             if s.count('ans()') > MAXANS:
                 raise K.CasError(M_MANYANS)
             s = s.replace('ans()', '(' + ANS + ')')
+        # other spellings of the inverse functions (arcsin, arcsinx, arsinh); with a '|', the
+        # TI-Nspire's 'and' between the conditions
+        a = 'arc and the like'           # slices of a long string: no interned names
+        for f in P.INV:
+            if f[-1] == 'c' or f == 'cot':     # arcsecx: the paper notation has no asecx
+                s = s.replace(a[:3] + f + '(', P.INV[f] + '(')
+                if a[:3] + f in s:
+                    raise K.CasError('Missing (')
+            s = s.replace(a[:3] + f, P.INV[f])
+            if f[-1] == 'h':
+                s = s.replace(a[:2] + f, P.INV[f])
+        if '|' in s:
+            s = s.replace(a[3:8], '|')
         tk = P.lex(s)                    # stage 3
         n = len(tk)
         if job[0] != 'eval' and n and tk[0][1] == 'purge':
@@ -548,6 +561,23 @@ def start(job):                                                 #@L 2
             return None, ', '.join(out) + ' deleted', (), ()
         tk = P.ti_implicit(P.ti_rewrite(tk))     # stages 4-5: the line as typed, before stage 6
         n = len(tk)
+        c = P.mclose(tk, 1) + 1
+        for i in range(n):               # a called unknown name: another system's name of a
+            t = tk[i]                    # command, in any case (fnInt, nDeriv); else an error,
+            f = t[1]                     # below, unless the line defines it
+            if t[0] == P.K_NAME and t[4] & P.F_CALL and len(f) > 1 and not (
+                    i == 0 and c < n and tk[c][1] == ':=') and P.classify(f) == P.C_UNK:
+                f = f.lower()
+                a = (' fnint:integrate nint:integrate integral:integrate derivative:diff '
+                     'nderiv:nderiv nsolve:solve zeros:solve comdenom:together apart:partfrac '
+                     'root:surd logbase:log sgn:sign ceiling:ceil ')
+                j = a.find(' ' + f + ':')
+                if j >= 0:
+                    j += len(f) + 2
+                    f = a[j:a.find(' ', j)]
+                elif P.classify(f) != P.C_FN:
+                    f = t[1]
+                tk[i] = (t[0], f, t[2], t[3], t[4])
         t0 = tk[0] if n else (0, '', 0, 0, 0)
         call = t0[0] == P.K_NAME and t0[4] & P.F_CALL and n > 1
         c = 2
@@ -581,6 +611,7 @@ def start(job):                                                 #@L 2
         d = 0
         j = -1
         cm = 0
+        b = 0                            # after a '|' the commas separate its conditions
         for i in range(n):
             k = tk[i][0]
             if k == P.K_LP or k == P.K_LB:
@@ -588,7 +619,10 @@ def start(job):                                                 #@L 2
             elif k == P.K_RP or k == P.K_RB:
                 d -= 1
             elif d == 0 and k == P.K_COMMA:
-                cm = 1
+                if not b:
+                    cm = 1
+            elif d == 0 and tk[i][1] == '|':
+                b = 1
             elif d == 0 and k == P.K_OP and tk[i][1] == '=>' and j < 0:
                 j = i
         nm = None
@@ -611,7 +645,7 @@ def start(job):                                                 #@L 2
             if toks is None:
                 toks = P.expand_names(tk)
         TARGET = nm
-        code = P.rpn(toks)
+        code = P.putin(P.rpn(toks))
         if nm is None and code and code[-1][0] == 'o' and code[-1][1] == '=':
             u = None                     # rule 4: a lone equation in one unknown -> solve
             for it in code:
@@ -673,6 +707,8 @@ def start(job):                                                 #@L 2
             if it[0] == 'F':
                 f = ALIAS.get(it[1], it[1])
                 e = CMDS.get(f)
+                if len(f) > 1 and f[1] != "'" and P.classify(f) == P.C_UNK:
+                    raise K.CasError('Unknown function: ' + f[:13])
                 if e is not None:
                     definite = f == 'integrate' and it[2] == 4 and e[1] == 'g_integrate'
                     if e[0] not in ks:

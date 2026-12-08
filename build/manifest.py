@@ -32,12 +32,12 @@ MODULES = (
     # src         device       class  max lines  KB budget
     ('node',      'CVNODE',    'R',   1300,       30),   # 28 + the giant-power hooks (6.1), gcd-first rationals
     ('nodeb',     'CVNODEB',   'R',   320,        8),
-    ('alg',       'CVALG',     'R',   880,       20),
-    ('parse',     'CVPARSE',   'R',   1250,       33),
-    ('printer',   'CVPRINT',   'R',   900,       22),   # + series in powers of x-a (T1.7.md)
-    ('run',       'CVRUN',     'R',   687,       24),   # + memory-failure recovery (sweep), the steps job, the collection limit
+    ('alg',       'CVALG',     'R',   885,       20),   # + given, the substitution checks (CASAX)
+    ('parse',     'CVPARSE',   'R',   1395,       38),   # + bars and putin, the substitutions (CASIN)
+    ('printer',   'CVPRINT',   'R',   905,       22),   # + series in powers of x-a (T1.7.md)
+    ('run',       'CVRUN',     'R',   745,       26),   # + the names of other systems in start (CASIN), the loader rows of the new packs, memory-failure recovery (sweep), the steps job, the collection limit
     ('draw',      'CVDRAW',    'R',   1075,      28),   # + the MathPrint layout (MATHPRINT.md 5)
-    ('ui',        'CVUI',      'R',   1442,      38),   # + the MathPrint editor and screen (MATHPRINT.md 2-7), the soft restart
+    ('ui',        'CVUI',      'R',   1446,      39),   # + the MathPrint editor and screen (MATHPRINT.md 2-7), the soft restart
     # lazy (L) and lazy UI (U) modules and parts, DESIGN 4.1 and 4.3
     ('rules',     'CVRULE',    'L',   150,       4),
     ('rulesb',    'CVRULEB',   'L',   147,       4),
@@ -52,9 +52,9 @@ MODULES = (
     ('factorb',   'CVFACTB',   'L',   141,       3),
     ('factorc',   'CVFACTC',   'L',   139,       3),
     ('factord',   'CVFACTD',   'L',   148,       4),
-    ('solve',     'CVSOLVE',   'L',   150,       5),
-    ('solveb',    'CVSOLVEB',  'L',   190,       5),   # + several logarithms or angles (integ2c.combine), Sturm's count
-    ('solved',    'CVSOLVED',  'L',   170,       5),   # + the wide numeric search (nsolve far)
+    ('solve',     'CVSOLVE',   'L',   152,       5),
+    ('solveb',    'CVSOLVEB',  'L',   190,       6),   # + several logarithms or angles (integ2c.combine), Sturm's count
+    ('solved',    'CVSOLVED',  'L',   173,       5),   # + the wide numeric search (nsolve far)
     ('solvee',    'CVSOLVEE',  'L',   145,       6),
     ('solvec',    'CVSOLVEC',  'L',   150,       5),
     ('ineq',      'CVINEQ',    'L',   175,       5),   # inequalities
@@ -98,7 +98,7 @@ MODULES = (
     ('stepview',  'CVSVIEW',   'U',   120,       4),   # the steps screen
     ('menu',      'CVMENU',    'U',   170,       7),
     ('menub',     'CVMENUB',   'U',   80,        3),
-    ('catalog',   'CVCAT',     'U',   150,       9),   # + the everyday functions
+    ('catalog',   'CVCAT',     'U',   150,       10),   # + the everyday functions
     ('catalogb',  'CVCATB',    'U',   150,       4),
 )
 
@@ -158,13 +158,14 @@ PACKS = (
     # Soft packs stay cached but give way when a computation needs memory (one reload later).
     ('CASIN', ('parse.fnpre', 'parse.fnin', 'parse.mclose', 'parse.cutname', 'parse.scan',
                'parse.ti_rewrite', 'parse.ti_implicit', 'parse.untok', 'parse.tokens',
-               'parse.expand_names', 'parse.approx', 'run.start'), 'soft'),
+               'parse.expand_names', 'parse.hides', 'parse.bars',
+               'parse.putin', 'parse.approx', 'run.start'), 'soft'),
     ('CASPR', ('printer',), 'soft'),
     # Computation helpers that never reach the loader (alg imports only node): loaded on first
     # use, and the last code to give way when a family needs memory.
     ('CASAX', ('alg.cpow', 'alg.cval', 'alg.degree', 'alg.linear', 'alg.nev', 'alg.nlog', 'alg.nprobe',
                'alg.nprog', 'alg.nrun', 'alg.ntol', 'alg.pco', 'alg.quadratic', 'alg.rebuild',
-               'alg.size', 'alg.split_const', 'alg.subst'), 'aux'),
+               'alg.size', 'alg.split_const', 'alg.subst', 'alg.given'), 'aux'),
     # Powers too large to fold (DESIGN 5.3, 6.1): node calls it only for a giant power, or once
     # a command has built one (K.HUGE), so a session without one never loads it.
     ('CASBIG', ('nodeb',), 'aux'),

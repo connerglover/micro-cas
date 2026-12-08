@@ -76,7 +76,7 @@ def g_typed(x, deg, cs):                                        #@L 2
             if R.ALIAS.get(o, o) == 'solve':
                 fs.append(ps[j:])
             del ps[j:]
-        elif k == 'F' or o in P.RELOPS or o == '^':
+        elif k == 'F' or o in P.RELOPS or o == '^' or o == '|':
             ps.append((i, len(c), o))
         elif o == '/':
             ps.append((j, len(c) - 1, o))
@@ -85,6 +85,8 @@ def g_typed(x, deg, cs):                                        #@L 2
         if o in P.RELOPS:
             w |= 4 if o == '=' else 1 if o[0] == '>' else 2
             continue
+        if o == '|':                        # its domain is not in terms of x
+            raise K.CasSoft(R.MODS['solve'].M_CANT)
         e = yield P.g_eval(c[i:j], [deg, None, 0, 1])
         if e is None:
             return
