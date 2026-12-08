@@ -1194,7 +1194,7 @@ def redraw():                                                  #@L 2
             elif e[3] is not None and lab == 'exact':
                 left = ('~ ' + str(e[3]))[:31]
             if e[4] & 64:                           # solve gave one period: x in [0,2pi)
-                left = 'One period only' if e[4] & 128 else (
+                left = 'One period only' if e[4] & 144 != 16 else (    # 16: F_SOLN, a bare list
                     e[1][:e[1].find('=')] + (' in [0,360)' if e[4] & 8 else ' in [0,2pi)'))
             if not mode and e[4] & 36 == 32:        # F_STEPS, not F_APPROX: ENTER on the
                 left = (left[:17] + '  ' if left else '') + 'ENTER: steps'      # empty line
