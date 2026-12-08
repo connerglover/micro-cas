@@ -97,7 +97,7 @@ MODULES = (
     ('salg',      'CVSALG',    'L',   190,       7),
     ('stepview',  'CVSVIEW',   'U',   120,       4),   # the steps screen
     ('menu',      'CVMENU',    'U',   170,       7),
-    ('menub',     'CVMENUB',   'U',   80,        3),
+    ('menub',     'CVMENUB',   'U',   85,        3),   # + the memory an open menu needs (room)
     ('catalog',   'CVCAT',     'U',   150,       10),   # + the everyday functions
     ('catalogb',  'CVCATB',    'U',   150,       4),
 )
@@ -159,13 +159,15 @@ PACKS = (
     ('CASIN', ('parse.fnpre', 'parse.fnin', 'parse.mclose', 'parse.cutname', 'parse.scan',
                'parse.ti_rewrite', 'parse.ti_implicit', 'parse.untok', 'parse.tokens',
                'parse.expand_names', 'parse.hides', 'parse.bars',
-               'parse.putin', 'parse.approx', 'run.start'), 'soft'),
+               'parse.putin', 'run.start'), 'soft'),
     ('CASPR', ('printer',), 'soft'),
     # Computation helpers that never reach the loader (alg imports only node): loaded on first
     # use, and the last code to give way when a family needs memory.
     ('CASAX', ('alg.cpow', 'alg.cval', 'alg.degree', 'alg.linear', 'alg.nev', 'alg.nlog', 'alg.nprobe',
                'alg.nprog', 'alg.nrun', 'alg.ntol', 'alg.pco', 'alg.quadratic', 'alg.rebuild',
-               'alg.size', 'alg.split_const', 'alg.subst', 'alg.given'), 'aux'),
+               'alg.size', 'alg.split_const', 'alg.subst', 'alg.given',
+               # the decimals of numeric roots: in CASIN, they loaded the parser in mid-solve
+               'parse.approx'), 'aux'),
     # Powers too large to fold (DESIGN 5.3, 6.1): node calls it only for a giant power, or once
     # a command has built one (K.HUGE), so a session without one never loads it.
     ('CASBIG', ('nodeb',), 'aux'),
@@ -240,7 +242,7 @@ ROOMS = {'input': 'CASIN', 'print': 'CASPR', 'layout': 'CASUX'}
 PACKCOST = (1.25, 512)
 ROOMCOST = (1.4, 512)
 # The menu pack: its catalog is data, which takes 1.7 times its bytecode (menu.ROOM is for opening it).
-MENUMORE = 5120
+MENUMORE = 10240
 SHEDAT = 65536
 PACKFRAG = 2048
 

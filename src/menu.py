@@ -20,15 +20,7 @@ def open(kind, line='', cur=0, command=''):                     #@L 2
     if type(kind) is int:
         kind = TABS[kind]
     cat = R.need('cat').CAT
-    while R.MEMFREE is not None and R.MEMFREE() < ROOM:     # idle families and soft packs give way
-        U.gc.collect()
-        if R.MEMFREE() >= ROOM:
-            break
-        v = R.victim(R.CLOCK[0])        # never the menu: need has just stamped it
-        if v is not None:
-            R.evict(v)
-        elif not R.shed() and not R.shed(None, R.AUX):
-            break
+    R.MODS['menub'].room(ROOM)
     tab = TABS.index(kind) if kind in TABS else 0
     selected, prefix, alpha = 0, '', 0
     confirmation = None
