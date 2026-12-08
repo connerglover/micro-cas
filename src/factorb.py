@@ -110,7 +110,7 @@ def ufac(f):                                                    #@L 3
                 fs = [h]
                 for p, q, k in rs:
                     fs = fs + [[-p, q]] * k
-            for r in ([] if rs or ok else R.MODS['factd'].nroots(g)):
+            for r in ([] if rs or ok else R.MODS['factd'].nroots(g) or ()):
                 for q in PB.divisors(g[-1])[0]:
                     y = r * q
                     p = int(y + 0.5) if y > 0 else -int(0.5 - y)

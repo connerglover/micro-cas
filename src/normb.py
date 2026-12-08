@@ -78,8 +78,8 @@ def g_simp(e, full):                                            #@L 2
                 if t[j] not in x and o != K.LST and not K.EQ <= o <= K.LE:
                     x[t[j]] = yield g_one(t[j], full)
             x[m] = A.rebuild(m, x)
-    if e not in x:
-        x[e] = yield g_one(e, full)
+    if e not in x:                          # a call: x<2 or x>3
+        x[e] = A.rebuild(e, x) if K.N[e][0] == K.CALL else (yield g_one(e, full))
     yield x[e]
 
 

@@ -1140,7 +1140,8 @@ Precedence, from lowest to highest:
 |---|---|---|
 | 1 | `=>` | store; right-associative. The runner handles a top-level `=>` before `rpn` (§7.9). |
 | 2 | `,` | separator. A comma outside every bracket makes the whole line a list: `x=1,x=2` is the list of two equations, so printed solutions re-parse (§12.1). |
-| 3 | `= != < <= > >=` | relations |
+| 2 | ` or ` | between the solutions of an inequality: `x<2 or x>3` (§11.2). The lexer reads the word as this operator only with a blank on both sides; it builds one flat `CALL` whose head is `' or '` |
+| 3 | `= != < <= > >=` | relations; left-associative, so the chain `1<x<5` is `(1<x)<5` |
 | 4 | binary `+ -` | |
 | 5 | `*`, `/`, implicit `*` | |
 | 6 | prefix `-` | so TI's `-x^2` is `-(x^2)` |
@@ -2407,6 +2408,30 @@ here.
   `LST(EQ(x, r1), ...)`; no root gives the empty `LST`, a sentinel that only the top-level record
   turns into `no solution` (§10.5). Systems: if linear in the unknowns, Gauss-Jordan over Q;
   otherwise eliminate one variable by substitution, at most 2 equations.
+- **Inequalities** (`ineq`, its own pack CASINQ, loaded by `g_solve` for `<`, `<=`, `>`, `>=`,
+  `!=` and chains `a<b<c`). One unknown, real domain.
+  1. `reqs` writes the problem as requirements on expressions `u`: `u > 0`, `u >= 0`, `u != 0`, or
+     only "the sign of u matters" (the argument of an `abs`). The domain gives some (logarithm
+     arguments, even radicands, denominators), the inequality the last ones. The constructors
+     cancel before `solve` is called, so `g_typed` builds every quotient, power and function
+     typed inside `solve(` once more, each on its own, from the code of the line (`run.CTX`):
+     `(x-2)*(x+3)/(x-2)>0` keeps `x!=2`, `sqrt(x)^2<4` keeps `x>=0`. It also refuses a chain
+     that mixes directions (`1<x>3`), whose node reads differently, and a line with two `solve(`.
+  2. `g_cut` collects the solver's roots of every `u`, in order. A `u` with an `abs` is solved once
+     per piece with the `abs` resolved, so `abs(x)>x` and `abs(x-1)+abs(x+1)<=2` work although the
+     equation has no finite root list. A sum of logarithms is solved through its exponential. Extra
+     roots only cut a piece in two.
+  3. `g_at` decides each piece at three rational samples, which must agree, and each root exactly
+     (`g_iszero` where floats cannot tell). A sample's distance to both neighbours is checked with
+     its error bound, which also proves the order of the roots.
+  4. The answer is TRUE, the empty list, or the maximal runs: `x<2 or x>3`, `1<=x<5`, `x=1`.
+
+  Refused with `Cannot solve`, since the root list is not proved complete or the answer depends on
+  more than x: a numeric search (`solved.SEARCH`, also set for polynomials of degree 3 and up with
+  irrational coefficients, or when Sturm's count of the real roots does not match the decimal
+  list), trigonometric, step and unknown functions, a second symbol, `x^x`, `(-2)^x`. An
+  irreducible polynomial of degree 3 and up with integer coefficients has decimal endpoints, as
+  its equation has.
 - **Implicit solve and store** are handled by the runner (§7.9).
 
 ### 11.3 T2 notes
@@ -2605,10 +2630,10 @@ text uses:
 | absolute value | `abs(` |
 | constants | `i`, `pi`, `oo`, `undef` |
 | decided relations | `true`, `false` (§8.2) |
-| relations | the main variable on the left: `x>3`, not `3<x` (§12.4) |
+| relations | the main variable on the left: `x>3`, not `3<x` (§12.4); a chain as typed: `1<x<5` |
 | series remainder | `O(...)` |
 | unevaluated results | calls: `integrate(f,x)`, `limit(...)`, `sum(...)` |
-| solutions | `x=a,x=b`, a bare top-level list that `rpn` re-parses as a list (§7.7), in Ans, the F4 re-parse, the 2D layout and `=>` stores. Ans also wraps it in parentheses. Systems print as `x=2,y=1`. |
+| solutions | `x=a,x=b`, a bare top-level list that `rpn` re-parses as a list (§7.7), in Ans, the F4 re-parse, the 2D layout and `=>` stores. Ans also wraps it in parentheses. Systems print as `x=2,y=1`. An inequality prints intervals and points: `x<2 or x>3`, `-1<x<=5`, `x=1 or x>=3` (§11.2). |
 | floats | 15 significant digits, so Ans keeps precision. The renderer draws float literals with at most 10 (§13.2). |
 
 **Sentinels become messages.** When the top-level result is a sentinel (§10.5), `PR.record` makes a

@@ -114,7 +114,7 @@ def binom(g):                                                   #@L 4
 
 
 def nroots(f):                                                  #@L 4
-    # the real roots of the square-free f (dense ints, deg >= 1) as ascending floats; [] when
+    # the real roots of the square-free f (dense ints, deg >= 1) as ascending floats; None when
     # floats overflow. f^(k) is monotone between consecutive real roots of f^(k+1), so going up
     # from f^(n-1), each such interval holds at most one root: Illinois regula falsi.
     PO = R.MODS['poly']
@@ -126,9 +126,9 @@ def nroots(f):                                                  #@L 4
             ps[0].append(float(v))
             bd = max(bd, 1.0 + abs(v / f[-1]))                 #@float-ok
         if bd ** n > 1e300:
-            return []
+            return None
     except OverflowError:
-        return []
+        return None
     for k in range(n - 1):
         q = []
         for i in range(1, len(ps[k])):
@@ -148,8 +148,8 @@ def nroots(f):                                                  #@L 4
                 rs.append(a)
             elif fa * fb < 0.0:
                 x, fx, y, fy = a, fa, b, fb
-                for j in range(100):
-                    z = (x * fy - y * fx) / (fy - fx)           #@float-ok
+                for j in range(300):                            # then halving: a wide bracket
+                    z = (x * fy - y * fx) / (fy - fx) if j < 99 else (x + y) / 2    #@float-ok
                     fz = PO.peval(p, z)
                     if fz == 0.0 or abs(y - x) <= 4e-16 * (abs(x) + abs(y)):
                         break

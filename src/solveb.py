@@ -41,12 +41,37 @@ def g_poly(cs):                                                 #@L 2
         fs = []
         for c in d:
             t = K.N[c]
-            v = t[1] if t[0] == K.NUM and not t[2] and t[3] == 1 else R.MODS['solvee'].nv(c)
-            if v is None:
-                raise K.CasSoft('Cannot solve')
+            v = t[1]
+            if t[0] != K.NUM or t[2] or t[3] != 1:
+                v = R.MODS['solvee'].nv(c)
+                if v is None:
+                    raise K.CasSoft('Cannot solve')
+                R.MODS['solved'].SEARCH[0] |= 8
             fs.append(v)
         R.MODS['solved'].SEARCH[0] |= 16
-        for v in R.MODS['factd'].nroots(fs):
+        a = fs
+        fs = R.MODS['factd'].nroots(a)
+        if fs is None:                      # floats overflow
+            raise K.CasSoft('Cannot solve')
+        if not R.MODS['solved'].SEARCH[0] & 8:      # integers: Sturm's count proves the list
+            PO = R.MODS['poly']
+            n = len(fs)
+            b = PO.pderiv(a)
+            if len(a) > 33:                 # too long: unproved
+                n += 99
+                b = 0
+            while b:
+                if (len(a) - len(b)) & 1:
+                    n += 1 if (a[-1] < 0) != (b[-1] < 0) else -1
+                a, b = b, PO.pdivrem(a, b)[1]
+                g = -PO.pcont(b)
+                for i in range(len(b)):
+                    b[i] //= g
+            if n and not fs and n < 99:     # it has roots, and none was found
+                raise K.CasSoft('Cannot solve')
+            if n:
+                R.MODS['solved'].SEARCH[0] |= 8
+        for v in fs:
             ss.append(K.flt(v))
     out = []
     for s in ss:

@@ -32,7 +32,7 @@ from test_node import arena  # noqa: F401 - the debug-arena fixture (DESIGN 20.4
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-LAZYMAX = 170       # 150 while parts compiled on the calculator; packs are precompiled now
+LAZYMAX = 200       # 150 while parts compiled on the calculator; packs are precompiled now
                     # (manifest LAZYMAX 200) and the heap gates of build.yml bind instead
 
 FRESH = (('ANS', None), ('HIST', list), ('VARS', dict), ('FUNCS', dict), ('MODS', dict),
@@ -458,7 +458,7 @@ def test_symbolic_kernels_are_generic():
 
 def test_cannot_solve():
     assert msg('solve(x^5+a*x+1=0,x)') == 'Cannot solve'
-    assert msg('solve(x^2<4)') == 'Cannot solve'
+    assert msg('solve(x^4-10^100*x-1=0)') == 'Cannot solve'    # two roots; floats overflow
     assert msg('solve(floor(x)=2)') == 'Cannot solve'
 
 
@@ -841,7 +841,7 @@ def test_parts_fit_lazymax():
 
 
 def test_parts_size_is_bounded():
-    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 775     # + the range note (T1.12.md)
+    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 805     # + the range note, Sturm's count (T1.12.md)
 
 
 # -- several logarithms or angles (integ2c.combine) ------------------------------------------

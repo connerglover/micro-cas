@@ -49,7 +49,7 @@ def syms(e):                                                    #@L 6
 
 
 def g_solve(args, ctx):                                         #@L 2
-    # solve(eq, [x]); solve([eqs], [vars]). A relation other than = cannot be solved; an
+    # solve(eq, [x]); solve([eqs], [vars]). An inequality goes to ineq; an
     # expression means expr = 0; with no variable, the only symbol, else x (giac, FlowCE).
     # Sets the main variable of the display. TRUE and FALSE are the folded relations (8.2).
     e = args[0]
@@ -73,8 +73,6 @@ def g_solve(args, ctx):                                         #@L 2
             R.FLAGS |= 192
         yield r
         return
-    if K.NE <= t[0] <= K.LE:
-        raise K.CasSoft(M_CANT)
     f = K.add_([t[1], K.neg_(t[2])]) if t[0] == K.EQ else e
     if not v:
         v = syms(f)
@@ -82,8 +80,12 @@ def g_solve(args, ctx):                                         #@L 2
     if K.N[v][0] != K.SYM:
         raise K.CasError(M_ARG)
     ctx[P.X_MV] = v
-    if e == K.FALSE or e == K.TRUE:
-        yield e if e == K.TRUE else K.mk((K.LST,))
+    if e == K.FALSE:
+        yield K.mk((K.LST,))
+        return
+    if K.NE <= t[0] <= K.LE or e == K.TRUE:     # (TRUE may have lost a domain: x/x>0)
+        r = yield R.need('ineq').g_ineq(e, v, md)
+        yield r
         return
     r = yield g_roots(f, v, md)
     if r is None or r == K.TRUE:

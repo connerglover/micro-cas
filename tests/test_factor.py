@@ -658,7 +658,8 @@ def test_nroots_edges():
     assert FD.nroots([1, 0, 1]) == []
     assert FD.nroots([0, 1]) == [0.0]
     assert FD.nroots([-1, 0, 0, 1]) == pytest.approx([1.0])
-    assert FD.nroots([1] + [0] * 99 + [10 ** 400]) == []            # floats overflow
+    assert FD.nroots([1] + [0] * 99 + [10 ** 400]) is None            # floats overflow
+    assert FD.nroots([-2, 4000, -2000000, 0, 0, 0, 0, 1])[-1] == pytest.approx(18.2052420148799)
 
 
 def test_incomplete_divisors_use_numeric_roots(monkeypatch):

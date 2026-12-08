@@ -25,7 +25,7 @@ ICACHE = []         # history-input layouts (MathPrint, mode 1): (text, result, 
 ICACHE_BYTES = 0
 # MathPrint (docs/notes/MATHPRINT.md 1.2, 3.1): argument counts of the template form of a call,
 # the trailing gap after a template, and the operator precedences of parse.PREC (draw cannot
-# read the engine), with 8 for a blank or stray character that clings to the next operand.
+# read the engine), 2 for or, 8 for a blank or stray character that clings to the next operand.
 TPL = {'sqrt': (1,), 'abs': (1,), 'exp': (1,), 'surd': (2,), 'log': (2,), 'integrate': (2, 4),
        'diff': (2, 3), 'sum': (4,), 'limit': (3, 4)}
 TGAP = 3
@@ -556,6 +556,8 @@ def mlex(s):                                                   #@L 4
                     i = m
                 if m >= 0:
                     k = 'f'
+            elif s[i-1:j+1] == ' or ':          # between inequalities (parse.lex)
+                k = 'o'
         elif c in '([{':
             k = '('
         elif c in ')]}':
@@ -606,7 +608,7 @@ def mparse(s, tk, mode):                                       #@L 4
                 nodes.append(['E', a, a, (), 0])
                 vals.append(len(nodes) - 1)
             nodes.append(['L', a, b, (), 2])
-            mpush(nodes, vals, ops, ('o', o, MPREC[o], len(nodes) - 1), mode)
+            mpush(nodes, vals, ops, ('o', o, MPREC.get(o, 2), len(nodes) - 1), mode)
             expect = True
             trail = o != '^'
         elif k == ',' or k == ')':

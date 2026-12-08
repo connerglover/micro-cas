@@ -97,6 +97,8 @@ def g_fin(fs, ds, xs, ss):                                      #@L 2
         if f:
             res.append(z)
             p = k
+        for w in () if f else z:        # or two roots that floats cannot tell apart
+            SEARCH[0] |= 8 if K.N[w][0] == K.FLT else 0
     yield res
 
 

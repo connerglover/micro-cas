@@ -65,6 +65,7 @@ DEV = {'cat': 'catalog',
  'factd': 'factord',
  'form': 'forms',
  'ident': 'ident',
+ 'ineq': 'ineq', 'real': 'ineqb',
  'int': 'integ',
  'int2': 'integ2',
  'int2b': 'integ2b',
@@ -109,7 +110,7 @@ DEV = {'cat': 'catalog',
  'sumc': 'sumsc'}
 PARTS = {'def': ('def', 'defb', 'defc', 'defd'),
  'fact': ('fact', 'factb', 'factc', 'factd', 'form'),
- 'int': ('int', 'itab'),
+ 'ineq': ('ineq', 'real'), 'int': ('int', 'itab'),
  'int3b': ('int3b', 'int3c'),
  'lim': ('lim', 'limb', 'limc', 'ser', 'serb'),
  'menu': ('menu', 'menub', 'cat'),
@@ -126,7 +127,7 @@ FAMILY = {'cat': 'menu',
  'factc': 'fact',
  'factd': 'fact',
  'form': 'fact',
- 'ident': 'norm',
+ 'ident': 'norm', 'real': 'ineq',
  'int3c': 'int3b',
  'itab': 'int',
  'limb': 'lim',
@@ -153,6 +154,7 @@ FAMILY = {'cat': 'menu',
 CLOSURE = {'catb': ('catb',),
  'def': ('norm', 'def'),
  'fact': ('norm', 'fact'),
+ 'ineq': ('ineq',),
  'int': ('norm', 'int'),
  'int2': ('norm', 'int2'),
  'int2b': ('norm', 'int2', 'int2b'),
@@ -227,7 +229,7 @@ HINTV = ('x', 'y', 't', 'z', 'n', 'k', 'theta')     # a store here sets F_PURGEH
 
 # the running command (read by the printer and CVFORM if they wish)
 LINE = ''           # the input with autoclose applied (the history text)
-CTX = None          # the evaluation context [deg, mainvar, approx, inert]
+CTX = None          # the code of the line while it runs (ineq reads the typed domain)
 FLAGS = 0           # the record flags found by start
 TARGET = None       # the variable that rules 2-3 store into
 FORMINDEX = 0
@@ -419,7 +421,7 @@ def go(job):                                                    #@L 1
             err = (M_INTERNAL, type(e).__name__)
         if LIMIT is not None:
             LIMIT(16384)
-        stack = g = val = top = y = None     # every path: drop the generator frames first (top:
+        CTX = stack = g = val = top = y = None   # every path: drop the generator frames first (top:
         del NEEDED[:]                        # the last one resumed), reset (18.6), then the message
         LASTSOFT[0] = None
         LIVE.clear()
@@ -660,7 +662,7 @@ def start(job):                                                 #@L 2
                     for r in (() if definite else e[5]):
                         if r not in rs:
                             rs.append(r)
-    CTX = ctx
+    CTX = code
     return code, ctx, ks, rs
 
 
