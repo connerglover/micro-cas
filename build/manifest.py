@@ -59,6 +59,7 @@ MODULES = (
     ('solvec',    'CVSOLVEC',  'L',   150,       5),
     ('forms',     'CVFORM',    'L',   75,        3),   # + the primality proof (isprime)
     ('diff',      'CVDIFF',    'L',   165,       6),   # + implicit differentiation (dep, g_imp)
+    ('grad',      'CVGRAD',    'L',   150,       5),   # vectors: list arithmetic, dot, cross, norm, grad, div, curl
     ('series',    'CVSER',     'L',   134,       4),
     ('seriesb',   'CVSERB',    'L',   139,       5),
     ('limit',     'CVLIM',     'L',   140,       5),
@@ -181,6 +182,7 @@ PACKS = (
                'draw.mplace', 'draw.mmark', 'draw.mrender'), 'view'),
     ('CASALG', ('poly', 'polyb', 'polyc', 'rules', 'rulesb', 'ident', 'norm', 'normb', 'normc',
                 'diff'), 'family'),
+    ('CASVEC', ('grad',), 'family'),    # no DEPS: list arithmetic loads this pack alone
     ('CASFAC', ('factor', 'factorb', 'factorc', 'factord', 'forms'), 'family'),
     ('CASSOL', ('solve', 'solveb', 'solvec', 'solved', 'solvee'), 'family'),
     ('CASINT', ('itab', 'integ'), 'family'),

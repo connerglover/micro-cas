@@ -178,7 +178,7 @@ def test_menub_insertion_has_no_prefill():
     U.R = R
     R.need('menu')
     rows = {}
-    for row in R.need('cat').CAT:
+    for row in R.need('cat').collect():
         rows[row[1].rstrip('(')] = row
     want = {'diff(f,x,[n])': ('diff(,)', 5), 'sum(f,k,a,b)': ('sum(,,,)', 4),
             'integrate(f,x,[a,b])': ('integrate(,,,)', 10),

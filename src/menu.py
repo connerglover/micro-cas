@@ -18,7 +18,7 @@ def open(kind, line='', cur=0, command=''):                     #@L 2
     R = U.R
     if type(kind) is int:
         kind = TABS[kind]
-    cat = R.need('cat').CAT
+    cat = R.need('cat').collect()
     tab = TABS.index(kind) if kind in TABS else 0
     selected, prefix, alpha = 0, '', 0
     confirmation = None

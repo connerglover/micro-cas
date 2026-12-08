@@ -80,7 +80,7 @@ NAMES = {'simplify(': 'Simplify', 'expand(': 'Expand', 'factor(': 'Factor', 'sol
 
 
 def test_catalog_rows_show_nspire_names_and_insert_the_same_text(engine):
-    cat = engine.need('cat').CAT
+    cat = engine.need('cat').collect()
     by = dict((row[1], row) for row in cat)
     for prefix, name in NAMES.items():
         assert by[prefix][0] == name, prefix
@@ -110,7 +110,7 @@ def test_menus_list_the_names(engine):
 
 def test_find_matches_the_name_or_the_command_and_all_is_sorted_by_name(engine):
     mb = engine.MODS['menub']
-    cat = engine.need('cat').CAT
+    cat = engine.need('cat').collect()
     assert [r[0] for r in mb.entries(cat, 4, 'deri')] == ['Derivative']
     assert [r[0] for r in mb.entries(cat, 4, 'diff')] == ['Differential Equation Solver',
                                                            'Derivative']
@@ -210,7 +210,7 @@ def test_optional_trailing_arguments_are_dropped(before, after):
 
 def test_menu_insertion_boxes_and_the_first_box(engine):
     mb = engine.MODS['menub']
-    by = dict((row[1], row) for row in engine.need('cat').CAT)
+    by = dict((row[1], row) for row in engine.need('cat').collect())
     want = {'simplify(': 'simplify()', 'factor(': 'factor()', 'solve(': 'solve(,)',
             'taylor(': 'taylor(,,)', 'riemann(': 'riemann(,,,,,)', 'desolve(': 'desolve(,)',
             'grad(': 'grad()', 'polararea(': 'polararea(,,,)', 'paramarea(': 'paramarea(,,,,)',
@@ -273,7 +273,7 @@ def test_a_failed_line_stays_1d():
     ('solve', 1, 2, 'Unknown(s), e.g. x (optional)'),
     ('factor', 1, 2, 'Variable (optional)'),
     ('diff', 1, 2, 'With respect to (required)'),
-    ('diff', 2, 3, 'Order (empty: 1)'),
+    ('diff', 2, 3, 'Order or variable (empty: 1)'),
     ('integrate', 2, 4, 'Lower bound (empty: indefinite)'),
     ('limit', 3, 4, 'Side: 1 + 2 - (empty: both)'),
     ('limit', 1, 2, 'Variable or x=a (required)'),
@@ -329,7 +329,7 @@ def test_every_argument_text_fits_the_hint_row():
     ('e^(2|)', 'Exponent (required)'),
     ('integrate(x,x,|,)', 'Lower bound (empty: indefinite)'),
     ('integrate(x^(2),|)', 'Integration var. (required)'),
-    ('diff(x^(3),x,|)', 'Order (empty: 1)'),
+    ('diff(x^(3),x,|)', 'Order or variable (empty: 1)'),
     ('sum(k,k,1,|)', 'End value or oo (required)'),
     ('limit(x,x,0,|)', 'Side: 1 + 2 - (empty: both)'),
     ('limit(sin(x)/x,x=0|)', 'Variable or x=a (required)'),

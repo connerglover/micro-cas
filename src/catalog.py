@@ -16,7 +16,6 @@ CAT = (
     ('Sum', 'sum(', 'Sum over an index; oo gives an infinite sum.', 'sum(k^2,k,1,n)', 'S'),
     ('Riemann Sum', 'riemann(', 'Approximate area: left, right, mid or trap.', 'riemann(x^2,x,0,1,4,mid)', 'CS'),
     ('Differential Equation Solver', 'desolve(', 'Solve an ODE, optionally with initial values.', "desolve([y''+y=0,y(0)=1,y'(0)=0],y)", 'D'),
-    ('Gradient', 'grad(', 'The vector of partial derivatives.', 'grad(x^2*y+sin(z),[x,y,z])', 'CV'),
     ('Polar Area', 'polararea(', 'Area swept by r(t) between two angles.', 'polararea(2*cos(t),t,0,pi)', 'C'),
     ('Parametric Area', 'paramarea(', "Signed area: the integral of y(t)*x'(t).", 'paramarea(t-sin(t),1-cos(t),t,0,2*pi)', 'C'),
     ('Arc Length', 'arclen(', 'Arc length of a graph or parametric curve.', 'arclen(x^(3/2),x,0,4)', 'C'),
@@ -54,3 +53,19 @@ CAT = (
     ('i', 'i', 'Imaginary unit; i squared equals -1.', 'i^2', 'N'),
     ('oo (infinity)', 'oo', 'Infinity, for bounds and limits.', 'limit(1/x,x,oo)', 'N'),
 )
+# More rows as one text, name|prefix|explanation|example|categories with # between rows: a string
+# constant of up to 10 characters is an interned name for the whole session (docs/notes/STEPS.md,
+# "The name pool"), and the pieces of a split are not.
+EXTRA = ('Gradient|grad(|The vector of partial derivatives.|grad(x^2*y+sin(z),[x,y,z])|CV#'
+         'Dot Product|dot(|The sum of the products of the entries.|dot([1,2,3],[4,5,6])|CV#'
+         'Cross Product|cross(|Vector at right angles to two 3D vectors.|cross([1,2,3],[4,5,6])|CV#'
+         'Norm (length)|norm(|The length of a vector.|norm([3,4])|CV#'
+         'Divergence|div(|Divergence of a vector field.|div([x^2,x*y,z],[x,y,z])|CV#'
+         'Curl|curl(|Curl of a 3D vector field.|curl([-y,x,0],[x,y,z])|CV')
+
+
+def collect():                                                  #@L 3
+    out = list(CAT)
+    for r in EXTRA.split('#'):
+        out.append(tuple(r.split('|')))
+    return out

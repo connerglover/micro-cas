@@ -58,7 +58,7 @@ def test_help_example():
 
 
 def test_catalog_every_command_and_macro():
-    cat = R.need('cat').CAT
+    cat = R.need('cat').collect()
     names = [row[1].rstrip('(') for row in cat]
     assert set(R.CMDS) | set(R.MACROS) <= set(names)
     assert all(len(row) == 5 and all(row) for row in cat)
@@ -85,7 +85,7 @@ def test_menu_shows_the_selected_explanation():
     TS.load([34, 45])
     R.need('menu').open('calculus')
     screen = TD.screen_text()
-    row = [r for r in R.need('cat').CAT if 'C' in r[4]][1]
+    row = [r for r in R.need('cat').collect() if 'C' in r[4]][1]
     assert '>2 ' + row[0] in screen and row[2][:20] in screen
 
 
@@ -100,7 +100,7 @@ def test_about_shows_boot_and_engine_times(monkeypatch):
 
 def row(sig):
     """The catalog row of a command, by its signature's name (sin(x) is the row of sin()."""
-    for r in R.need('cat').CAT:
+    for r in R.need('cat').collect():
         if r[1] == sig.split('(')[0] + '(':
             return r
     raise KeyError(sig)

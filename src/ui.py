@@ -95,7 +95,7 @@ PASSKEYS = (11, 12, 13, 14, 15, 22, 23, 24, 25, 26, 34, 41, 44, 45, 95, 105)
 # ALIAS repeats run.ALIAS (tests/test_run.py keeps the two equal).
 ARGPH = ('Argument|Angle|Expr. to simplify|Expr. to expand|Expr. or integer|Variable|'
          'Equation or system|Unknown(s), e.g. x|Expr. to combine|Rational expr.|'
-         'f to differentiate|With respect to|Order (empty: 1)|Integrand|'
+         'f to differentiate|With respect to|Order or variable (empty: 1)|Integrand|'
          'Integration var.|Lower bound (empty: indefinite)|Upper bound (empty: indefinite)|'
          'f to take limit of|Value it approaches|Side: 1 + 2 - (empty: both)|Variable or x=a|'
          'f to expand|Center, e.g. x=0|Order (empty: 5)|Center point|Term to add|'
@@ -104,7 +104,7 @@ ARGPH = ('Argument|Angle|Expr. to simplify|Expr. to expand|Expr. or integer|Vari
          'Independent var.|Function|Vars, e.g. [x,y,z]|Radius r(t)|Angle variable|Start angle|'
          'End angle|x(t)|y(t)|Parameter t|End value|Curve f(x)|Expr. to evaluate|'
          'Variable to delete|More variables|Base (empty: 10)|Radicand|Root index|'
-         'Exponent|Expression|Numerator|Denominator|')
+         'Exponent|Expression|Numerator|Denominator|Vector, e.g. [1,2,3]|')
 # The choice boxes: command, argument index and the values that argument takes. Its ARGPH phrase
 # numbers them; the number keys pick one and nothing else can be typed there (choices, pick).
 CHOICE = {'riemann': (5, ('left', 'right', 'mid', 'trap')), 'limit': (3, ('+', '-'))}
