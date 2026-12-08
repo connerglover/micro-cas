@@ -83,7 +83,7 @@ MODULES = (
     ('odeb',      'CVODEB',    'L',   145,       5),
     ('odec',      'CVODEC',    'L',   134,       6),
     ('oded',      'CVODED',    'L',   120,       4),
-    ('number',    'CVNUM',     'L',   130,       6),   # gcd ... arg (notes/EVERYDAY.md)
+    ('number',    'CVNUM',     'L',   140,       6),   # gcd ... arg (notes/EVERYDAY.md)
     ('numberb',   'CVNUMB',    'L',   130,       5),
     ('sdiff',     'CVSDIFF',   'L',   155,       6),   # step-by-step working (notes/STEPS.md)
     ('sint',      'CVSINT',    'L',   200,       9),
