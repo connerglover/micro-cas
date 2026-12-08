@@ -352,7 +352,9 @@ def scan(K, skip=()):
             elif not _flt_ok(t):
                 bad('num', i, 'FLT must be finite with no -0.0')
         elif o == op['SYM'] and on['num']:
-            if len(t) != 2 or type(t[1]) is not str or not t[1] or \
+            if t == (o, ' or '):        # the head of x<2 or x>3 (src/ineq.py)
+                pass
+            elif len(t) != 2 or type(t[1]) is not str or not t[1] or \
                     any(ord(ch) > 126 or ord(ch) < 33 for ch in t[1]):
                 bad('num', i, 'SYM must be (SYM, ascii name)')
         elif o == op['CON'] and on['num']:

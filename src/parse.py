@@ -73,8 +73,8 @@ GREEK = {'alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta', 'eta', 'theta', '
 CALL1 = ('f', 'g', 'h')                 # call letters (DESIGN 7.5)
 
 # -- rpn tables (DESIGN 7.7) --------------------------------------------------------------------
-PREC = {'=>': 1, ':=': 1, '=': 3, '!=': 3, '<': 3, '<=': 3, '>': 3, '>=': 3, '+': 4, '-': 4,
-        '*': 5, '/': 5, 'neg': 6, '^': 7}
+PREC = {'=>': 1, ':=': 1, ' or ': 2, '=': 3, '!=': 3, '<': 3, '<=': 3, '>': 3, '>=': 3,
+        '+': 4, '-': 4, '*': 5, '/': 5, 'neg': 6, '^': 7}
 PAIR = {'(': ')', '[': ']', '{': '}'}
 OP2 = ('!=', '<=', '>=', '=>', ':=')
 CH1 = "+-*/^=<>()[]{},!'"              # the one-character tokens, and their kinds
@@ -238,7 +238,11 @@ def lex(s):                                                     #@L 6
             v = s[i:j]
             if 'desolve' in v or v == 'dsolve':
                 ode = 1
-            toks.append((K_NAME, v, i, j, 0))
+            fl = K_NAME
+            if s[i - 1:j + 1] == ' or ':        # x<2 or x>3 (ineq): an operator
+                v = ' or '
+                fl = K_OP
+            toks.append((fl, v, i, j, 0))
         elif c == PI_CH:
             toks.append((K_NAME, 'pi', i, j, 0))
         elif c == TH_CH:
@@ -1342,6 +1346,10 @@ def g_eval(code, ctx):                                          #@L 2
                     x = K.mul_(K.ONE, [(a, K.ONE), (b, K.MONE)])
                 elif o == '^':
                     x = K.mul_(K.ONE, [(a, b)])
+                elif o == ' or ':           # a flat call: the solutions of an inequality
+                    u = K.N[a]
+                    x = K.mk((u if u[0] == K.CALL and K.N[u[1]][1] == o else
+                              (K.CALL, K.sym(o), a)) + (b,))
                 else:
                     r = RELOPS.get(o)
                     if r is None:

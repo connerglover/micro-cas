@@ -40,11 +40,17 @@ def g_poly(cs):                                                 #@L 2
         fs = []
         for c in d:
             t = K.N[c]
-            v = t[1] if t[0] == K.NUM and not t[2] and t[3] == 1 else R.MODS['solvee'].nv(c)
-            if v is None:
-                raise K.CasSoft('Cannot solve')
+            v = t[1]
+            if t[0] != K.NUM or t[2] or t[3] != 1:
+                v = R.MODS['solvee'].nv(c)
+                if v is None:
+                    raise K.CasSoft('Cannot solve')
+                R.MODS['solved'].SEARCH[0] = R.MODS['solved'].SEARCH[0] or 2
             fs.append(v)
-        for v in R.MODS['factd'].nroots(fs):
+        fs = R.MODS['factd'].nroots(fs)
+        if fs is None:                      # floats overflow
+            raise K.CasSoft('Cannot solve')
+        for v in fs:
             ss.append(K.flt(v))
     out = []
     for s in ss:

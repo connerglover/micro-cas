@@ -7,7 +7,8 @@ import run as R
 NS = 400
 NT = 160            # samples of each tail of a wide search (nsolve far), out to FAR times
 FAR = 1e5           # the window: -10..10 becomes -1e6..1e6
-SEARCH = [0]        # 1 once nsolve has run in this solve: an empty answer is then no proof
+SEARCH = [0]        # 1 once nsolve has run in this solve: an empty answer is then no proof;
+                    # 2 after a polynomial of float coefficients (g_poly): its list may lack a root
 
 
 def rkey(r):                                                    #@L 3

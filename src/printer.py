@@ -734,7 +734,17 @@ def items(n, need, c):                                          #@L 4
             b = t[1]
             s = '>' if op == K.LT else '>='
         seq = [(a, Q_ADD), s, (b, Q_ADD)]
+        u = N[a]
+        if op >= K.LT and K.LT <= u[0] <= K.LE:             # (1<x)<5 is the chain 1<x<5
+            seq[:1] = [(u[1], Q_ADD), RNAME[u[0] - K.EQ], (u[2], Q_ADD)]
         p = Q_REL
+    elif op == K.CALL and N[t[1]][1] == ' or ':             # x<2 or x>3 (ineq)
+        seq = []
+        for j in range(2, len(t)):
+            seq.append((t[j], Q_REL))
+            seq.append(' or ')
+        seq.pop()
+        p = 2
     elif op == K.CALL or op == K.LST:
         seq = [N[t[1]][1] + '(' if op == K.CALL else '[']
         for j in range(2 if op == K.CALL else 1, len(t)):

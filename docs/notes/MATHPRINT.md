@@ -1058,7 +1058,8 @@ map.
    - `f` name directly followed by `(` that the engine reads as a call (`D.mcall`, §1.2):
      `x(` is `a`, and `xsqrt(` is `a` `x` then `f` `sqrt`.
    - `A` `ans()`.
-   - `o` operator: longest of `=> := <= >= != + - * / ^ = < >`.
+   - `o` operator: longest of `=> := <= >= != + - * / ^ = < >`; and `or` between blanks (level 2:
+     a recalled `x<2 or x>3`).
    - `(` `)` for `([{` and `)]}`.
    - `,`.
    - `!` postfix `!` and `'`.

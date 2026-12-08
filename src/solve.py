@@ -49,7 +49,7 @@ def syms(e):                                                    #@L 6
 
 
 def g_solve(args, ctx):                                         #@L 2
-    # solve(eq, [x]); solve([eqs], [vars]). A relation other than = cannot be solved; an
+    # solve(eq, [x]); solve([eqs], [vars]). An inequality goes to ineq; an
     # expression means expr = 0; with no variable, the only symbol, else x (giac, FlowCE).
     # Sets the main variable of the display. TRUE and FALSE are the folded relations (8.2).
     e = args[0]
@@ -67,8 +67,6 @@ def g_solve(args, ctx):                                         #@L 2
         r = yield R.MODS['solvec'].g_sys(e, v, md)
         yield r
         return
-    if K.NE <= t[0] <= K.LE:
-        raise K.CasSoft(M_CANT)
     f = K.add_([t[1], K.neg_(t[2])]) if t[0] == K.EQ else e
     if not v:
         v = syms(f)
@@ -79,12 +77,16 @@ def g_solve(args, ctx):                                         #@L 2
     if e == K.FALSE or e == K.TRUE:
         yield e if e == K.TRUE else K.mk((K.LST,))
         return
+    if K.NE <= t[0] <= K.LE:
+        r = yield R.need('ineq').g_ineq(e, v, md)
+        yield r
+        return
     R.MODS['solved'].SEARCH[0] = 0
     r = yield g_roots(f, v, md)
     if r is None or r == K.TRUE:
         yield r
         return
-    if not r and R.MODS['solved'].SEARCH[0]:    # a numeric search that found nothing
+    if not r and R.MODS['solved'].SEARCH[0] == 1:   # a numeric search that found nothing
         raise K.CasSoft(M_NONE)
     out = [K.LST]
     for x in r:
