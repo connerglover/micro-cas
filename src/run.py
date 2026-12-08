@@ -245,6 +245,8 @@ F_APPROX = 4        # the answer is a numeric fallback (13.6; set by the printer
 F_DEG = 8           # evaluated in degree mode (F5 forms re-parse in the entry's mode)
 F_SOLN = P.F_SOLN   # 16: the result of solve (the printer's sentinel messages)
 F_STEPS = 32        # the last command is one a steps job explains (set by start; read by the UI)
+# 64 (solve): the list holds one period of a trig equation; 128 as well: the unknown itself has
+# no window (sin(x^2) = 0). The hint row says so; numbers, for a name is permanent.
 
 M_INTERRUPTED = 'Interrupted'
 M_OOM = 'Out of memory: restart CAS'

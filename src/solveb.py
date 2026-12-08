@@ -148,4 +148,6 @@ def g_fac(G, ks, x, dep, md):                                   #@L 2
     out = []
     for v in R.MODS['solved'].nsolve(g, x, 0.0 if trig else -10.0, w if trig else 10.0, not trig):
         out.append(K.flt(v))
+    if trig:
+        R.MODS['solved'].SEARCH[0] |= 2
     yield tuple(out)
