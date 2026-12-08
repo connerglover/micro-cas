@@ -530,7 +530,7 @@ def start(job):                                                 #@L 2
         # other spellings of the inverse functions (arcsin, arcsinx, arsinh); with a '|', the
         # TI-Nspire's 'and' between the conditions
         a = 'arc and the like'           # slices of a long string: no interned names
-        for f in P.INV:
+        for f in P.INV if a[:2] in s else ():
             if f[-1] == 'c' or f == 'cot':     # arcsecx: the paper notation has no asecx
                 s = s.replace(a[:3] + f + '(', P.INV[f] + '(')
                 if a[:3] + f in s:

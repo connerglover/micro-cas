@@ -156,10 +156,10 @@ PACKS = (
     ('CASK1', ('node', 'alg'), 'core'),
     ('CASK2', ('parse', 'run'), 'core'),
     # Soft packs stay cached but give way when a computation needs memory (one reload later).
-    ('CASIN', ('parse.fnpre', 'parse.fnin', 'parse.mclose', 'parse.cutname', 'parse.scan',
-               'parse.ti_rewrite', 'parse.ti_implicit', 'parse.untok', 'parse.tokens',
-               'parse.expand_names', 'parse.hides', 'parse.bars',
-               'parse.putin', 'run.start'), 'soft'),
+    # Their largest functions come first: each is one block, and free memory is least cut up then.
+    ('CASIN', ('run.start', 'parse.ti_rewrite', 'parse.expand_names', 'parse.putin',
+               'parse.ti_implicit', 'parse.fnpre', 'parse.fnin', 'parse.mclose', 'parse.cutname',
+               'parse.scan', 'parse.untok', 'parse.tokens', 'parse.hides', 'parse.bars'), 'soft'),
     ('CASPR', ('printer',), 'soft'),
     # Computation helpers that never reach the loader (alg imports only node): loaded on first
     # use, and the last code to give way when a family needs memory.
@@ -174,7 +174,7 @@ PACKS = (
     # The interactive UI: keys, screens and 2D layout. A 'view' pack is unloaded only while a
     # computation runs (run.go), since menus load families from inside key(). busy, status,
     # panic and the drawing primitives stay in CASUI for use during and after a computation.
-    ('CASUX', ('ui.key', 'ui.show', 'ui.redraw', 'ui.boot',
+    ('CASUX', ('ui.redraw', 'ui.key', 'ui.show', 'ui.boot',
                'ui.argpos', 'ui.arghelp', 'ui.ARGPH', 'draw.ARGS', 'ui.empty_slot', 'ui.wrapped', 'draw.leaf', 'draw.row',
                'draw.frame', 'draw.large', 'draw.tree', 'draw.measure', 'draw.place',
                'draw.layout', 'draw.render', 'draw.glyph', 'ui.PLAIN', 'ui.SECOND', 'ui.ALPHA', 'ui.kmap',
