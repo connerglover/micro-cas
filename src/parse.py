@@ -646,10 +646,10 @@ def ti_implicit(toks, cut=1):                                   #@L 6
                 cnt[a] = best
                 nxt[a] = bn
                 a -= 1
-            # never a product: three or more plain letters before a '(', re( and im(, and any
+            # never a product: three or more plain letters before a '(', re( and im( (Re, Im), and any
             # letters but d (D9) before an argument list with a comma, cr(5,2). (Strings of over
             # 10 characters: a shorter one costs an interned name)
-            if cnt[0] > 3 or paren and cnt[0] == L and (L > 2 or v in 're im re im'):
+            if cnt[0] > 3 or paren and cnt[0] == L and (L > 2 or v in 're im Re Im'):
                 ok = 0
             elif paren:
                 a = 0
@@ -939,8 +939,10 @@ def putin(code):                                                #@L 6
     undefined. The same for a parameter of the commands named below: sum(r^k,k,0,oo)|r=2 must not
     put 2 into 1/(1-r). Where E or v has another command, or the substitution meets a command's
     variable (the names in its second argument, kept as item 4 of the call), the '|' stays, and
-    g_eval substitutes into the value of E. The derivative of a step function is 0 between its
-    steps: at a point it is refused."""
+    g_eval substitutes into the value of E. Refused there: the derivative of a step function,
+    which is 0 between its steps, and a number for a parameter of a definite integral, whose
+    value in a need not hold for it (only a limit of integration inside a derivative may take
+    one: the fundamental theorem)."""
     S = SESS
     out = []
     st = []                             # where the code of each operand starts
@@ -956,25 +958,46 @@ def putin(code):                                                #@L 6
             cmd = 0
             step = 0
             bn = ()                     # the variables of the commands of E
+            dn = ()                     # ... and of its derivatives
+            fr = []                     # the parameters of its definite integrals
             for j in range(a, len(out)):
                 u = out[j]
                 if u[0] == 'F':
                     f = S.ALIAS.get(u[1], u[1])
                     if f == 'floor' or f == 'ceil' or f == 'sign':
                         step = 1
-                    elif f == 'diff':
-                        cmd |= 2
                     elif j < b and len(u) > 4:
                         bn += u[4]
+                        if f == 'diff':
+                            dn += u[4]
+                            e = fr
+                            fr = []
+                            for c in e:
+                                if c[0] < j - u[6] or c[2]:
+                                    fr.append(c)
+                        for c in u[5]:
+                            if c[0] not in u[4]:
+                                fr.append((j,) + c)
                     elif f in S.CMDS:
-                        cmd |= 1
+                        cmd |= 1 + (f == 'diff')
                 elif j >= b and u[0] == 's' and u[1] in bn:
-                    cmd |= 1
+                    cmd |= 1 + (u[1] in dn)
             if cmd > 1 and step:
                 raise K.CasError('Cannot substitute here')
+            ls.append(len(out) - 1)
+            if cmd and fr:
+                for j in range(0, len(ls) - 1, 2):
+                    step = 1            # the value is a number, as far as the code shows
+                    for u in out[ls[j + 1]:ls[j + 2]]:
+                        if u[0] == 's' and u[1] not in CONSTS:
+                            step = 0
+                        elif u[0] == 'F' and S.ALIAS.get(u[1], u[1]) in S.CMDS:
+                            step = 1
+                    for c in fr:
+                        if step and c[1] == out[ls[j]][1]:
+                            raise K.CasError('Cannot substitute here')
             if not cmd:
                 new = {}
-                ls.append(len(out) - 1)
                 for j in range(0, len(ls) - 1, 2):
                     new[out[ls[j]][1]] = out[ls[j + 1]:ls[j + 2]]
                 e = out[a:b - 1 if out[b - 1][0] == 'P' else b]
@@ -982,8 +1005,13 @@ def putin(code):                                                #@L 6
                 for u in e:
                     if u[0] == 's' and u[1] in new:
                         out.extend(new[u[1]])
-                    else:
-                        out.append(u)
+                        continue
+                    if len(u) > 5:      # the parameters of a put-in value, for an outer '|'
+                        for c in list(u[5]):
+                            for v in new.get(c[0], ()):
+                                if v[0] == 's':
+                                    u[5].append((v[1], c[1]))
+                    out.append(u)
                 continue
         elif k == 'o':
             if n != 'neg' and n != '!' and n != "'":
@@ -993,13 +1021,19 @@ def putin(code):                                                #@L 6
             if k == 'L':
                 ls = st[n:]
             elif it[2] == 1 and it[1] in ('simplify', 'expand', 'together'):
-                it += ((),)
-            elif it[2] > 1 and S.ALIAS.get(it[1], it[1]) in ('integrate', 'sum', 'limit', 'solve'):
+                it += ((), ())
+            elif it[2] > 1 and S.ALIAS.get(it[1], it[1]) in ('integrate', 'sum', 'limit', 'solve',
+                                                             'diff'):
                 bn = ()
                 for j in range(st[n + 1], st[n + 2] if it[2] > 2 else len(out)):
-                    if out[j][0] == 's':
-                        bn += (out[j][1],)
-                it += (bn,)
+                    if out[j][0] == 's' and not (bn and it[2] == 2 and out[-1][1] == '='):
+                        bn += (out[j][1],)      # (limit(f,x=a): x only)
+                fr = []                 # (name, in the integrand)
+                if it[2] == 4 and S.ALIAS.get(it[1], it[1]) == 'integrate':
+                    for j in range(st[n], len(out)):
+                        if out[j][0] == 's':
+                            fr.append((out[j][1], j < st[n + 1]))
+                it += (bn, fr, len(out) - st[n])
             del st[n + 1:]
             if n == len(st):
                 st.append(len(out))     # f() or []

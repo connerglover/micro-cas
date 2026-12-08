@@ -42,7 +42,7 @@ def test_names_of_other_systems(s, want):
 @pytest.mark.parametrize('s, name', [
     ('csolve(x^2+1=0,x)', 'csolve'), ('texpand(sin(2*x))', 'texpand'), ('sovle(x=1,x)', 'sovle'),
     ('expnad((x+1)^2)', 'expnad'), ('1+gcd(4,6)', 'gcd'), ('versin(x)', 'versin'),
-    ('haversin(x)', 'haversin'), ('Arcsin(x)', 'Arcsin'), ('cr(5,2)', 'cr'), ('re(3+4*i)', 're'),
+    ('haversin(x)', 'haversin'), ('Arcsin(x)', 'Arcsin'), ('cr(5,2)', 'cr'), ('re(3+4*i)', 're'), ('Re(3+4*i)', 'Re'),
     ('im(x)', 'im'), ('xdiff(x^2,x)', 'xdiff'), ('foo(2)=5', 'foo'), ('x2(3)', 'x2'),
     ('sin2(x)', 'sin2'), ('xapprox(2)', 'xapprox'), ('abcdefghijklmnopq(2)', 'abcdefghijklm'),
 ])
@@ -91,7 +91,9 @@ def test_arcsec_needs_a_parenthesis(s):
     ('sqrt(x^2)|x=i', 'i'), ('x^2|x=2.5', '6.25'), ('x^2=4|x=2', 'true'), ('a*x=4|a=2', 'x=2'),
     ('x^2|theta=3', 'x^2'), ('theta^2|theta=3', '9'), ('g(x)|x=2', 'g(2)'),
     ("desolve(y'=y,y)|C1=2", 'y=2*e^x'), ('taylor(sin(x),x=0,3)|x=1/2', '23/48'),
-    ('diff(abs(x),x)|x=-2', '-1'), ('x^2|x=diff(t^2,t)', '4*t^2'),
+    ('diff(abs(x),x)|x=-2', '-1'), ('diff(a*x^2,x)|a=3', '6*x'), ('diff(x^5,x,n)|n=2', '20*x^3'),
+    ('diff(a*x^2,x)|a=x', '2*x^2'), ('arclen(a*x,x,0,1)|a=0', '1'), ('arclen(3*x/4,x,0,a)|a=4', '5'),
+    ('diff(x*floor(a),x)|a=5/2', '2'), ('x^2|x=diff(t^2,t)', '4*t^2'),
 ])
 def test_substitution(s, want):
     r = R.go(('eval', s))
@@ -111,10 +113,18 @@ def test_a_pole_is_undefined(s):
     ('solve(a*x=0,x)|a=0', 'Every x is a solution'), ('integrate(x^a,x,0,1)|a=2', '1/3'),
     ('integrate(x^a,x)|a=-1', 'ln(abs(x))'), ('sum(k^2,k,1,n)|n=10', '385'),
     ('integrate(a*x,x,0,1)|a=x', 'x/2'),                    # no capture of the variable
-    ('limit(sin(a*x)/x,x,0)|a=2', '2'), ('solve(x^2=a,x)|a=4', 'x=-2,x=2'),
+    ('limit(sin(a*x)/x,x,0)|a=2', '2'), ('limit(sin(x)/x,x=a)|a=0', '1'), ('solve(x^2=a,x)|a=4', 'x=-2,x=2'),
     # the variable of an unevaluated command, a corner, a jump
     ('diff(g(x),x)|x=2', 'Cannot substitute here'), ('integrate(x^x,x)|x=2', 'Cannot substitute here'),
     ('diff(abs(x),x)|x=0', 'Cannot substitute here'), ('nderiv(abs(x),x,0)', 'Cannot substitute here'),
+    # a definite integral in a line that is evaluated first: its value in a may not hold
+    ('integrate(1/t^2,t,1,a)+diff(a,a)|a=-1', 'Cannot substitute here'),
+    ('diff(integrate(1/(t-a)^2,t,0,1),a)|a=1/2', 'Cannot substitute here'),
+    ('integrate(1/t^2,t,1,a)|a=diff(-t,t)', 'Cannot substitute here'),
+    ('(integrate(1/t^2,t,1,a)|a=b)+diff(b,b)|b=-1', 'Cannot substitute here'),
+    ('integrate(t,t,0,1)+diff(a^2,a)|a=3', '13/2'), ('integrate(a*t,t,0,1)+diff(b,b)|a=c', 'c/2+1'),
+    ('diff(integrate(sin(t),t,0,x),x)|x=pi/2', '1'), ('d(int(a*t,t,0,x),x)|x=3', '3*a'),
+    ('diff(floor(x))|x=2', 'Cannot substitute here'),
     ('diff(floor(x),x)|x=2', 'Cannot substitute here'), ('nderiv(floor(x),x,2)', 'Cannot substitute here'),
 ])
 def test_parameters_and_bound_variables(s, want):
