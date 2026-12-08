@@ -527,7 +527,7 @@ def test_a_key_that_moves_nothing_repaints_nothing():
 
 def test_a_steps_job_takes_its_node_table_first(monkeypatch):
     # The steps of integrate(1/(x^4+1),x) need 222 nodes. Grown midway, the table met only
-    # holes under 1 KB on the EVO (STATUS.md), so a steps job takes 256 slots before it parses;
+    # holes under 1 KB on the EVO (HISTORY.md), so a steps job takes 256 slots before it parses;
     # an ordinary command does not, and the reset gives the slots back.
     sizes = []
     room = R.room

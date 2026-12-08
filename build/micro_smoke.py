@@ -142,7 +142,7 @@ DEFINITE_CASES = (
 )
 
 
-# The open long-session failure (docs/STATUS.md): about 20 mixed calculus commands, mostly
+# The open long-session failure (docs/notes/HISTORY.md): about 20 mixed calculus commands, mostly
 # partial fractions, back to back. Before the node-list retry, sessions like this one reported
 # Out of memory for 1 to 4 of them at 173,360-185,680 bytes. Not yet a build.yml gate: it
 # reports every failing command, and becomes a gate once measured across heaps.
@@ -292,7 +292,7 @@ STEPS_CASES = (
 )
 
 # The integrals of the 2026-11-21 EVO hardware session, back to back with their steps opened
-# (docs/STATUS.md): 83acf70 ran out of memory on the third, bb64b1c passed all five on the EVO
+# (docs/notes/HISTORY.md): 83acf70 ran out of memory on the third, bb64b1c passed all five on the EVO
 # and on cas32 at 173,360 B with 13,904 B free at the end. A peak-RAM regression in a walk, or
 # memory a steps job leaves behind for the next command, fails here before it reaches a user.
 SESSION_CASES = (

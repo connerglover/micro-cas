@@ -310,7 +310,7 @@ def go(job):                                                    #@L 1
                 WARM.append(1)
             if job[0] == 'steps':
                 # the node table at a steps job's size before any node or pack: grown midway
-                # (past 128, then 192 nodes) it found only holes under 1 KB (STATUS.md)
+                # (past 128, then 192 nodes) it found only holes under 1 KB (HISTORY.md)
                 for t, z in ((K.N, None), (K.H, 0), (K.NX, 0), (K.V, 0)):
                     t.extend([z] * (256 - len(t)))       # 1/(x^4+1) needs 222
             room('input')

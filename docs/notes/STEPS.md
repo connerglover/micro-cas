@@ -147,7 +147,7 @@ analysis, approximate answers, and every other command.
 
 ## Memory
 
-Measurements: [FASTBOOT.md](FASTBOOT.md#steps-2026-11-14) and [STATUS.md](../STATUS.md).
+Measurements: [FASTBOOT.md](FASTBOOT.md#steps-2026-11-14) and [HISTORY.md](HISTORY.md).
 
 What did not work, for whoever changes this next:
 

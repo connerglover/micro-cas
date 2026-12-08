@@ -79,7 +79,7 @@ jobs:
         # second heap 4 KiB away: a pass at one heap alone could be luck. ui_steps_session is
         # the 2026-11-21 hardware sequence; it fails at 179360 and 183360 on layout, so its
         # second gate is below. Background: docs/notes/FASTBOOT.md, docs/notes/STEPS.md,
-        # docs/STATUS.md.
+        # docs/notes/HISTORY.md.
         run: |
           U="$RUNNER_TEMP/evo-micropython/ports/unix"
           while read -r suite heap bits; do
