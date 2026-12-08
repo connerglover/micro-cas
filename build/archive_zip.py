@@ -15,6 +15,8 @@ def build(directory, output):
     manifest = json.loads((directory / 'package.json').read_text('ascii'))
     if manifest.get('schema') != 2 or manifest.get('runtimeCompilation') is not False:
         raise ValueError('not a compiled archive package')
+    if manifest.get('lineTables'):
+        raise ValueError('a developer build with line tables (build/archive.py --lines) never ships')
     files, seen = {}, set()
     for item in manifest['files']:
         name, module = item['name'], item['module']

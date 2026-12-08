@@ -4,12 +4,14 @@ build/manifest.py (the name map), build/bundle.py (phase 1: strip, re-indent, re
 rewrite the run.py tables; lint, name, line and size checks), build/linemap.py.
 """
 import ast
+import hashlib
 import io
 import json
 import os
 import subprocess
 import sys
 import textwrap
+import zipfile
 
 import pytest
 
@@ -20,6 +22,8 @@ SRC = os.path.join(ROOT, "src")
 if BUILD not in sys.path:
     sys.path.insert(0, BUILD)
 
+import archive  # noqa: E402
+import archive_zip  # noqa: E402
 import bundle  # noqa: E402
 import framelint  # noqa: E402
 import linemap  # noqa: E402
@@ -36,6 +40,58 @@ def test_release_traceback_map_accepts_spans_and_generated_lines(tmp_path):
         linemap.lookup(table, 'CVF00001', 1)
     text = 'File "CVF00001.py", line 1\nFile "CVF00001.py", line 2'
     assert linemap.translate(text, table) == text + '  [src/example.py:10]'
+
+
+def test_traceback_map_never_locates_a_frame_without_line_numbers():
+    # mpy-cross -O3 (every shipped pack): MicroPython reports line 1 for each frame of a function
+    span = [10, 12, 'src/node.py']
+    table = {'CASK1': {'src': None, 'lines': [span, span]}, 'CASK2': {'src': None, 'lines': [None]}}
+    for pack in table:                      # line 1 mapped, or a generated import
+        frame = 'File "%s.py", line 1, in aa' % pack
+        assert linemap.translate(frame, table) == \
+            frame + '  [no line numbers: build/archive.py --lines]'
+    for frame in ('File "CASK1.py", line 2, in aa', 'File "CASK1.py", line 1, in <module>'):
+        assert linemap.translate(frame, table) == frame + '  [src/node.py:10]'
+    assert linemap.translate('File "OTHER.py", line 1, in f', table) == 'File "OTHER.py", line 1, in f'
+
+
+def test_every_pack_compiles_without_line_tables_unless_a_developer_asks(tmp_path, monkeypatch):
+    source = b'import gc\n'
+    info = {'bytes': len(source), 'sha256': hashlib.sha256(source).hexdigest()}
+    names = ('CAS.py', 'CASK1.py', 'CASALG.py', 'CASUX.py')
+    package = tmp_path / 'packs.zip'
+    with zipfile.ZipFile(package, 'w') as z:
+        z.writestr('release.json', json.dumps({'format': 'packs-v1', 'release': '0', 'kinds': {},
+                                               'files': dict((n, info) for n in names)}))
+        for n in names:
+            z.writestr(n, source)
+    calls = []
+
+    def compiler(cmd, check):
+        calls.append(cmd)
+        with open(cmd[cmd.index('-o') + 1], 'wb') as fh:
+            fh.write(archive.HEADER)
+    monkeypatch.setattr(archive.subprocess, 'run', compiler)
+    meta = archive.compile_archive(package, tmp_path / 'ship', 'mpy-cross')
+    assert len(calls) == 3 and all('-O3' in c for c in calls) and 'lineTables' not in meta
+    del calls[:]
+    meta = archive.compile_archive(package, tmp_path / 'dev', 'mpy-cross', lines=True)
+    assert len(calls) == 3 and not any('-O3' in c for c in calls) and meta['lineTables'] is True
+    (tmp_path / 'dev/package.json').write_text(json.dumps(meta))     # never the user download
+    with pytest.raises(ValueError, match='line tables'):
+        archive_zip.build(tmp_path / 'dev', tmp_path / 'out.zip')
+
+
+def test_device_code_uses_nothing_that_mpy_cross_o3_removes():
+    # -O1 and up drop assert and make __debug__ False; -O3 drops line numbers
+    for name in sorted(os.listdir(SRC)):
+        if name.endswith('.py'):
+            with open(os.path.join(SRC, name), encoding='utf-8') as fh:
+                tree = ast.parse(fh.read())
+            for n in ast.walk(tree):
+                assert not isinstance(n, ast.Assert), (name, n.lineno)
+                assert getattr(n, 'id', None) != '__debug__', (name, n.lineno)
+                assert getattr(n, 'attr', None) not in ('print_exception', 'tb_lineno'), (name, n.lineno)
 
 
 def _d(s):

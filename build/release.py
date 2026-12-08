@@ -67,13 +67,13 @@ def _shrunk(pack_sources, clients, entry, seeds=None):
     return out, mapping, shrink.transform(probe, mapping, allow_reuse=True)
 
 
-def _sizes(sources, sizer, man):
+def _sizes(sources, sizer):
     with tempfile.TemporaryDirectory(prefix='microcas-packs-') as temp:
         out = {}
         for name in sorted(sources):
             path = Path(temp) / (name + '.py')
             path.write_text(sources[name], 'ascii', newline='\n')
-            out[name] = sizer(str(path), archive.mpy_flags(man, name))
+            out[name] = sizer(str(path), archive.OPT)
         return out
 
 
@@ -134,7 +134,7 @@ def prepare(dist, man=None):
     if sizer is None:
         raise ValueError('the release needs mpy-cross to measure pack sizes')
     shrunk, mapping, probe = _shrunk(pack_sources, client_sources, entry, seeds)
-    sizes = _sizes(dict((k, v) for k, v in shrunk.items() if k != entry), sizer, man)
+    sizes = _sizes(dict((k, v) for k, v in shrunk.items() if k != entry), sizer)
     rows = man.rows()
     family = {}
     for key in man.PARTS:
@@ -148,7 +148,7 @@ def prepare(dist, man=None):
         'COST': cost, 'ROOM': room, 'SHEDAT': man.SHEDAT})
     shrunk, mapping, probe = _shrunk(pack_sources, client_sources, entry, seeds)
     final = dict((k, v) for k, v in shrunk.items() if k != entry)
-    sizes = _sizes(final, sizer, man)
+    sizes = _sizes(final, sizer)
     for pack, size in sizes.items():
         if size > man.PACKMAX:
             raise ValueError('%s compiles to %d bytes, over PACKMAX %d' % (pack, size, man.PACKMAX))

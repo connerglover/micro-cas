@@ -6,6 +6,11 @@
     python build/linemap.py --map PATH ...    # another linemap.json (default dist/linemap.json)
     python build/linemap.py --map dist/release.json CASK1:120   # pack statement span
 
+A shipped pack has no line numbers (mpy-cross -O3): every frame of it reports line 1, and only the
+function names help. To map lines, rerun the failure with a developer build of the same commit,
+python build/archive.py --lines --mpy-cross ... (docs/notes/PACKAGING.md, "Reproducibility and
+debugging"); it needs a little more heap. --tb marks a frame that carries no line.
+
 A device error reports only a file and a line. The bundler writes one device line per logical
 source line, so each device line maps to a span of source lines (first, last).
 
@@ -22,7 +27,7 @@ ROOT = os.path.dirname(HERE)
 DEFAULT = os.path.join(ROOT, 'dist', 'linemap.json')
 
 # 'File "CVNODE.py", line 123' (MicroPython) or 'File "CVNODE", line 123'
-TB = re.compile(r'File "([A-Za-z][A-Za-z0-9]{0,7})(?:\.py)?", line (\d+)')
+TB = re.compile(r'File "([A-Za-z][A-Za-z0-9]{0,7})(?:\.py)?", line (\d+)(?:, in (\S+))?')
 
 
 def load(path=DEFAULT):
@@ -82,7 +87,13 @@ def translate(text, table):
     out = []
     for ln in text.split('\n'):
         mo = TB.search(ln)
-        if mo is not None:
+        if mo is None:
+            pass
+        elif mo.group(2) == '1' and mo.group(3) not in (None, '<module>') and \
+                _dev(mo.group(1)) in table:
+            # line 1 holds no function's code: the pack was compiled without line numbers
+            ln += '  [no line numbers: build/archive.py --lines]'
+        else:
             try:
                 src, a, _ = lookup(table, mo.group(1), int(mo.group(2)))
                 ln = '%s  [%s:%d]' % (ln, src, a)

@@ -2,6 +2,9 @@
 
 Requires MicroPython v1.12 mpy-cross, not the v1.29 sizing compiler.
 The EVO ABI is MPY v5, feature flags 3, with 31-bit small integers.
+
+--lines is a developer build (default output dist/archive-lines, never shipped): the same packs
+with line-number tables, so a native or device traceback names lines build/linemap.py can map.
 """
 import argparse
 import hashlib
@@ -21,12 +24,12 @@ LAUNCHERS = {'CAS.py'}
 HEADER = b'M\x05\x03\x1f'
 
 
-def mpy_flags(man, pack):
-    """Extra mpy-cross flags of a pack: -O3 (no line-number tables) for a TIGHT pack."""
-    return ['-O3'] if pack in getattr(man, 'TIGHT', ()) else []
+# Every shipped pack: no line-number tables, which stay in the heap with each loaded function
+# (docs/notes/PACKAGING.md, "Compiler and ABI"). build/release.py sizes the packs the same way.
+OPT = ['-O3']
 
 
-def compile_archive(package, output, compiler):
+def compile_archive(package, output, compiler, lines=False):
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     source_dir = output / 'source'
@@ -37,6 +40,8 @@ def compile_archive(package, output, compiler):
     result = {'schema': 2, 'version': 'packs-v1', 'compilerRevision': COMPILER_REVISION,
               'abi': 'MPY v5.3 / 31-bit small ints', 'runtimeCompilation': False,
               'files': []}
+    if lines:
+        result['lineTables'] = True       # build/archive_zip.py refuses to ship it
     with zipfile.ZipFile(package) as archive:
         meta = json.loads(archive.read('release.json'))
         if meta.get('format') != 'packs-v1':
@@ -55,7 +60,7 @@ def compile_archive(package, output, compiler):
             else:
                 target = output / (module + '.mpy')
                 subprocess.run([str(compiler), '-mcache-lookup-bc', '-msmall-int-bits=31'] +
-                               mpy_flags(man, module) +
+                               ([] if lines else OPT) +
                                ['-s', name, '-o', str(target), str(source_dir / name)], check=True)
                 data = target.read_bytes()
                 if data[:4] != HEADER:
@@ -81,7 +86,10 @@ def compile_archive(package, output, compiler):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--package', type=Path, default=ROOT / 'dist/microcas-packs.zip')
-    parser.add_argument('--out', type=Path, default=ROOT / 'dist/archive')
+    parser.add_argument('--out', type=Path)
     parser.add_argument('--mpy-cross', type=Path, required=True)
+    parser.add_argument('--lines', action='store_true',
+                        help='developer build with line numbers (default --out dist/archive-lines)')
     args = parser.parse_args()
-    compile_archive(args.package, args.out, args.mpy_cross)
+    out = args.out or ROOT / ('dist/archive-lines' if args.lines else 'dist/archive')
+    compile_archive(args.package, out, args.mpy_cross, args.lines)

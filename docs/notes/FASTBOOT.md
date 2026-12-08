@@ -155,6 +155,10 @@ their cache bytes; a literal is one or two bytes. Compiled archive 203,965 -> 18
 startup (18,768 before) and about 4,800 more after a result in the ui, ui_edit and
 ui_calculus suites. Results were identical on 29,837 differential records; speed unchanged.
 
+Later addition (1.3.0): every pack compiles with `-O3`, so the engine packs lost their line
+tables too. `build/archive.py --lines` builds the packs with line numbers for debugging
+(PACKAGING.md, "Reproducibility and debugging").
+
 Later addition: a second aux pack, CASBIG, holds `nodeb` (powers too large to fold, DESIGN
 6.1). `node` keeps only cheap tests and reaches it through `__import__`, so a command without a
 giant power never loads it; `nodeb`'s back-reference to `node` (`K = None`, bound by node's
