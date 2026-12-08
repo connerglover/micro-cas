@@ -84,7 +84,7 @@ MODULES = (
     ('odec',      'CVODEC',    'L',   134,       6),
     ('oded',      'CVODED',    'L',   120,       4),
     ('sdiff',     'CVSDIFF',   'L',   155,       6),   # step-by-step working (notes/STEPS.md)
-    ('tangent',   'CVTAN',     'L',   165,       6),   # tangent, csquare, quo, rem (notes/T2.md)
+    ('tangent',   'CVTAN',     'L',   195,       7),   # tangent, csquare, quo, rem (notes/T2.md)
     ('sint',      'CVSINT',    'L',   200,       9),
     ('sintb',     'CVSINTB',   'L',   200,       10),
     ('sintc',     'CVSINTC',   'L',   200,       10),

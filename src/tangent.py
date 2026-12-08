@@ -11,6 +11,19 @@ import run as R
 MAXDEG = 40
 
 
+def product(e):                                                 #@L 4
+    # the nodes of e (as A.postorder), and each power in a product by itself: k*sqrt(ln(x)) holds
+    # no node sqrt(ln(x))
+    out = A.postorder(e)
+    for n in out[:]:
+        t = K.N[n]
+        if t[0] == K.MUL:
+            for j in range(2, len(t), 2):
+                if t[j + 1] != K.ONE:
+                    out.append(K.mul_(K.ONE, [(t[j], t[j + 1])]))
+    return out
+
+
 def g_diff(args, ctx):                                          #@L 2
     # tangent: y = f(a) + f'(a)*(x-a) as y = m*x+c. f is taken as typed, so (x^2-1)/(x-1) has no
     # tangent at 1. f'(a) may be read from any form of f' that is continuous at a (mean value
@@ -32,25 +45,38 @@ def g_diff(args, ctx):                                          #@L 2
     if x == y or not K.free_of(f, y) or not K.free_of(a, y):
         raise K.CasError('The line uses y: rename it in f')
     ctx[P.X_MV] = x
-    bad = 0
+    bad = k = 0
     try:
         v = A.subst(f, x, a)
-        for n in A.postorder((a, v)):
-            if n == K.I or n == K.OO or n == K.UNDEF:
+        for n in A.postorder((a, f, v)):
+            t = K.N[n]
+            if t[0] <= K.FLT and t[2] or n == K.OO or n == K.UNDEF:     # t[2]: imaginary part
                 bad = 1
-            elif K.N[n][0] >= K.FN0 and not K.V[n]:             # acos(2)
-                A.nprobe(n)
-                bad = bad or A.LEFTREAL[1]
     except K.CasSoft:
         bad = 1
-    if not bad and not K.V[a] and R.MODS['diff'].variables(f) in ([], [x]):
-        try:                            # ln(x)^2 at -1 is real, but ln(x) is not
+    if not bad and not K.V[a]:
+        try:
             s = A.nev(a)
-            bad = type(s) is complex or type(A.nev(f, {x: s})) is complex or A.LEFTREAL[1]
-        except K.CasSoft:               # beyond the float range: the exact value stands
+            bad = type(s) is complex
+            for n in product(f):        # ln(x)^2 at -1 is real, but ln(x) is not; sqrt(-x^2)
+                if bad or K.N[n][0] <= K.ADD or K.V[n] | K.V[x] != K.V[x]:     # at 0: isolated
+                    continue
+                u = 0
+                for h in (-1e-4, 1e-4, 0.0):
+                    try:
+                        t = type(A.nev(n, {x: s + h + h * A.nabs(s)})) is complex
+                    except K.CasSoft:   # beyond the float range: the exact value stands
+                        continue
+                    if h:
+                        u += t or A.LEFTREAL[0]
+                    else:
+                        bad = t or A.LEFTREAL[1]
+                k = k or u > 1
+        except K.CasSoft:
             pass
     if bad:
         raise K.CasError('f is not defined there')
+    bad = k
     for n in A.postorder(f):            # a corner or a jump: f' is wrong or missing there
         t = K.N[n]
         if K.free_of(n, x):
@@ -67,6 +93,8 @@ def g_diff(args, ctx):                                          #@L 2
     d = K.ZERO
     if not bad:
         d = yield R.MODS['diff'].g_deriv(f, x)
+        if d is None:                   # 0^x
+            raise K.CasError('Cannot find a slope there')
         for s in (d, NO.normal(d)):
             try:
                 m = A.subst(s, x, a)
@@ -81,9 +109,17 @@ def g_diff(args, ctx):                                          #@L 2
         if s == K.ZERO:                 # 1/f' -> 0
             raise K.CasError('Vertical tangent there')
     if m is not None:
-        for s in A.postorder((m, d)):
-            if s == K.I or s == K.OO or s == K.UNDEF or K.N[s][0] == K.CALL:
+        for n in product((v, m, d)):
+            t = K.N[n]
+            if t[0] <= K.FLT and t[2] or n == K.OO or n == K.UNDEF or \
+                    t[0] == K.CALL and not K.free_of(n, x):
                 bad = 1
+            elif t[0] >= K.COMP and not K.V[n] and A.nprobe(n) == A.UNKNOWN:
+                try:                    # not real (acos(2)), or 1/0 in disguise
+                    A.nev(n)
+                    bad = 1
+                except K.CasSoft:       # beyond the float range
+                    pass
     if bad or m is None:
         raise K.CasError('Cannot find a slope there')
     s = yield NO.g_autosimp(m)
@@ -115,8 +151,10 @@ def g_poly(args, ctx, j):                                       #@L 2
         t = K.N[e]
         if t[0] == K.EQ and j > 1:
             e = K.add_([t[1], K.neg_(t[2])])
+            if K.free_of(t[1], x):      # y=x^2+6*x+5 -> (x+3)^2=y+4
+                e = K.neg_(e)
         co = None
-        if K.N[e][0] < K.LST or K.N[e][0] > K.GE:
+        if (K.N[e][0] < K.LST or K.N[e][0] > K.GE) and K.OO not in A.postorder(e):
             e = NO.normal(e, 1)
             n = A.degree(e, x)
             if 0 <= n <= MAXDEG:

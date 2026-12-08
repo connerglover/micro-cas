@@ -38,6 +38,10 @@ def sym(text):
     ('tangent(x^1000,x,1)', 'y=1000*x-999'),
     ('tangent(k*x^2+c,x,2)', 'y=4*k*x+c-4*k'),
     ('tangent(t^2,t,1)', 'y=2*t-1'),
+    ('tangent(x^2+g(3)*x,x,1)', 'y=x*(g(3)+2)-1'),
+    ('tangent(k*sqrt(ln(x)),x,e)', 'y=k*x/(2*e)+k/2'),
+    ('tangent(e^x,x,1000)', 'y=x*e^1000-999*e^1000'),       # beyond the float range
+    ('tangent(x^(3/2),x,0)', 'y=0'),                        # an end of the domain: one side
     ('csquare(x^2+6*x+5,x)', '(x+3)^2-4'),
     ('csquare(x^2+6x+5)', '(x+3)^2-4'),
     ('csquare((x+1)*(x+5),x)', '(x+3)^2-4'),
@@ -51,6 +55,8 @@ def sym(text):
     ('csquare(t^2-t)', '(t-1/2)^2-1/4'),
     ('csquare(x^2+6x+5=0,x)', '(x+3)^2=4'),
     ('csquare(2x^2+8x=3,x)', '2*(x+2)^2=11'),
+    ('csquare(y=x^2+6x+5,x)', '(x+3)^2=y+4'),               # the square side keeps its sign
+    ('csquare(5=x^2+4x,x)', '(x+2)^2=9'),
     ('csquare(x^2+6x+5)+1', '(x+3)^2-3'),
     ('expand(csquare(x^2+6x+5))', 'x^2+6*x+5'),
     ('quo(x^3-1,x-1,x)', 'x^2+x+1'),
@@ -94,6 +100,17 @@ WRONG = 'Expected tangent(f,x,a)'
     ('tangent(floor(x),x,2)', SLOPE), ('tangent(ceil(x)+x,x,-2)', SLOPE),
     ('tangent(sign(x)*x,x,0)', SLOPE),
     ('tangent(asin(sin(x)),x,pi/2)', SLOPE), ('tangent(g(x),x,1)', SLOPE),
+    # a parameter must not hide a value that is not real
+    ('tangent(k*ln(x)^2,x,-1)', UNDEF), ('tangent(k*sqrt(x),x,-4)', UNDEF),
+    ('tangent(k*sqrt(ln(x)),x,1/2)', UNDEF), ('tangent(k*sqrt(x)*sqrt(x-2),x,-1)', UNDEF),
+    ('tangent(sqrt(x-a),x,a-4)', UNDEF), ('tangent(k*acos(2)*x,x,0)', UNDEF),
+    ('tangent((1+2i)*x,x,0)', UNDEF), ('tangent(x^2,x,acos(2))', UNDEF),
+    ('tangent(x^x,x,-1)', SLOPE),                           # f' has ln(-1)
+    ('tangent((-x^2)^(3/2),x,0)', SLOPE),                   # an isolated point of the domain
+    ('tangent(0^x,x,1)', SLOPE),
+    ('tangent(1/x,x,sin(1)^2+cos(1)^2-1)', SLOPE),          # 1/0 in disguise
+    ('tangent(x^2/(x-sin(1)^2-cos(1)^2),x,1)', SLOPE),
+    ('tangent(1/x,x,sqrt(2)+sqrt(3)-sqrt(5+2*sqrt(6)))', SLOPE),
     ('tangent(y^2,y,1)', 'The line uses y: rename it in f'),
     ('tangent(x*y,x,1)', 'The line uses y: rename it in f'),
     ('tangent(x^2,x)', WRONG), ('tangent(x^2,2,x)', WRONG), ('tangent([x,x^2],x,1)', WRONG),
@@ -105,6 +122,8 @@ WRONG = 'Expected tangent(f,x,a)'
     ('rem(x^2+1,(x+1)^2-x^2-2x-1,x)', 'Division by zero'),
     ('quo(17,5)', 'No variable in the polynomials'),
     ('quo(sin(x),x,x)', POLY), ('rem(1/x,x,x)', POLY), ('quo(x^50,x-1,x)', POLY),
+    ('quo(oo*x,x,x)', POLY), ('csquare(oo*x^2+x,x)', QUAD),
+    ('rem(x^5,(sqrt(2)+sqrt(3)-sqrt(5+2*sqrt(6)))*x^2+x-1,x)', 'Cannot compare with 0'),
     ('quo([x,1],x,x)', POLY), ('quo(x,x=1,x)', POLY),
 ])
 def test_messages(line, message):
