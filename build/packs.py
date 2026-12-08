@@ -44,7 +44,8 @@ Rewriting:
 - values the loader computes at run time (``R.MODS['k']``, ``R.need('k')``) evaluate to a home
   pack, so their attributes keep attribute syntax (``MODS['k']`` of the running pack itself
   becomes a plain global: it may run while the pack is still importing);
-- run.py's ``DEV`` table maps every runtime key to its pack;
+- run.py's ``DEV`` table maps every runtime key to its pack; ``DEPS`` and the ``CLOSURE`` rows
+  that say no more than their key are left out;
 - in the TIGHT packs and the packs of the manifest's INLINE kinds (the engine), a read of a
   module-level int becomes a literal (``K.NUM`` -> ``0``) when the name is bound once, to a
   31-bit small-int literal, and no code assigns it again by any spelling (``Plan.written``);
@@ -1153,8 +1154,14 @@ def merge(sources, man, clients=()):
                     isinstance(stmt.targets[0], ast.Name):
                 holder = ast.Module(body=new, type_ignores=[])
                 table = stmt.targets[0].id
+                if table == 'DEPS':             # only the bundler reads it (CLOSURE)
+                    meta['dropped'].setdefault(pack, []).append('%s.DEPS' % d)
+                    continue
                 if table == 'DEV':
                     meta['dev'] = _dev_table(plan, holder)
+                elif table == 'CLOSURE':        # (f,) is what run.need takes for a missing row
+                    _set(holder, table, dict((k, v) for k, v in
+                                             ast.literal_eval(new[0].value).items() if v != (k,)))
                 elif table == 'SOFT':
                     _set(holder, 'SOFT', tuple(p for p, k, _, _ in plan.order if k == 'soft'))
                 elif table == 'VIEW':
