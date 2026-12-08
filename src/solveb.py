@@ -47,9 +47,22 @@ def g_poly(cs):                                                 #@L 2
                     raise K.CasSoft('Cannot solve')
                 R.MODS['solved'].SEARCH[0] = R.MODS['solved'].SEARCH[0] or 2
             fs.append(v)
-        fs = R.MODS['factd'].nroots(fs)
+        a = fs
+        fs = R.MODS['factd'].nroots(a)
         if fs is None:                      # floats overflow
             raise K.CasSoft('Cannot solve')
+        if not R.MODS['solved'].SEARCH[0]:  # integers: Sturm's count proves the list, else 2
+            PO = R.MODS['poly']
+            n = len(fs)
+            b = PO.pderiv(a)
+            while b and len(a) < 34:
+                if (len(a) - len(b)) & 1:
+                    n += 1 if (a[-1] < 0) != (b[-1] < 0) else -1
+                a, b = b, PO.pdivrem(a, b)[1]
+                g = -PO.pcont(b)
+                for i in range(len(b)):
+                    b[i] //= g
+            R.MODS['solved'].SEARCH[0] = 2 if n else 0
         for v in fs:
             ss.append(K.flt(v))
     out = []

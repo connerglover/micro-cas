@@ -148,8 +148,8 @@ def nroots(f):                                                  #@L 4
                 rs.append(a)
             elif fa * fb < 0.0:
                 x, fx, y, fy = a, fa, b, fb
-                for j in range(100):
-                    z = (x * fy - y * fx) / (fy - fx)           #@float-ok
+                for j in range(300):                            # then halving: a wide bracket
+                    z = (x * fy - y * fx) / (fy - fx) if j < 99 else (x + y) / 2    #@float-ok
                     fz = PO.peval(p, z)
                     if fz == 0.0 or abs(y - x) <= 4e-16 * (abs(x) + abs(y)):
                         break

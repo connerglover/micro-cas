@@ -8,7 +8,7 @@ NS = 400
 NT = 160            # samples of each tail of a wide search (nsolve far), out to FAR times
 FAR = 1e5           # the window: -10..10 becomes -1e6..1e6
 SEARCH = [0]        # 1 once nsolve has run in this solve: an empty answer is then no proof;
-                    # 2 after a polynomial of float coefficients (g_poly): its list may lack a root
+                    # 2 when a list of decimal roots may lack one (g_poly, g_fin)
 
 
 def rkey(r):                                                    #@L 3
@@ -89,6 +89,8 @@ def g_fin(fs, ds, xs, ss):                                      #@L 2
         if not (p and k[0] == p[0] == 0 and K.N[z[0]][0] == K.FLT and
                 abs(k[1] - p[1]) <= 1e-10 * (1 + abs(p[1]))):
             res.append(z)
+        else:                   # or two roots that floats cannot tell apart
+            SEARCH[0] = SEARCH[0] or 2
         p = k
     yield res
 
