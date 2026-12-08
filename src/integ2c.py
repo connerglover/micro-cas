@@ -215,14 +215,18 @@ def combine(G, ks, dp, x):                                      #@L 3
             g, b = b, g % b
     g = abs(g)
     sn = 1                                          # every one a polynomial in sin(u)?
-    k = 0
+    k = h = 0                                       # k: a bound of the degree, for the heap
     for j in range(len(ns)):
         ns[j] //= g
-        k = max(k, abs(ns[j]))
+        h = max(h, abs(ns[j]))
         o = K.N[ks[dp[j]]][0]
+        p = 0
+        for z in G:                                             #@unordered-ok
+            p = max(p, z[dp[j]])
+        k += p * abs(ns[j]) * (1 if o <= K.COS else 2)
         if o > K.COS or ns[j] & 1 != (o == K.SIN):
             sn = 0
-    if k < 2 or k > 6:
+    if h < 2 or k > 8:
         return 0
     u = K.add_([lin(us[0][0], x, us[0][1])], q(g, d))
     s = K.fn_(K.SIN, u)
