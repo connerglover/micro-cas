@@ -257,3 +257,12 @@ def test_the_remainder_of_a_series_in_ans():
     assert out('ans()|x=1') == '0'
     out('taylor(ln(x),x=1,2)')
     assert out('ans()|x=1/2') == '-5/8'
+
+
+@pytest.mark.parametrize('s, want', [
+    ('1<2<3', 'true'), ('1<5<3', 'false'), ('3>2>1', 'true'), ('3>2>5', 'false'),
+    ('1<x<3|x=5', 'false'), ('1<x<3|x=2', 'true'), ('1<=x<3|x=1', 'true'), ('1<x<3', '1<x<3'),
+    ('solve(1<2<x,x)', 'x>2'),
+])
+def test_chain_of_numbers(s, want):
+    assert out(s) == want

@@ -1552,6 +1552,7 @@ def g_eval(code, ctx):                                          #@L 2
     deg = ctx[X_DEG]
     inert = ctx[X_INERT]
     st = []
+    m = 0                               # the right side of the last relation, for a chain
     fl = 0                              # the registry flags of the last item, if a command
     for it in code:
         k = it[0]
@@ -1606,13 +1607,16 @@ def g_eval(code, ctx):                                          #@L 2
                     r = RELOPS.get(o)
                     if r is None:
                         raise K.CasError(M_ASSIGN)          # => or := inside an expression
-                    if issent(a) or issent(b):
+                    if m and r >= K.LT and (a == K.TRUE or a == K.FALSE):
+                        x = a if a == K.FALSE else K.rel_(r, m, b)      # 1<2<3: 1<2 and 2<3
+                    elif issent(a) or issent(b):
                         if r >= K.GT:
                             a, b = b, a
                             r -= K.GT - K.LT
                         x = K.mk((r, a, b))
                     else:
                         x = K.rel_(r, a, b)
+                    m = b
         elif k == 'F':
             f = it[1]
             n = it[2]
