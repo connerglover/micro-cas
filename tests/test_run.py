@@ -324,6 +324,7 @@ def env(monkeypatch):
     for k in R.DEV:
         dev[k] = 'fk_' + k
         fk.src['fk_' + k] = generic(k)
+    fk.src['fk_grad'] = 'from grad import vec\n'            # g_eval's list arithmetic
     dev['tst'] = 'fk_tst'
     fk.src['fk_tst'] = TST
     monkeypatch.setattr(R, 'DEV', dev)

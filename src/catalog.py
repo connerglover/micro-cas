@@ -16,7 +16,6 @@ CAT = (
     ('Sum', 'sum(', 'Sum over an index; oo gives an infinite sum.', 'sum(k^2,k,1,n)', 'S'),
     ('Riemann Sum', 'riemann(', 'Approximate area: left, right, mid or trap.', 'riemann(x^2,x,0,1,4,mid)', 'CS'),
     ('Differential Equation Solver', 'desolve(', 'Solve an ODE, optionally with initial values.', "desolve([y''+y=0,y(0)=1,y'(0)=0],y)", 'D'),
-    ('Gradient', 'grad(', 'The vector of partial derivatives.', 'grad(x^2*y+sin(z),[x,y,z])', 'CV'),
     ('Polar Area', 'polararea(', 'Area swept by r(t) between two angles.', 'polararea(2*cos(t),t,0,pi)', 'C'),
     ('Parametric Area', 'paramarea(', "Signed area: the integral of y(t)*x'(t).", 'paramarea(t-sin(t),1-cos(t),t,0,2*pi)', 'C'),
     ('Arc Length', 'arclen(', 'Arc length of a graph or parametric curve.', 'arclen(x^(3/2),x,0,4)', 'C'),
@@ -53,16 +52,21 @@ CAT = (
     ('e', 'e', 'Natural exponential constant, kept exact.', 'e', 'N'),
     ('i', 'i', 'Imaginary unit; i squared equals -1.', 'i^2', 'N'),
     ('oo (infinity)', 'oo', 'Infinity, for bounds and limits.', 'limit(1/x,x,oo)', 'N'),
-    # The prefix is cut from the example: a constant of up to 10 characters, such as 'quo(', is an
-    # interned name for the whole session (docs/notes/STEPS.md, "The name pool").
-    ('Complete the Square', 'csquare(x^2+6*x+5,x)'[:8], 'Write a quadratic as a*(x+h)^2+k.', 'csquare(x^2+6*x+5,x)', 'A'),
-    ('Quotient of Polynomials', 'quo(x^3-1,x-2,x)'[:4], 'Quotient of a polynomial division.', 'quo(x^3-1,x-2,x)', 'A'),
-    ('Remainder of Polynomials', 'rem(x^3-1,x-2,x)'[:4], 'Remainder of a polynomial division.', 'rem(x^3-1,x-2,x)', 'A'),
-    ('Tangent Line', 'tangent(x^2,x,1)'[:8], 'The tangent line y=m*x+c at x=a.', 'tangent(x^2,x,1)', 'C'),
 )
-# The everyday functions (docs/notes/EVERYDAY.md): one string cut into rows of five, because each
-# short string of a row written out would be an interned name.
+# The commands and functions added since 1.2 as one text cut into rows of five: a string constant
+# of up to 10 characters, such as 'quo(', is an interned name for the whole session
+# (docs/notes/STEPS.md, "The name pool"), and the pieces of a split are not.
 CAT += tuple(zip(*[iter((
+    'Gradient;grad(;The vector of partial derivatives.;grad(x^2*y+sin(z),[x,y,z]);CV;'
+    'Dot Product;dot(;The sum of the products of the entries.;dot([1,2,3],[4,5,6]);CV;'
+    'Cross Product;cross(;Vector at right angles to two 3D vectors.;cross([1,2,3],[4,5,6]);CV;'
+    'Norm (length);norm(;The length of a vector.;norm([3,4]);CV;'
+    'Divergence;div(;Divergence of a vector field.;div([x^2,x*y,z],[x,y,z]);CV;'
+    'Curl;curl(;Curl of a 3D vector field.;curl([-y,x,0],[x,y,z]);CV;'
+    'Complete the Square;csquare(;Write a quadratic as a*(x+h)^2+k.;csquare(x^2+6*x+5,x);A;'
+    'Quotient of Polynomials;quo(;Quotient of a polynomial division.;quo(x^3-1,x-2,x);A;'
+    'Remainder of Polynomials;rem(;Remainder of a polynomial division.;rem(x^3-1,x-2,x);A;'
+    'Tangent Line;tangent(;The tangent line y=m*x+c at x=a.;tangent(x^2,x,1);C;'
     'Greatest Common Divisor;gcd(;Largest integer that divides them all.;gcd(12,18);N;'
     'Least Common Multiple;lcm(;Smallest integer they all divide.;lcm(4,6,10);N;'
     'Remainder;mod(;Remainder of x/y, with the sign of y.;mod(17,5);N;'

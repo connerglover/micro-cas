@@ -251,6 +251,9 @@ COMMAS = [
     ('integrate(x,x|,0,1)', 'integrate(x,x,0,1)|'),
     ('diff(,x|,)', 'diff(,x,|)'),
     ('diff(,x,2|)', 'diff(|,x,2)'),
+    ('diff(x*y,x,2|)', 'diff(x*y,x,2,|)'),              # a mixed partial: the next variable
+    ('diff(x*y,x|,2)', 'diff(x*y,x,|2)'),
+    ('diff(x*y,x,|)', 'diff(|x*y,x,)'),
     ('sum(,k|,,)', 'sum(,k,|,)'),
     ('limit(,x,0|,)', 'limit(,x,0,|)'),
     ('limit(,x,0,+|)', 'limit(|,x,0,+)'),

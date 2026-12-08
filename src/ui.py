@@ -95,7 +95,7 @@ PASSKEYS = (11, 12, 13, 14, 15, 22, 23, 24, 25, 26, 34, 41, 44, 45, 95, 105)
 # ALIAS repeats run.ALIAS (tests/test_run.py keeps the two equal).
 ARGPH = ('Argument|Angle|Expr. to simplify|Expr. to expand|Expr. or integer|Variable|'
          'Equation or system|Unknown(s), e.g. x|Expr. to combine|Rational expr.|'
-         'f to differentiate|With respect to|Order (empty: 1)|Integrand|'
+         'f to differentiate|With respect to|Order or variable (empty: 1)|Integrand|'
          'Integration var.|Lower bound (empty: indefinite)|Upper bound (empty: indefinite)|'
          'f to take limit of|Value it approaches|Side: 1 + 2 - (empty: both)|Variable or x=a|'
          'f to expand|Center, e.g. x=0|Order (empty: 5)|Center point|Term to add|'
@@ -104,7 +104,7 @@ ARGPH = ('Argument|Angle|Expr. to simplify|Expr. to expand|Expr. or integer|Vari
          'Independent var.|Function|Vars, e.g. [x,y,z]|Radius r(t)|Angle variable|Start angle|'
          'End angle|x(t)|y(t)|Parameter t|End value|Curve f(x)|Expr. to evaluate|'
          'Variable to delete|More variables|Base (empty: 10)|Radicand|Root index|'
-         'Exponent|Expression|Numerator|Denominator|')
+         'Exponent|Expression|Numerator|Denominator|Vector, e.g. [1,2,3]|')
 # The choice boxes: command, argument index and the values that argument takes. Its ARGPH phrase
 # numbers them; the number keys pick one and nothing else can be typed there (choices, pick).
 CHOICE = {'riemann': (5, ('left', 'right', 'mid', 'trap')), 'limit': (3, ('+', '-'))}
@@ -710,8 +710,8 @@ def edins(op, t=''):                                           #@L 3
     """Insert at the caret (MATHPRINT.md 2): 'frac' the fraction template with term capture,
     'pow' x^() and 'sq' x^(2) (a stacked fraction or power that ends at the caret is wrapped
     first), 'open' a bracket closed at the end of the slot, 'close' a closer, 'comma' (in a
-    template at its largest form: to the next box in drawn order), and 'text' t (a text
-    ending in '(' gets its closer)."""
+    template at its largest form: to the next box in drawn order; after the order of a diff
+    with its function: the next variable), and 'text' t (a text ending in '(' gets its closer)."""
     global CUR
     s = LINE
     c = CUR
@@ -777,7 +777,10 @@ def edins(op, t=''):                                           #@L 3
         leave(0)
         c = CUR
         r = edslot(c)
-        if r[2] == 'T' and r[6] == D.TPL[s[r[3]:s.find('(', r[3])]][-1]:
+        f = s[r[3]:s.find('(', r[3]) + 2]       # the name, ( and the first argument's start
+        if r[2] == 'T' and r[6] == D.TPL[f[:-2]][-1] and not (
+                # diff(f,x,2 with f there: another variable follows, f is not to be changed
+                f[:-2] == 'diff' and r[5] == 2 and r[0] < r[1] and f[-1] != ','):
             ORD = EDMAP[8]              # a full template: the stop after the slot's end, the
             CUR = ORD[ORD.index(r[1]) + 1]  # next box in drawn order or after the last one
         elif c < len(s) and s[c] == ',':

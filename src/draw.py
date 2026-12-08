@@ -36,7 +36,7 @@ TGAP = 3
 # with that many arguments. / and ^ are the fraction and exponent slots.
 ARGS = (';simplify:11C;expand:11D;factor:11EF;solve:12GH;together:11I;partfrac:11JF;diff:22KLM;'
         'integrate:24NOPQ;limit:34RFST;limit#2:22RU;taylor:23VWX;taylor#4:33VFYX;sum:44Zabc;'
-        'riemann:56dFefgh;desolve:12ij;desolve#3:11ikj;grad:11lm;polararea:44nopq;'
+        'riemann:56dFefgh;desolve:12ij;desolve#3:11ikj;grad:11lm;dot:2266;cross:2266;norm:116;div:116m;curl:116m;polararea:44nopq;'
         'paramarea:55rstbu;arclen:44vFbu;arclen#5:55rstbu;approx:11w;purge:11xy*;log:12Az;'
         'surd:2201;sqrt:110;exp:112;abs:113;sign:11A;floor:11A;ceil:11A;/:2245;^:112;'
         'gcd:22A*;lcm:22A*;mod:22AA;nCr:22AA;nPr:22AA;min:22A*;max:22A*;round:12AA;re:11A;im:11A;'
@@ -706,7 +706,10 @@ def mshut(s, nodes, vals, ops, pos, how, expect, trail, mode):    #@L 5
     elif f >= 0:
         nm = s[f:at]
         m = len(args)
-        if how == 1 and nm in TPL and m in TPL[nm] and not (nm == 'limit' and '=' in s[at:pos]):
+        # a name in the third box is no order: diff(f,x,y) and diff(eq,x,y) stay calls
+        if how == 1 and nm in TPL and m in TPL[nm] and not (
+                nm == 'limit' and '=' in s[at:pos] or
+                nm == 'diff' and m > 2 and s[op[4]:op[4] + 1].isalpha()):
             nodes.append(['T', f, end, args, [at, True]])
             # The optional boxes (flag 2: tidy drops them, ENTER skips them, MATHPRINT.md
             # 2.2): the base of log_b, the order of d^n/dx^n, the direction of lim (a lone

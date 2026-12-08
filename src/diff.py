@@ -1,5 +1,5 @@
 #@L 2
-# CVDIFF: iterative derivative fold, n-th derivatives, FTC and gradients (11.3).
+# CVDIFF: iterative derivative fold, n-th and mixed derivatives, FTC (11.3).
 import node as K
 import alg as A
 import parse as P
@@ -112,14 +112,15 @@ def g_deriv(e, x):                                              #@L 2
 
 
 def dep(args, x, xs):                                           #@L 3
-    # Implicit differentiation, diff(l=r, x, [y or n]): the dependent variable y and the
+    # Implicit differentiation, diff(l=r, x, [y], [n]): the dependent variable y and the
     # order. Not named: the only other variable of the equation, else y.
     y = None
-    n = K.N[args[2]] if len(args) > 2 else K.N[K.ONE]
-    if n[0] == K.SYM:
+    j = 2
+    if len(args) > 2 and K.N[args[2]][0] == K.SYM:
         y = args[2]
-        n = K.N[K.ONE]
-    if n[0] != K.NUM or n[2] or n[3] != 1 or not 1 <= n[1] <= MAXORDER or y == x or K.N[x][0] != K.SYM:
+        j = 3
+    n = K.N[args[j]] if len(args) > j else K.N[K.ONE]
+    if len(args) > j + 1 or n[0] != K.NUM or n[2] or n[3] != 1 or not 1 <= n[1] <= MAXORDER or y == x or K.N[x][0] != K.SYM:
         raise K.CasError(M_ARG)
     if y is None:
         o = list(xs)
@@ -155,6 +156,27 @@ def g_imp(e, x, y, n):                                          #@L 2
     yield e
 
 
+def orders(args, x):                                            #@L 3
+    # diff(e, x, [n], [y, [n], ...]): the variables to differentiate by, one per derivative. A
+    # number is the order of the variable before it, a symbol the next variable.
+    out = []
+    v = None
+    for a in (x,) + args[2:]:
+        t = K.N[a]
+        if t[0] == K.SYM:
+            v = a
+            out.append(a)
+        elif v is None or t[0] != K.NUM or t[2] or t[3] != 1 or not 0 <= t[1] <= MAXORDER:
+            raise K.CasError(M_ARG)
+        else:
+            out.pop()
+            out += [v] * t[1]
+            v = None
+    if len(out) > MAXORDER:
+        raise K.CasError(M_ARG)
+    return out
+
+
 def g_diff(args, ctx):                                          #@L 2
     e = args[0]
     xs = variables(e)
@@ -164,34 +186,12 @@ def g_diff(args, ctx):                                          #@L 2
         ctx[P.X_MV] = x
         yield (yield g_imp(e, x, y, n))
         return
-    n = K.N[args[2]] if len(args) > 2 else K.N[K.ONE]
-    if K.N[x][0] != K.SYM or n[0] != K.NUM or n[2] or n[3] != 1 or not 0 <= n[1] <= MAXORDER:
-        raise K.CasError(M_ARG)
+    vs = orders(args, x)
     ctx[P.X_MV] = x
-    for j in range(n[1]):
-        e = yield g_deriv(e, x)
-        if j + 1 < n[1]:
+    for j in range(len(vs)):
+        e = yield g_deriv(e, vs[j])
+        if j + 1 < len(vs):
             simplified = yield R.MODS['norm'].g_autosimp(e)
             if simplified is not None:
                 e = simplified
     yield e
-
-
-def g_grad(args, ctx):                                          #@L 2
-    e = args[0]
-    if len(args) > 1:
-        t = K.N[args[1]]
-        if t[0] != K.LST:
-            raise K.CasError(M_ARG)
-        xs = t[1:]
-    else:
-        xs = variables(e)
-    for x in xs:
-        if K.N[x][0] != K.SYM:
-            raise K.CasError(M_ARG)
-    out = []
-    for x in xs:
-        r = yield g_deriv(e, x)
-        s = yield R.MODS['norm'].g_autosimp(r)
-        out.append(r if s is None else s)
-    yield K.mk((K.LST,) + tuple(out))

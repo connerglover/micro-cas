@@ -1300,9 +1300,11 @@ def g_eval(code, ctx):                                          #@L 2
     - names: CONSTS, else a symbol (theta, left, mid, ... too);
     - operators: the constructors; '-' is add_([a, add_([b], -1)]), neg is add_([a], -1);
       a relation with a sentinel operand is built as it stands (no fold);
+    - an operator other than a relation on a list: grad.vec, the vector arithmetic;
     - functions: fnb, in the angle mode; approx/evalf: approx() at once;
     - a command (SESS.CMDS, through SESS.ALIAS): r = yield its generator(args, ctx), after
-      SESS.need loaded its module; a None result fails g_eval too (bare return). In inert mode
+      SESS.need loaded its module; a None result fails g_eval too (bare return). integrate, sum,
+      riemann, limit and taylor of a list: grad.g_apply, entry by entry. In inert mode
       a command is CALL(SYM(name), args), like any other unknown call;
     - lists: LST.
     Then the default result path, unless inert: when the last item is a command with
@@ -1336,12 +1338,15 @@ def g_eval(code, ctx):                                          #@L 2
             if o == "'":
                 raise K.CasError(M_PRIME)
             b = st.pop()
-            if o == 'neg':
+            a = b if o == 'neg' or o == '!' else st.pop()
+            if not inert and S is not None and o not in RELOPS and (
+                    K.N[a][0] == K.LST or K.N[b][0] == K.LST):
+                x = S.need('grad').vec(o, a, b)                         #@calls 3
+            elif o == 'neg':
                 x = K.add_([b], K.MONE)
             elif o == '!':
                 x = K.fn_(K.FACT, b)
             else:
-                a = st.pop()
                 if o == '+':
                     x = K.add_([a, b])
                 elif o == '-':
@@ -1393,7 +1398,10 @@ def g_eval(code, ctx):                                          #@L 2
                 elif ent is not None:
                     if n < ent[2] or n > ent[3]:
                         raise K.CasError(M_ARGS)
-                    if nm == 'integrate' and n == 4 and ent[1] == 'g_integrate':
+                    if K.N[a[0]][0] == K.LST and ent[0] in ('int', 'lim', 'sum', 'ser'):
+                        M = S.need('grad')                              #@calls 3
+                        x = yield M.g_apply(it, a, ctx)                  #@calls 2
+                    elif nm == 'integrate' and n == 4 and ent[1] == 'g_integrate':
                         # The primitive first, with the search as its only code: CASDEF
                         # loads after the strategies leave (docs/notes/FASTBOOT.md).
                         M = S.need('int')                               #@calls 3
@@ -1419,6 +1427,8 @@ def g_eval(code, ctx):                                          #@L 2
             n = it[1]
             x = K.mk((K.LST,) + tuple(st[len(st) - n:]))
             del st[len(st) - n:]
+        elif not k:
+            x = it[1]                   # an argument from grad.g_apply
         else:
             raise K.CasError(M_SYNTAX)
         st.append(x)

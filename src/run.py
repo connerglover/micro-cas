@@ -23,7 +23,7 @@ CMDS = {
     'factor': ('fact', 'g_factor', 1, 2, P.F_NOAUTO, ()),
     'together': ('norm', 'g_together', 1, 1, P.F_NOAUTO, ()),
     'solve': ('solve', 'g_solve', 1, 2, P.F_SOLN, ()),
-    'diff': ('diff', 'g_diff', 1, 3, P.F_ALWAYSAUTO, ('trigsin', 'trigcos')),
+    'diff': ('diff', 'g_diff', 1, 7, P.F_ALWAYSAUTO, ('trigsin', 'trigcos')),
     'integrate': ('int', 'g_integrate', 1, 4, 0, ('itab',)),
     'limit': ('lim', 'g_limit', 2, 4, 0, ()),
     'taylor': ('ser', 'g_taylor', 1, 4, P.F_NOAUTO, ()),
@@ -31,7 +31,12 @@ CMDS = {
     'sum': ('sum', 'g_sum', 2, 4, 0, ()),
     'riemann': ('sum', 'g_riemann', 5, 6, 0, ()),
     'desolve': ('ode', 'g_desolve', 1, 3, 0, ()),
-    'grad': ('diff', 'g_grad', 1, 2, 0, ()),
+    'grad': ('grad', 'g_grad', 1, 2, 0, ()),
+    'dot': ('grad', 'g_dot', 2, 2, 0, ()),
+    'cross': ('grad', 'g_cross', 2, 2, 0, ()),
+    'norm': ('grad', 'g_norm', 1, 1, 0, ()),
+    'div': ('grad', 'g_div', 1, 2, 0, ()),
+    'curl': ('grad', 'g_curl', 1, 2, 0, ()),
     'tangent': ('tangent', 'g_diff', 2, 3, P.F_NOAUTO, ()),
     'csquare': ('tangent', 'g_form', 1, 2, P.F_NOAUTO, ()),
     'quo': ('tangent', 'g_ratio', 2, 3, P.F_NOAUTO, ()),
@@ -68,6 +73,7 @@ DEV = {'cat': 'catalog',
  'factc': 'factorc',
  'factd': 'factord',
  'form': 'forms',
+ 'grad': 'grad',
  'ident': 'ident',
  'ineq': 'ineq', 'range': 'ineqb',
  'int': 'integ',
@@ -164,6 +170,7 @@ FAMILY = {'cat': 'menu',
 CLOSURE = {'catb': ('catb',),
  'def': ('norm', 'def'),
  'fact': ('norm', 'fact'),
+ 'grad': ('grad',),
  'ineq': ('ineq',),
  'int': ('norm', 'int'),
  'int2': ('norm', 'int2'),
@@ -657,7 +664,7 @@ def start(job):                                                 #@L 2
                 if job[0] != 'eval':     # the last command gives way to its walk: '?' cannot
                     STEPS.append(f)      # be typed, and g_eval hands it the evaluated arguments
                     CMDS['?'] = ({'diff': 'sdiff', 'integrate': 'sint'}.get(f, 'salg'), 'g_walk',
-                                 1, 6, P.F_NOAUTO, ())
+                                 1, 7, P.F_NOAUTO, ())
                     code[i] = ('F', '?') + tuple(code[i][2:])
         if job[0] != 'eval' and not STEPS:
             raise K.CasError(M_NOSTEPS)
