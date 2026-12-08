@@ -201,6 +201,7 @@ python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke -
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 173360 --suite ui_steps_session
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 173360 --suite ui_restart
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 173360 --suite ui_long
+python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 173360 --suite ui_new
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 400000 --suite names
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 212000 --suite probe
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas64> --heap 500000
@@ -218,7 +219,8 @@ runs 4,096 bytes below it, because native heap layout varies with the run's path
 and a pass at exactly the nominal heap can be luck. `ui_definite` runs eight everyday
 definite integrals back to back at 177,456, 4,096 above the lower measured heap. `ui_steps` opens and
 pages the steps of nine commands at the nominal start heap ([docs/notes/STEPS.md](docs/notes/STEPS.md)). `ui_steps_session` opens
-the steps of the five integrals of the 2026-11-21 hardware session back to back at 173,360 and 169,264. `ui_long` runs 21 mixed calculus commands in one session, and
+the steps of the five integrals of the 2026-11-21 hardware session back to back at 173,360 and 169,264. `ui_long` runs 21 mixed calculus commands in one session, `ui_new` 21
+of the 1.3.0 inputs (inequalities, `|`, number functions, vectors) with menus opened between them, and
 `ui_restart` forces 21 soft restarts. `ui_edit` types long 2D lines
 after a result. The 64-bit run uses the default `all` suite (UI, UI calculus, UI
 definite, UI edit, UI steps, UI steps session and the 55 diagnostics of the developer probe `dist/dev/CVTEST.py`, which

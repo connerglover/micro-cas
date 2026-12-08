@@ -99,6 +99,7 @@ jobs:
           ui_steps_session 173360
           ui_steps_session 169264
           ui_long 173360
+          ui_new 173360
           ui_restart 173360
           names 400000
           probe 212000
