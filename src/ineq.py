@@ -150,11 +150,11 @@ def g_ineq(e, x, md):                                           #@L 2
     # the solutions of the relation e: TRUE, the empty list, or intervals and points: x<2,
     # 1<=x<5 as (1<=x)<5, x=1; several in a call named ' or ' (parse.lex): x<2 or x>3
     cs = []
-    i = yield R.MODS['real'].g_typed(x, md, cs)
+    i = yield R.MODS['range'].g_typed(x, md, cs)
     if i is None:
         return
     if e != K.TRUE:
-        R.MODS['real'].reqs(e, x, cs)
+        R.MODS['range'].reqs(e, x, cs)
     elif i & 4 or not cs:                   # x/x = 1, 5 < 7
         yield e
         return

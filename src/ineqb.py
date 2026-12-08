@@ -1,6 +1,6 @@
 #@L 2
 # Inequalities, part b: the requirements of a relation (see ineq). Its runtime key is
-# 'real', a name that the packs intern already (docs/notes/STEPS.md, the name pool).
+# 'range', a name that the packs intern already (docs/notes/STEPS.md, the name pool).
 # The constructors cancel factors and undo functions as they build the relation: the domain of
 # what was typed is read from its code (g_typed): (x-2)/(x-2)>0, sqrt(x)^2<4, e^ln(x)<2.
 import node as K

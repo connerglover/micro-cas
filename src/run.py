@@ -65,7 +65,7 @@ DEV = {'cat': 'catalog',
  'factd': 'factord',
  'form': 'forms',
  'ident': 'ident',
- 'ineq': 'ineq', 'real': 'ineqb',
+ 'ineq': 'ineq', 'range': 'ineqb',
  'int': 'integ',
  'int2': 'integ2',
  'int2b': 'integ2b',
@@ -98,6 +98,8 @@ DEV = {'cat': 'catalog',
  'solvec': 'solvec',
  'solved': 'solved',
  'solvee': 'solvee',
+ 'real': 'number',
+ 'imag': 'numberb',
  'salg': 'salg',
  'sdiff': 'sdiff',
  'sint': 'sint',
@@ -110,12 +112,13 @@ DEV = {'cat': 'catalog',
  'sumc': 'sumsc'}
 PARTS = {'def': ('def', 'defb', 'defc', 'defd'),
  'fact': ('fact', 'factb', 'factc', 'factd', 'form'),
- 'ineq': ('ineq', 'real'), 'int': ('int', 'itab'),
+ 'ineq': ('ineq', 'range'), 'int': ('int', 'itab'),
  'int3b': ('int3b', 'int3c'),
  'lim': ('lim', 'limb', 'limc', 'ser', 'serb'),
  'menu': ('menu', 'menub', 'cat'),
  'norm': ('norm', 'normb', 'normc', 'poly', 'polyb', 'polyc', 'rules', 'rulesb', 'ident', 'diff'),
  'ode': ('ode', 'odeb', 'odec', 'oded'),
+ 'real': ('real', 'imag'),
  'solve': ('solve', 'solveb', 'solvec', 'solved', 'solvee'),
  'sum': ('sum', 'sumb', 'sumc')}
 FAMILY = {'cat': 'menu',
@@ -127,7 +130,7 @@ FAMILY = {'cat': 'menu',
  'factc': 'fact',
  'factd': 'fact',
  'form': 'fact',
- 'ident': 'norm', 'real': 'ineq',
+ 'ident': 'norm', 'range': 'ineq', 'imag': 'real',
  'int3c': 'int3b',
  'itab': 'int',
  'limb': 'lim',
@@ -166,6 +169,7 @@ CLOSURE = {'catb': ('catb',),
  'norm': ('norm',),
  'ode': ('norm', 'ode'),
  'solve': ('norm', 'fact', 'solve'),
+ 'real': ('real',),
  'salg': ('salg',),
  'sdiff': ('sdiff',),
  'sint': ('sint',),
@@ -282,8 +286,8 @@ def okname(v):                                                  #@L 7
             return False
     if v == 'theta' or v == 'd':
         return True
-    return not (v in P.FNAMES or v in P.VNAMES or v in CMDS or v in ALIAS or v in MACROS or
-                v == 'ans')
+    return not (' ' + v + ':' in P.EV or v in P.FNAMES or v in P.VNAMES or v in CMDS or
+                v in ALIAS or v in MACROS or v == 'ans')
 
 
 # -- the runner ----------------------------------------------------------------------------------
@@ -639,8 +643,8 @@ def start(job):                                                 #@L 2
                 FLAGS |= e[4] & F_SOLN
             fl = TARGET is not None and job[0] == 'eval'    # a stored result: the line would
             for t in tk:                                    # not repeat (=> x); a decimal:
-                if t[0] == P.K_NUM and type(t[1]) is float:    # the walk is exact, the
-                    fl = True                               # answer is not (x^2.5)
+                if t[1] == 'round' or t[0] == P.K_NUM and type(t[1]) is float:
+                    fl = True           # the walk is exact, the answer is not (x^2.5)
             if (f == 'diff' or f == 'integrate' or f == 'solve' or f == 'limit') and not fl:
                 FLAGS |= F_STEPS
                 if job[0] != 'eval':     # the last command gives way to its walk: '?' cannot
