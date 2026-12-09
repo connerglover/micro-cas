@@ -525,6 +525,46 @@ rescued. The 8 commands left there are lost keys: the menu for `=` ran out of me
 memory regression. `ui_restart` is the exception: it makes `run.MEMFREE` report an empty heap before each
 ENTER, expects one restart for each of 21 jobs, and checks that the heap comes back each time.
 
+### Room for the menu and the soft packs (2026-12-08)
+
+The new commands of 1.3.0 made the packs 25 KB larger together, 2.4 KB of it in CASIN. The first
+combined build (5c5e993) restarted the engine or lost a key in more sessions than the memory work alone (f971716).
+Causes and changes, all in the build tables except the last:
+
+- **Opening a menu** ran out of memory beside cached families, and the key after it then typed a digit. The
+  catalog is data and takes 1.7 times its bytecode, and the sorted All tab about 6 KB more. `MENUMORE` adds
+  10,240 bytes to the menu's `COST`. An eviction loop in the menu itself did as well but no better
+  with it, and is not there.
+- **Soft packs failed half-way through their import** in 35 to 40 KB of scattered memory, which costs a second import
+  and every cached family. `ROOMCOST` is 1.8 times the bytecode (was 1.4), and the
+  largest functions of CASIN and CASUX load first.
+- **`parse.approx`** (the decimals of numeric roots) is in CASAX: in CASIN it loaded the parser in mid-solve.
+- **The closed forms** of `integ2c` are a pack of their own, `integ2d`. The steps of `integrate(1/(x^4+1),x)`
+  load the quartic at their tightest point and paid 3 KB for code they never call.
+
+Native runs with `setarch -R`, not hardware evidence. "Random" is 2,000 sessions of 18 commands with menus
+between some of them, at 165,000 to 191,000 bytes: sessions that drew an Out of memory or a restart. "Old" uses commands of 1.2.0 only.
+`ui_new` is 17 heaps at 8 path lengths, `ui_quartic` 17 at 13.
+
+| build | random, old | random, old and new | `ui_new` | `ui_quartic` |
+| --- | --- | --- | --- | --- |
+| f971716 (memory work, no new commands) | 61 | | | 0 of 221 |
+| 5c5e993 (all commands) | 161 | 185 | 20 of 136 | 6 of 221 |
+| this change | 1 | 8 | 1 of 136 | 1 of 221 |
+| without the menu's 10,240 bytes and the loop | 180 | 147 | 22 of 136 | |
+| with `ROOMCOST` 1.4 | 6 | 11 | 2 of 136 | |
+| with `parse.approx` in CASIN | 5 | 17 | 0 of 136 | |
+
+The last three rows still had the closed forms in `integ2c`, as did the build they are compared with (2 and 6
+random sessions, 0 `ui_new`). The load order alone does not change these counts; it saves about a sixth of the failed imports.
+
+**Cost.** 45 ordinary commands after `2+3`, at 9 heaps, take 8 to 9 percent longer than in f971716, both for the first and the second run
+(5c5e993: 5 to 7). The second run is slower by 4 points because of `ROOMCOST`: more is evicted and collected. The
+worst are 20 to 23 percent (`ln(e^2)` 0.80 -> 0.98 ms, `3.5*2.25` 1.8 -> 2.2 ms, `sum(1/k^2,k,1,oo)` 5.2 -> 6.3
+ms), about one collection or one larger pack each. In 300 random sessions of old commands before the split of `integ2c`, a session
+imported 67.7 packs (990 KB) against 71.8 (986 KB) in f971716, with 1.2 failed imports against 4.6, and imports
+are what the EVO is slow at.
+
 ### Steps (2026-11-14)
 
 Step-by-step working ([STEPS.md](STEPS.md)) adds four packs that only a steps job imports:

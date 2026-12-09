@@ -74,6 +74,16 @@ def test_long_session_suite_is_generated_and_named(monkeypatch, tmp_path):
     MS.main(['--run', 'micropython', '--suite', 'ui_long'])
 
 
+def test_new_commands_suite_is_generated_and_named(monkeypatch, tmp_path):
+    source = MS.long_ui({'HIST': 'HIST'}, MS.NEW_CASES, 'UI NEW')
+    compile(source, 'ui_new.py', 'exec')
+    assert 'UI NEW PASS' in source and len(MS.NEW_CASES) == 21 and MS.NEW_CASES[-1][:2] == ('2+3', '5')
+    monkeypatch.setattr(MS, 'prepare', lambda *a: tmp_path)
+    monkeypatch.setattr(MS.subprocess, 'run', lambda *a, **k:
+                        subprocess.CompletedProcess(a[0], 0, 'UI NEW PASS: 21 commands' + chr(10), ''))
+    MS.main(['--run', 'micropython', '--suite', 'ui_new'])
+
+
 def test_names_suite_is_generated_and_named(monkeypatch, tmp_path):
     source = MS.names_ui(['CASUI', 'CASMNU'])
     compile(source, 'names.py', 'exec')

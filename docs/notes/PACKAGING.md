@@ -33,7 +33,7 @@ caps a pack's bytecode at 60,000 bytes (one TI variable).
 | core | CASK1 (node, alg), CASK2 (parse, run) | with the engine (first ENTER or a menu) | never |
 | soft | CASIN (input parsing, `run.start`), CASPR (printer) | on first use | first, when memory runs short |
 | aux | CASAX (alg helpers that never reach the loader), CASBIG (`nodeb`: powers too large to fold) | on first use | last |
-| family | CASALG, CASVEC, CASFAC, CASSOL, CASINQ, CASINT, CASIN2, CASIN2B, CASIN2C, CASIN3, CASIN3B, CASLIM, CASDEF, CASSUM, CASODE, CASNUM ([EVERYDAY.md](EVERYDAY.md)), CASMNU, and for step-by-step working ([STEPS.md](STEPS.md)) CASSTD, CASSTI, CASSTB, CASSTC, CASSTF, CASSTA, CASSTV | by `run.need` | LRU, only when a load needs memory |
+| family | CASALG, CASVEC, CASFAC, CASSOL, CASINQ, CASINT, CASIN2, CASIN2B, CASIN2C, CASIN2D, CASIN3, CASIN3B, CASLIM, CASDEF, CASSUM, CASODE, CASNUM ([EVERYDAY.md](EVERYDAY.md)), CASMNU, and for step-by-step working ([STEPS.md](STEPS.md)) CASSTD, CASSTI, CASSTB, CASSTC, CASSTF, CASSTA, CASSTV | by `run.need` | LRU, only when a load needs memory |
 
 Each loader family (`PARTS`) is exactly one pack, so a family costs one archive
 import. Soft, view and aux packs hold no state that a reload would lose, and
@@ -96,8 +96,8 @@ defaults). `packs.merge` writes `DEV`, `SOFT`, `VIEW`, `AUX`, `EVDICT` and
 | table | value on the calculator |
 | --- | --- |
 | `DEV` | runtime key -> pack |
-| `COST` | family key -> heap estimate: compiled bytes x 1.25 + 512 (`PACKCOST`) |
-| `ROOM` | phase (`input`, `print`, `layout`) -> (soft pack, compiled bytes x 1.4 + 512) (`ROOMS`, `ROOMCOST`) |
+| `COST` | family key -> heap estimate: compiled bytes x 1.25 + 512 (`PACKCOST`); the menu `MENUMORE` more |
+| `ROOM` | phase (`input`, `print`, `layout`) -> (soft pack, compiled bytes x 1.8 + 512) (`ROOMS`, `ROOMCOST`) |
 | `SOFT`, `VIEW`, `AUX` | the packs of each kind |
 | `SHEDAT` | 65,536: below this many free bytes after parsing, a command that preloads families first unloads idle soft and view packs (arithmetic keeps the layout pack) |
 | `FRAG` | 2,048 (`PACKFRAG`): the slack each load asks for |

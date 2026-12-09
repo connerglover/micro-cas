@@ -2399,7 +2399,7 @@ here.
        `2^x = 8` give 3.
   6. One radical `P + Q·√A = 0`: square to `P² - Q²·A = 0`, solve, and check every root.
   7. `a·sin u + b·cos u = c` -> `R·sin(u + φ)`.
-     - **Several logarithms or angles** (`integ2c.combine`, loaded only for them; no parameters).
+     - **Several logarithms or angles** (`integ2d.combine`, loaded only for them; no parameters).
        `Σ k·ln(u) + r = 0` with integer `k` becomes `Π u^k = e^-r`. Two terms `±sin`, `±cos` of
        equal weight and linear angles become a product, `cos P - cos Q = -2·sin((P+Q)/2)·sin((P-Q)/2)`.
        Any other equation whose angles are `n·u`, whole `n`, is written in `sin u` and `cos u` by
@@ -2542,7 +2542,7 @@ here.
   6. An odd integrand on a symmetric interval gives 0, after a numeric check at 3 points.
   7. On an infinite interval the part of f that `g_prim` could not integrate (or f itself, when a
      limit of F is missing or numeric) may have a closed form without a primitive:
-     `integ2c.whole`, notes/T3.md.
+     `integ2d.whole`, notes/T3.md.
 
   Quadrature: tanh-sinh, levels <= 6, at most 400 evaluations, polling every 64. The cross-check
   uses Gauss-Legendre with 12 points on 3 uneven panels (FlowCE). Domain errors at a node move the

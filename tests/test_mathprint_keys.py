@@ -683,16 +683,16 @@ def micro_cases():
     return m
 
 
-@pytest.mark.parametrize('table', ['UI_CASES', 'DEFINITE_CASES'])
+@pytest.mark.parametrize('table', ['UI_CASES', 'DEFINITE_CASES', 'NEW_CASES'])
 def test_micro_smoke_stream_types_the_same_input(table):
-    # the native ui_calculus and ui_definite key streams (build/micro_smoke.py, regenerated from
+    # the native ui_calculus, ui_definite and ui_new key streams (build/micro_smoke.py, regenerated from
     # keyscript): every command is typed back to its text and gives the asserted answer
     cases = getattr(micro_cases(), table)
-    script = ''.join(command + '{enter}' for command, _ in cases) + '{2nd,mode}'
+    script = ''.join(''.join(c[2:]) + c[0] + '{enter}' for c in cases) + '{2nd,mode}'
     s = KS.run(script)
     assert s.ended == 'quit'
-    assert [e[0] for e in s.hist] == [c for c, _ in cases]
-    assert [e[1] for e in s.hist] == [w for _, w in cases]
+    assert [e[0] for e in s.hist] == [c[0] for c in cases]
+    assert [e[1] for e in s.hist] == [c[1] for c in cases]
 
 
 def test_typed_text_round_trips():

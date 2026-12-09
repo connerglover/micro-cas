@@ -141,6 +141,7 @@ def prepare(dist, man=None):
         family[key] = meta['owner'][rows[man.src_of(key)][1]]
     factor, fixed = man.PACKCOST
     cost = packs.costs(meta, family, sizes, factor, fixed)
+    cost['menu'] += man.MENUMORE
     factor, fixed = man.ROOMCOST
     room = dict((phase, (pack, int(sizes[pack] * factor) + fixed))
                 for phase, pack in sorted(man.ROOMS.items()))

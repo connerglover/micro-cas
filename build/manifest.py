@@ -35,7 +35,7 @@ MODULES = (
     ('alg',       'CVALG',     'R',   885,       20),   # + given, the substitution checks (CASAX)
     ('parse',     'CVPARSE',   'R',   1395,       38),   # + bars and putin, the substitutions (CASIN)
     ('printer',   'CVPRINT',   'R',   905,       22),   # + series in powers of x-a (T1.7.md)
-    ('run',       'CVRUN',     'R',   745,       26),   # + the names of other systems in start (CASIN), the loader rows of the new packs, memory-failure recovery (sweep), the steps job, the collection limit
+    ('run',       'CVRUN',     'R',   745,       27),   # + the names of other systems in start (CASIN), the loader rows of the new packs, memory-failure recovery (sweep), the steps job, the collection limit
     ('draw',      'CVDRAW',    'R',   1075,      28),   # + the MathPrint layout (MATHPRINT.md 5)
     ('ui',        'CVUI',      'R',   1446,      39),   # + the MathPrint editor and screen (MATHPRINT.md 2-7), the soft restart
     # lazy (L) and lazy UI (U) modules and parts, DESIGN 4.1 and 4.3
@@ -53,7 +53,7 @@ MODULES = (
     ('factorc',   'CVFACTC',   'L',   139,       3),
     ('factord',   'CVFACTD',   'L',   148,       4),
     ('solve',     'CVSOLVE',   'L',   152,       5),
-    ('solveb',    'CVSOLVEB',  'L',   190,       6),   # + several logarithms or angles (integ2c.combine), Sturm's count
+    ('solveb',    'CVSOLVEB',  'L',   190,       6),   # + several logarithms or angles (integ2d.combine), Sturm's count
     ('solved',    'CVSOLVED',  'L',   173,       5),   # + the wide numeric search (nsolve far)
     ('solvee',    'CVSOLVEE',  'L',   145,       6),
     ('solvec',    'CVSOLVEC',  'L',   150,       5),
@@ -71,11 +71,12 @@ MODULES = (
     ('itab',      'CVITAB',    'L',   2,         2),
     ('integ2',    'CVINT2',    'L',   150,       5),
     ('integ2b',   'CVINT2B',   'L',   134,       5),
-    ('integ2c',   'CVINT2C',   'L',   200,       9),   # x^4+p*x^2+q over R; closed forms: whole, combine
+    ('integ2c',   'CVINT2C',   'L',   45,        3),   # x^4+p*x^2+q over R
+    ('integ2d',   'CVINT2D',   'L',   180,       8),   # closed forms: whole, combine
     ('integ3',    'CVINT3',    'L',   145,       5),
     ('integ3b',   'CVINT3B',   'L',   110,       5),   # + hyperbolic functions, the changes of integ3c
     ('integ3c',   'CVINT3C',   'L',   150,       6),   # changes of variable: t = root, x^n, e^(a*x), ln(x), 1/x
-    ('defint',    'CVDEF',     'L',   155,       5),   # + closed forms without a primitive (integ2c.whole)
+    ('defint',    'CVDEF',     'L',   155,       5),   # + closed forms without a primitive (integ2d.whole)
     ('defintb',   'CVDEFB',    'L',   150,       6),
     ('defintc',   'CVDEFC',    'L',   130,       5),
     ('defintd',   'CVDEFD',    'L',   190,       5),
@@ -108,7 +109,7 @@ KEYS = {
     'fact': 'factor', 'factb': 'factorb', 'factc': 'factorc', 'factd': 'factord',
     'ser': 'series', 'serb': 'seriesb',
     'lim': 'limit', 'limb': 'limitb', 'limc': 'limitc', 'int': 'integ',
-    'int2': 'integ2', 'int2b': 'integ2b', 'int2c': 'integ2c', 'int3': 'integ3', 'int3b': 'integ3b', 'int3c': 'integ3c',
+    'int2': 'integ2', 'int2b': 'integ2b', 'int2c': 'integ2c', 'int2d': 'integ2d', 'int3': 'integ3', 'int3b': 'integ3b', 'int3c': 'integ3c',
     'def': 'defint', 'defb': 'defintb', 'defc': 'defintc', 'defd': 'defintd', 'sum': 'sums', 'sumb': 'sumsb', 'sumc': 'sumsc',
     'form': 'forms', 'cat': 'catalog', 'catb': 'catalogb',
     'stepv': 'stepview', 'range': 'ineqb', 'real': 'number', 'imag': 'numberb',
@@ -156,23 +157,25 @@ PACKS = (
     ('CASK1', ('node', 'alg'), 'core'),
     ('CASK2', ('parse', 'run'), 'core'),
     # Soft packs stay cached but give way when a computation needs memory (one reload later).
-    ('CASIN', ('parse.fnpre', 'parse.fnin', 'parse.mclose', 'parse.cutname', 'parse.scan',
-               'parse.ti_rewrite', 'parse.ti_implicit', 'parse.untok', 'parse.tokens',
-               'parse.expand_names', 'parse.hides', 'parse.bars',
-               'parse.putin', 'parse.approx', 'run.start'), 'soft'),
+    # Their largest functions come first: each is one block, and free memory is least cut up then.
+    ('CASIN', ('run.start', 'parse.ti_rewrite', 'parse.expand_names', 'parse.putin',
+               'parse.ti_implicit', 'parse.fnpre', 'parse.fnin', 'parse.mclose', 'parse.cutname',
+               'parse.scan', 'parse.untok', 'parse.tokens', 'parse.hides', 'parse.bars'), 'soft'),
     ('CASPR', ('printer',), 'soft'),
     # Computation helpers that never reach the loader (alg imports only node): loaded on first
     # use, and the last code to give way when a family needs memory.
     ('CASAX', ('alg.cpow', 'alg.cval', 'alg.degree', 'alg.linear', 'alg.nev', 'alg.nlog', 'alg.nprobe',
                'alg.nprog', 'alg.nrun', 'alg.ntol', 'alg.pco', 'alg.quadratic', 'alg.rebuild',
-               'alg.size', 'alg.split_const', 'alg.subst', 'alg.given'), 'aux'),
+               'alg.size', 'alg.split_const', 'alg.subst', 'alg.given',
+               # the decimals of numeric roots: in CASIN, they loaded the parser in mid-solve
+               'parse.approx'), 'aux'),
     # Powers too large to fold (DESIGN 5.3, 6.1): node calls it only for a giant power, or once
     # a command has built one (K.HUGE), so a session without one never loads it.
     ('CASBIG', ('nodeb',), 'aux'),
     # The interactive UI: keys, screens and 2D layout. A 'view' pack is unloaded only while a
     # computation runs (run.go), since menus load families from inside key(). busy, status,
     # panic and the drawing primitives stay in CASUI for use during and after a computation.
-    ('CASUX', ('ui.key', 'ui.show', 'ui.redraw', 'ui.boot',
+    ('CASUX', ('ui.redraw', 'ui.key', 'ui.show', 'ui.boot',
                'ui.argpos', 'ui.arghelp', 'ui.ARGPH', 'draw.ARGS', 'ui.empty_slot', 'ui.wrapped', 'draw.leaf', 'draw.row',
                'draw.frame', 'draw.large', 'draw.tree', 'draw.measure', 'draw.place',
                'draw.layout', 'draw.render', 'draw.glyph', 'ui.PLAIN', 'ui.SECOND', 'ui.ALPHA', 'ui.kmap',
@@ -198,7 +201,8 @@ PACKS = (
     ('CASINT', ('itab', 'integ'), 'family'),
     ('CASIN2', ('integ2',), 'family'),
     ('CASIN2B', ('integ2b',), 'family'),
-    ('CASIN2C', ('integ2c',), 'family'),
+    ('CASIN2C', ('integ2c',), 'family'),    # loaded beside all of int: the quartic alone
+    ('CASIN2D', ('integ2d',), 'family'),
     ('CASIN3', ('integ3',), 'family'),
     ('CASIN3B', ('integ3b', 'integ3c'), 'family'),
     ('CASLIM', ('series', 'seriesb', 'limit', 'limitb', 'limitc'), 'family'),
@@ -238,7 +242,12 @@ ROOMS = {'input': 'CASIN', 'print': 'CASPR', 'layout': 'CASUX'}
 # bytecode (docs/notes/FASTBOOT.md). Below SHEDAT free bytes after parsing, idle soft packs
 # unload before the computation starts. FRAG is the slack each load asks for.
 PACKCOST = (1.25, 512)
-ROOMCOST = (1.4, 512)
+# More than a soft pack takes: in 35 to 40 KB of scattered free memory its import failed half-way, and
+# then everything cached had to go (docs/notes/FASTBOOT.md, "Room for the menu and the soft packs").
+ROOMCOST = (1.8, 512)
+# The menu pack: its catalog is data, which takes 1.7 times its bytecode, and an open menu needs about
+# 6 KB more. With PACKCOST alone opening a menu ran out of memory beside cached families (FASTBOOT.md).
+MENUMORE = 10240
 SHEDAT = 65536
 PACKFRAG = 2048
 

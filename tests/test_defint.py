@@ -377,7 +377,7 @@ def test_exclusion_is_sound_on_random_polynomials():
             assert not [v for v in r if lo <= v <= hi], (source, lo, hi)
 
 
-# -- no elementary primitive, a closed form on an infinite interval (integ2c.whole) ----------
+# -- no elementary primitive, a closed form on an infinite interval (integ2d.whole) ----------
 
 @pytest.mark.parametrize('source,expected', [
     ('integrate(sin(x)/x,x,0,oo)', 'pi/2'),

@@ -80,9 +80,11 @@ def test_archive_holds_only_packs_and_launchers():
         if info['kind'] == 'bytecode':
             assert data[:4] == b'M\x05\x03\x1f' and len(data) <= 60000, info['name']
             assert info['destination'] == 'archive'
+            # mpy-cross -s CASALG: 'CASALG.py' would be one more interned name a pack (STEPS.md)
+            assert (info['module'] + '.py').encode() not in data, info['name']
         else:
             assert info['module'] == 'CAS' and info['destination'] == 'ram'
     # One launcher; the developer probe CVTEST never ships (QPL Q1).
     assert [f['module'] for f in manifest['files'] if f['destination'] == 'ram'] == ['CAS']
     assert not any(f['module'] in ('CVTEST', 'CASEVO') for f in manifest['files'])
-    assert len(manifest['files']) == 33     # 32 packs (seven of them the steps packs) and CAS
+    assert len(manifest['files']) == 34     # 33 packs (seven of them the steps packs) and CAS

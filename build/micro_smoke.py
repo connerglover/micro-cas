@@ -170,11 +170,38 @@ LONG_CASES = (
 )
 
 
+# The commands and syntax of 1.3.0 in one session, with menus opened between them (the third entry
+# of a row is typed before its command): a menu loads its pack beside the engine and the families.
+NEW_CASES = (
+    ('solve(x^2-5*x+6>0,x)', 'x<2 or x>3'),
+    ('x^2*y|x=3', '9*y'),
+    ('gcd(84,36)+lcm(4,6)', '24', '{f4}{down}{clear}'),
+    ('tangent(sin(x),x,pi/3)', 'y=x/2+sqrt(3)/2-pi/6'),
+    ('[1,2,3]+2*[4,5,6]', '[9,12,15]'),
+    ('solve(ln(x)+ln(x-1)=ln(2),x)', 'x=2', '{f2}{right}{clear}'),
+    ('csquare(2*x^2-3*x+1,x)', '2*(x-3/4)^2-1/8'),
+    ('integrate(e^(-x^2),x,-oo,oo)', 'sqrt(pi)'),
+    ('curl([-y,x,0],[x,y,z])', '[0,0,2]'),
+    ('solve(abs(x-2)<3,x)', '-1<x<5', '{2nd,f1}{down}{down}{clear}'),
+    ('diff(sin(x*y),x,2,y)', '-x*y^2*cos(x*y)-2*y*sin(x*y)'),
+    ('max(sqrt(2),3/2)', '3/2'),
+    ('solve(sin(2*x)=cos(x),x)', 'x=pi/6,x=pi/2,x=5*pi/6,x=3*pi/2'),
+    ('quo(x^3-1,x-2,x)', 'x^2+2*x+4', '{f1}{clear}'),
+    ('rem(x^3-1,x-2,x)', '7'),
+    ('integrate(sin(x)^2/x^2,x,0,oo)', 'pi/2'),
+    ('div([x^2,x*y,z],[x,y,z])', '3*x+1'),
+    ('integrate(a*x^2,x,0,1)|a=3', '1', '{2nd,f5}{clear}'),
+    ('solve(e^(2*x)-3*e^x+2>0,x)', 'x<0 or x>ln(2)'),
+    ('integrate([1,2]*x,x,0,1)', '[1/2,1]'),
+    ('2+3', '5', '{f2}{clear}'),
+)
+
+
 def long_ui(names, cases=LONG_CASES, marker='UI LONG'):
     """Type every case in one session; list each command whose answer differs, then fail."""
     sys.path.insert(0, str(ROOT / 'tests/support'))
     import keyscript
-    script = ''.join(command + '{enter}' for command, _ in cases) + '{2nd,mode}'
+    script = ''.join(''.join(c[2:]) + c[0] + '{enter}' for c in cases) + '{2nd,mode}'
     keys = tuple(keyscript.parse(script))
     assert all(type(key) is int for key in keys)
     return '''import gc
@@ -198,8 +225,8 @@ print('heap at end: %d' % gc.mem_free())
 assert not bad,'%d of %d commands failed' % (bad,len(expected))
 print({done})
 '''.format(keys=repr(keys), hist=repr(names.get('HIST', 'HIST')),
-           expected=repr(tuple(value for _, value in cases)),
-           commands=repr(tuple(command for command, _ in cases)),
+           expected=repr(tuple(c[1] for c in cases)),
+           commands=repr(tuple(c[0] for c in cases)),
            done=repr('%s PASS: %d commands; normal quit' % (marker, len(cases))))
 
 def calculus_ui(names, cases=UI_CASES, marker='UI CALCULUS'):
@@ -538,6 +565,7 @@ def prepare(dist, output, archive=None):
         'ui_steps.py': steps_ui(names),
         'ui_steps_session.py': steps_ui(names, SESSION_CASES, 'UI STEPS SESSION'),
         'ui_long.py': long_ui(names),
+        'ui_new.py': long_ui(names, NEW_CASES, 'UI NEW'),
         'ui_restart.py': restart_ui(names),
         'names.py': names_ui(sorted(name[:-3] for name in meta['files'] if name != 'CAS.py')),
     }
@@ -590,7 +618,7 @@ def main(argv=None):
     parser.add_argument('--heap', type=int, default=512000,
                         help='native MicroPython heap bytes (default 512000 = 500 KiB)')
     parser.add_argument('--suite', choices=('all', 'ui', 'ui_calculus', 'ui_definite', 'ui_edit', 'ui_steps',
-                                                'ui_steps_session', 'ui_long', 'ui_restart', 'names',
+                                                'ui_steps_session', 'ui_long', 'ui_new', 'ui_restart', 'names',
                                                 'probe', 'startup'),
                         default='all')
     args = parser.parse_args(argv)

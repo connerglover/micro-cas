@@ -16,7 +16,7 @@ Script syntax (FlowCE `tools/emu/cases/*.tsv` style)::
 
 Typing: each run of plain text is cut greedily into the longest texts that one key inserts
 (`sin(` is the sin key, `pi` is 2nd ^, `x` is X,T,theta,n, letters are alpha + key, `=` `!=`
-`<` `<=` `>` `>=` `!` go through the TEST picker: 2nd math, then 1-7). `-` is always the minus
+`<` `<=` `>` `>=` `!` `|` go through the TEST picker: 2nd math, then 1-8). `-` is always the minus
 key, which triggers the leading-operator rule on an empty line after a result (`_` types (-)).
 A literal `{` or `}` needs `{2nd,(}` / `{2nd,)}`. Uppercase letters other than `E` (2nd ,)
 have no key sequence here. MathPrint (docs/notes/MATHPRINT.md 11.1): `/` is the divide key
@@ -139,7 +139,7 @@ KEYTEXT = {
 }
 
 # The TEST picker (2nd math, D16): item n is picked with the digit key n.
-TEST_OPS = ('=', '!=', '<', '<=', '>', '>=', '!')
+TEST_OPS = ('=', '!=', '<', '<=', '>', '>=', '!', '|')
 DIGIT = (None, 92, 93, 94, 82, 83, 84, 72, 73, 74)     # digit n -> key code
 
 
