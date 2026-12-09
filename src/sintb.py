@@ -105,7 +105,8 @@ def g_ibp(v, x, out, work):                                     #@L 2
             emit_ibp(out, work, v, x, P_, dv, du, vp, NO.normal(SI.mul(vp, du)))
             yield True
             return
-    for j in range(0, len(ps), 2):
+    # not for a rational function: parts lead from x/(x^2+5*x+6) back to it, for ever
+    for j in range(0, len(ps), 2) if R.MODS['normc'].kinds(v) & 2 else ():
         if ps[j] == x and ps[j + 1] == K.ONE:
             dv = NO.normal(SI.div(v, x))
             td = K.N[dv]

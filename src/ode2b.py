@@ -94,7 +94,7 @@ def g_tidy(sol, y, c):                                          #@L 2
 
 def g_invert(u, s, y, z, full):                                 #@L 2
     # every real y with u(y) = s, or None; z is a symbol that occurs in neither. full = 0: the
-    # caller checks the branch, so one angle of sin(y) = s will do.
+    # caller checks the branch, so one angle of sin(y) = s or tan(y) = s will do.
     NO = R.need('norm')
     work = [(u, s)]
     out = []
@@ -125,8 +125,8 @@ def g_invert(u, s, y, z, full):                                 #@L 2
             work.append((t[1], s))
         elif op == K.ATAN or op == K.ASIN:
             work.append((t[1], K.fn_(K.TAN if op == K.ATAN else K.SIN, s)))
-        elif op == K.SIN and not full:
-            work.append((t[1], K.fn_(K.ASIN, s)))
+        elif (op == K.SIN or op == K.TAN) and not full:
+            work.append((t[1], K.fn_(K.ASIN if op == K.SIN else K.ATAN, s)))
         elif op == K.MUL and len(t) == 4:
             a, b = t[2], t[3]
             w = K.N[b]

@@ -116,7 +116,14 @@ INTS = ['integrate(x^2+3*x,x)', 'integrate(x*cos(x^2),x)', 'integrate(x*e^x,x)',
         'integrate(e^sqrt(x),x)', 'integrate(x^3*e^(x^2),x)', 'integrate(1/(e^x+e^(-x)),x)',
         'integrate(sin(ln(x)),x)', 'integrate(1/(x^2*sqrt(x^2+4)),x)', 'integrate(sqrt(4-x^2)/x^2,x)',
         'integrate(sinh(x)^2,x)', 'integrate(1/(2+cos(x)),x)', 'integrate(x*(e^x+e^(-x)),x)',
-        'integrate(x*sec(x)^2,x)', 'integrate(1/(x^3+1),x)', 'integrate(sqrt(x)/(1+x),x)']
+        'integrate(x*sec(x)^2,x)', 'integrate(1/(x^3+1),x)', 'integrate(sqrt(x)/(1+x),x)',
+        # AP Calculus BC unit 7: a rational function is split, never integrated by parts
+        'integrate(x/(x^2+5x+6),x)', 'integrate(-3x/(x^2-x-2),x)', 'integrate((5x-3)/(x^2-2x-3),x)',
+        'integrate((10x-6)/(x^2-2x-3),x)', 'integrate((2x^3-4x^2-x-3)/(x^2-2x-3),x)',
+        'integrate(x^2/(x^2-2x-3),x)', 'integrate(x/(x^2-2x+5),x)', 'integrate(1/((x-1)(x+3)),x)',
+        'integrate((x^2+2)/(x*(x-1)^2),x)', 'integrate((x^3+x)/(x-1),x)', 'integrate((2-x)/(x^2+x),x)',
+        'integrate(1/cos(x)^2,x)', 'integrate(1/cos(3x+1),x)', 'integrate(1/sin(x)^2,x)',
+        'integrate(x/sec(x),x)', 'integrate(1/csc(2x),x)', 'integrate(1/sin(x),x)']
 ALG_TITLES = ('Partial fractions', 'Polynomial division', 'Split the numerator',
               'Complete the square', 'Power-reduction', 'Product-to-sum',
               'Pythagorean identity', 'Trig identity', 'Hyperbolic identity',
@@ -257,6 +264,12 @@ def test_integral_methods_are_named():
     assert titles('integrate((2*x+3)/(x^2+2*x+5),x)')[:2] == ['Split the numerator', 'Sum rule']
     assert titles('integrate(sqrt(1-x^2),x)')[:3] == [
         'Trig substitution', 'Rewrite the integral', 'Power-reduction']
+    # x/(x^2+5*x+6) went round in a circle of parts; a fraction has no minus sign of its own
+    for text in ('x/(x^2+5x+6)', '(5x-3)/(x^2-2x-3)', '-x/(x^2-x-2)', '(x+7)/(x^2-x-6)'):
+        assert titles('integrate(' + text + ',x)')[:3] == [
+            'Set up partial fractions', 'Solve for the coefficients', 'Partial fractions'], text
+    assert steps('integrate((5x-3)/(x^2-2x-3),x)')[0][1] == '(5*x-3)/(x^2-2*x-3)=A/(x-3)+B/(x+1)'
+    assert steps('integrate(x^2/(x^2-2x-3),x)')[1][1].endswith('=integrate(1,x)+integrate((2*x+3)/(x^2-2*x-3),x)')
     # Nested substitutions never reuse an active substitution variable
     subs = [l.split('=')[0] for t, l in steps('integrate(sqrt(4-x^2)/x^2,x)') if t == 'Substitution']
     assert len(subs) == len(set(subs)) == 3

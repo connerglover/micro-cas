@@ -330,6 +330,11 @@ def test_the_branch_of_the_initial_value(g, h, values):
      '5*(2*ln(abs(y))-ln(abs(y^2+4)))/8=-5*tan(1/2)+5*tan(x)-5*ln(e^2+4)/8+5/4'),
     ("dy/dy=3,y", 'desolve(y^2=3,y)'),
     ("[y'=i*y,y(0)=1],y", 'y=e^(i*x)'),
+    # 1/cos, 1/sec and their like are in the table; atan only on its own branch
+    ("[y'=cos(y)^2,y(0)=0],y", 'y=atan(x)'),
+    ("[y'=x*cos(y)^2,y(0)=pi/4],y", 'y=atan(x^2/2+1)'),
+    ("[y'=cos(y)^2,y(0)=pi],y", 'tan(y)=x'),
+    ("[y'=x*sec(y),y(0)=0],y", 'y=asin(x^2/2)'),
 ])
 def test_review_answers(text, want):
     assert ans('desolve(' + text + ')') == want
@@ -345,7 +350,6 @@ def test_no_solution(text):
 
 
 @pytest.mark.parametrize('text', [
-    "y'=cos(y)^2,y(0)=pi",              # y=atan(x)+pi exists, and the integral has a pole at pi
     "y'=k*y,y'(0)=3,y(0)=1",            # k=3
 ])
 def test_unsolved_is_not_no_solution(text):
