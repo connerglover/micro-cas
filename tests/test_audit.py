@@ -164,7 +164,7 @@ def test_equilibria_of_a_cubic_right_side():
     assert ans("desolve([y'=y^3-y,y(0)=1],y)") == 'y=1'
     assert ans("desolve([y'+y=y^3,y(0)=-1],y)") == 'y=-1'
     r = ans("desolve(y'=y*(y-1)*(y-2),y)")
-    assert r.endswith(',y=0,y=1,y=2')
+    assert r.endswith('+1,y=1-1/sqrt(C1*e^(2*x)+1),y=1')       # y=0 and y=2 are C1=0
 
 
 # -- numbers --------------------------------------------------------------------------------------

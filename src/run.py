@@ -30,7 +30,7 @@ CMDS = {
     'partfrac': ('int2b', 'g_partfrac', 1, 2, P.F_NOAUTO, ()),
     'sum': ('sum', 'g_sum', 2, 4, 0, ()),
     'riemann': ('sum', 'g_riemann', 5, 6, 0, ()),
-    'desolve': ('ode', 'g_desolve', 1, 3, 0, ()),
+    'desolve': ('ode', 'g_desolve', 1, 4, P.F_NOAUTO, ()),
     'grad': ('grad', 'g_grad', 1, 2, 0, ()),
     'dot': ('grad', 'g_dot', 2, 2, 0, ()),
     'cross': ('grad', 'g_cross', 2, 2, 0, ()),
@@ -58,7 +58,7 @@ DEPS = {'norm': (),                     # poly, rules, ident and diff are parts 
         'lim': ('norm',),
         'def': ('norm',),               # integration, solve and limits are separate phases
         'sum': ('norm',),
-        'ode': ('norm',),
+        'ode': ('norm',), 'ode2': ('norm',),
         'menu': ()}             # sdiff, sint, salg, stepv (docs/notes/STEPS.md) need nothing
                                 # here: a walk loads norm and its command's families itself
 DEV = {'cat': 'catalog',
@@ -96,7 +96,9 @@ DEV = {'cat': 'catalog',
  'ode': 'ode',
  'odeb': 'odeb',
  'odec': 'odec',
- 'oded': 'oded',
+ 'ode2': 'ode2',
+ 'ode2b': 'ode2b',
+ 'ode2c': 'ode2c',
  'poly': 'poly',
  'polyb': 'polyb',
  'polyc': 'polyc',
@@ -129,7 +131,8 @@ PARTS = {'def': ('def', 'defb', 'defc', 'defd'),
  'lim': ('lim', 'limb', 'limc', 'ser', 'serb'),
  'menu': ('menu', 'menub', 'cat'),
  'norm': ('norm', 'normb', 'normc', 'poly', 'polyb', 'polyc', 'rules', 'rulesb', 'ident', 'diff'),
- 'ode': ('ode', 'odeb', 'odec', 'oded'),
+ 'ode': ('ode', 'odeb', 'odec'),
+ 'ode2': ('ode2', 'ode2b', 'ode2c'),
  'real': ('real', 'imag'),
  'sdiff': ('sdiff', 'tangent'),
  'solve': ('solve', 'solveb', 'solvec', 'solved', 'solvee'),
@@ -153,7 +156,8 @@ FAMILY = {'cat': 'menu',
  'normc': 'norm',
  'odeb': 'ode',
  'odec': 'ode',
- 'oded': 'ode',
+ 'ode2b': 'ode2',
+ 'ode2c': 'ode2',
  'poly': 'norm',
  'polyb': 'norm',
  'polyc': 'norm',
@@ -184,6 +188,7 @@ CLOSURE = {'catb': ('catb',),
  'menu': ('menu',),
  'norm': ('norm',),
  'ode': ('norm', 'ode'),
+ 'ode2': ('norm', 'ode2'),
  'solve': ('norm', 'fact', 'solve'),
  'real': ('real',),
  'salg': ('salg',),
@@ -542,6 +547,16 @@ def start(job):                                                 #@L 2
                 s = s.replace(a[:2] + f, P.INV[f])
         if '|' in s:
             s = s.replace(a[3:8], '|')
+        a = 'desolve( d./d. (d.)/(d.) diff(.,.)'.split()
+        if a[0] in s or 'd' + a[0][2:] in s:     # dy/dx, also as a fraction or diff(y,x): y'(x)
+            for f in a[1:]:
+                i = f.find('.')
+                for j in range(len(s) - len(f), -1, -1):
+                    t = s[j:j + len(f)]
+                    y = t[i]
+                    x = t[-1] if t[-1] != ')' else t[-2]
+                    if y.isalpha() and x.isalpha() and t == f.replace('.', y, 1).replace('.', x):
+                        s = s[:j] + y + "'" + '(' + x + ')' + s[j + len(f):]
         tk = P.lex(s)                    # stage 3
         n = len(tk)
         if job[0] != 'eval' and n and tk[0][1] == 'purge':

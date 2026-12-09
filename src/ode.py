@@ -2,6 +2,7 @@
 # CVODE: first-order separation/linear equations and constant-coefficient second order.
 import node as K
 import alg as A
+import parse as P
 import run as R
 
 MAXDEG = 6
@@ -73,40 +74,52 @@ def polynomial(cs, x):                                         #@L 3
 
 
 
-def g_verify(sol, f, x, y, yp, ypp):                            #@L 2
-    mark = K.NN
-    DF = R.need('diff')
-    NO = R.need('norm')
-    t = K.N[sol]
-    good = False
-    try:
-        if t[1] == y:
-            d1 = yield DF.g_deriv(t[2], x)
-            d2 = yield DF.g_deriv(d1, x)
-            delta = A.subst(f, (y, yp, ypp), (t[2], d1, d2))
-        else:
-            implicit = K.add_([t[1], K.neg_(t[2])])
-            dx = yield DF.g_deriv(implicit, x)
-            dy = yield DF.g_deriv(implicit, y)
-            delta = A.subst(f, yp, div(K.neg_(dx), dy))
-        delta = NO.normal(delta)
-        ok = yield R.MODS['normb'].g_iszero(delta)
-        good = ok == R.MODS['normb'].YES or ok == A.LIKELY
-    except K.CasSoft:
-        pass
-    K.keep(mark, None)
-    yield good
-
-
-
 def g_desolve(args, ctx):                                       #@L 2
-    x = args[1] if len(args) > 2 else K.sym('x')
-    y = args[2] if len(args) > 2 else args[1] if len(args) > 1 else K.sym('y')
+    # desolve(eq), (eq, y) or (eq, x, y); eq may be a list, and equations after the first are its
+    # conditions, also as arguments. The function: the last name, else the primed one. The
+    # variable: the one named, or the v of y'(v) (dy/dv is read as that), or t when the line has
+    # a t and no x, or x.
+    names = []
+    conds = []
+    for a in args[1:]:
+        if K.N[a][0] == K.EQ:
+            conds.append(a)
+        else:
+            names.append(a)
+    data = K.N[args[0]]
+    eq = args[0]
+    if data[0] == K.LST and len(data) > 1:
+        eq = data[1]
+        conds = list(data[2:]) + conds
+    y = names[-1] if names else K.sym('y')
+    x = names[0] if len(names) > 1 else None
+    calls = []
+    for e in A.postorder(eq):
+        z = K.N[e]
+        if z[0] == K.SYM and z[1][1:2] == "'" and not names:
+            y = K.sym(z[1][0])
+        elif z[0] == K.CALL and len(z) == 3:
+            calls.insert(0 if K.N[z[1]][1][1:] else len(calls), e)
+    old = []
+    new = []
+    for e in calls:                     # y'(s) names the variable, y(s) only if it is x or t
+        z = K.N[e]
+        if K.N[y][0] == K.SYM and K.N[z[1]][1].rstrip("'") == K.N[y][1]:
+            if x is None and (z[1] != y or K.N[z[2]][1:] in (('x',), ('t',))):
+                x = z[2]
+            if x != z[2]:
+                raise K.CasError('Write y*(a), not y(a)')
+            old.append(e)
+            new.append(z[1])
+    if x is None:
+        x = K.sym('x')
+        z = K.mk(tuple([K.LST, eq] + conds))
+        if y == x or K.free_of(z, x) and not K.free_of(z, K.sym('t')):
+            x = K.sym('t')
     if K.N[x][0] != K.SYM or K.N[y][0] != K.SYM or x == y:
         raise K.CasError('Expected independent and dependent variables')
-    data = K.N[args[0]]
-    eq = data[1] if data[0] == K.LST and len(data) > 1 else args[0]
-    conds = data[2:] if data[0] == K.LST else ()
+    if old:
+        eq = A.subst(eq, tuple(old), tuple(new))
     if len(conds) > 6:
         raise K.CasError('Too many initial conditions')
     t = K.N[eq]
@@ -118,11 +131,16 @@ def g_desolve(args, ctx):                                       #@L 2
     out = None
     constants = (c1,)
     higher = False
+    par = []                            # the parameters of the equation
     for e in A.postorder(f):
         z = K.N[e]
-        if z[0] == K.SYM and z[1].rstrip("'") == K.N[y][1] and len(z[1]) > len(K.N[y][1]) + 2:
+        if z[0] != K.SYM:
+            continue
+        if z[1].rstrip("'") == K.N[y][1] and len(z[1]) > len(K.N[y][1]) + 2:
             higher = True
             break
+        if e not in (x, y, yp):
+            par.append(e)
     if higher:
         pass                            # third order or more: formal
     elif not K.free_of(f, ypp):
@@ -138,27 +156,51 @@ def g_desolve(args, ctx):                                       #@L 2
                 extra = K.rel_(K.EQ, y, root)
                 if check == K.ZERO and extra not in out:
                     out.append(extra)
+    more = par and len(conds) > len(constants)
+    par = par[0] if more and len(par) == 1 and len(constants) == 1 else None
     results = []
-    if out is not None:
-        for sol in out:
-            if conds:
-                v = yield R.MODS['oded'].g_conditions(sol, conds, x, y, constants)
-            else:
-                v = sol
-            if v is None:
-                out = None
+    for sol in tuple(out or ()):
+        O2 = R.need('ode2')
+        v = yield O2.g_solution(sol, tuple(conds), x, y, constants, f, yp, ypp, par)
+        if v is None:
+            out = None
+            if par is None:
                 break
-            if K.N[v] != (K.LST,) and v not in results:
-                good = yield g_verify(v, f, x, y, yp, ypp)
-                if not good:
-                    out = None
-                    break
-                results.append(v)
-    if out is None:
-        yield K.mk(tuple([K.CALL, K.sym('desolve')] + list(args)))
+            continue                    # an equilibrium may still meet both conditions
+        if par is not None and len(v) == 1:
+            out = results = list(v)     # an equilibrium, for every value of the parameter
+            break
+        for e in v:
+            for t in () if conds else results:
+                t = K.N[t]
+                try:                    # the equilibrium that C1 = 0 already gives
+                    if t[1] == y and NO.normal(A.subst(t[2], c1, K.ZERO)) == K.N[e][2]:
+                        e = results[0]
+                        break
+                except K.CasSoft:
+                    pass
+            if e not in results:
+                results.append(e)
+    if out is None or more and not results and par is None:
+        out = K.mk(tuple([K.CALL, K.sym('desolve')] + list(args)))
     elif len(results) == 1:
-        yield results[0]
+        out = results[0]
     else:
         if not results:
             R.FLAGS |= R.F_SOLN
-        yield K.mk(tuple([K.LST] + results))
+        out = K.mk(tuple([K.LST] + results))
+    if ctx[P.X_APPROX]:                 # decimals, but 1/(1+9*e^(-1.2*x)) keeps its integers
+        ctx[P.X_APPROX] = 0
+        if K.N[out][0] == K.EQ and A.degree(K.N[out][2], x) > 0:
+            out = NO.normal(out, 1)     # not -0.1*(49*x^2-30*x)
+        out = P.approx(out)
+        old = []
+        new = []
+        for e in A.postorder(out):
+            z = K.N[e]
+            if z[0] == K.FLT and not z[2] and z[1] == int(z[1]):
+                old.append(e)
+                new.append(K.num(int(z[1])))
+        if old:
+            out = A.subst(out, tuple(old), tuple(new))
+    yield out

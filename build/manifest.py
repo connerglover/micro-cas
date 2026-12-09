@@ -33,7 +33,7 @@ MODULES = (
     ('node',      'CVNODE',    'R',   1300,       30),   # 28 + the giant-power hooks (6.1), gcd-first rationals
     ('nodeb',     'CVNODEB',   'R',   320,        8),
     ('alg',       'CVALG',     'R',   885,       20),   # + given, the substitution checks (CASAX)
-    ('parse',     'CVPARSE',   'R',   1395,       38),   # + bars and putin, the substitutions (CASIN)
+    ('parse',     'CVPARSE',   'R',   1425,       39),   # + odecall, bars and putin, the substitutions (CASIN)
     ('printer',   'CVPRINT',   'R',   905,       22),   # + series in powers of x-a (T1.7.md)
     ('run',       'CVRUN',     'R',   745,       27),   # + the names of other systems in start (CASIN), the loader rows of the new packs, memory-failure recovery (sweep), the steps job, the collection limit
     ('draw',      'CVDRAW',    'R',   1075,      28),   # + the MathPrint layout (MATHPRINT.md 5)
@@ -83,10 +83,12 @@ MODULES = (
     ('sums',      'CVSUM',     'L',   139,       5),
     ('sumsb',     'CVSUMB',    'L',   94,        3),
     ('sumsc',     'CVSUMC',    'L',   108,       4),
-    ('ode',       'CVODE',     'L',   150,       5),
-    ('odeb',      'CVODEB',    'L',   145,       5),
+    ('ode',       'CVODE',     'L',   185,       6),   # + the function and the variable of the line, decimals
+    ('odeb',      'CVODEB',    'L',   155,       5),
     ('odec',      'CVODEC',    'L',   134,       6),
-    ('oded',      'CVODED',    'L',   120,       4),
+    ('ode2',      'CVODE2',    'L',   200,       7),   # + g_solution, the parameter of a second condition
+    ('ode2b',     'CVODE2B',   'L',   175,       7),   # explicit solutions
+    ('ode2c',     'CVODE2C',   'L',   130,       6),
     ('number',    'CVNUM',     'L',   140,       6),   # gcd ... arg (notes/EVERYDAY.md)
     ('numberb',   'CVNUMB',    'L',   130,       5),
     ('sdiff',     'CVSDIFF',   'L',   155,       6),   # step-by-step working (notes/STEPS.md)
@@ -130,7 +132,8 @@ PARTS = {
     'lim': ('lim', 'limb', 'limc', 'ser', 'serb'),
     'def': ('def', 'defb', 'defc', 'defd'),
     'sum': ('sum', 'sumb', 'sumc'),
-    'ode': ('ode', 'odeb', 'odec', 'oded'),
+    'ode': ('ode', 'odeb', 'odec'),
+    'ode2': ('ode2', 'ode2b', 'ode2c'),     # after the integration: conditions, the explicit form
     'real': ('real', 'imag'),       # keys that are names already (notes/EVERYDAY.md)
     'sdiff': ('sdiff', 'tangent'),      # the classroom commands need no pack of their own
     'menu': ('menu', 'menub', 'cat'),
@@ -160,7 +163,8 @@ PACKS = (
     # Their largest functions come first: each is one block, and free memory is least cut up then.
     ('CASIN', ('run.start', 'parse.ti_rewrite', 'parse.expand_names', 'parse.putin',
                'parse.ti_implicit', 'parse.fnpre', 'parse.fnin', 'parse.mclose', 'parse.cutname',
-               'parse.scan', 'parse.untok', 'parse.tokens', 'parse.hides', 'parse.bars'), 'soft'),
+               'parse.scan', 'parse.untok', 'parse.tokens', 'parse.hides', 'parse.bars',
+               'parse.odecall'), 'soft'),
     ('CASPR', ('printer',), 'soft'),
     # Computation helpers that never reach the loader (alg imports only node): loaded on first
     # use, and the last code to give way when a family needs memory.
@@ -208,7 +212,8 @@ PACKS = (
     ('CASLIM', ('series', 'seriesb', 'limit', 'limitb', 'limitc'), 'family'),
     ('CASDEF', ('defint', 'defintb', 'defintc', 'defintd'), 'family'),
     ('CASSUM', ('sums', 'sumsb', 'sumsc'), 'family'),
-    ('CASODE', ('ode', 'odeb', 'odec', 'oded'), 'family'),
+    ('CASODE', ('ode', 'odeb', 'odec'), 'family'),
+    ('CASODE2', ('ode2', 'ode2b', 'ode2c'), 'family'),  # loaded once the integrals are found
     ('CASNUM', ('number', 'numberb'), 'family'),    # the everyday functions (docs/notes/EVERYDAY.md)
     ('CASMNU', ('catalog', 'menu', 'menub'), 'family'),
     # Step-by-step working (docs/notes/STEPS.md): one walk per pack (derivatives; integrals;
