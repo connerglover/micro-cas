@@ -197,7 +197,6 @@ NEW_CASES = (
 )
 
 
-
 def long_ui(names, cases=LONG_CASES, marker='UI LONG'):
     """Type every case in one session; list each command whose answer differs, then fail."""
     sys.path.insert(0, str(ROOT / 'tests/support'))
