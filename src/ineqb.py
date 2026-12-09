@@ -81,9 +81,15 @@ def g_typed(x, deg, cs):                                        #@L 2
         elif o == '/':
             ps.append((j, len(c) - 1, o))
     w = 0
+    for ps in fs:
+        for i, j, o in ps:
+            if o in P.RELOPS:
+                w |= 4 if o == '=' else 1 if o[0] == '>' else 2
+    if w == 4:                              # equations only: sin(x)^2 = sin(x)^2 has no say here
+        yield w
+        return
     for i, j, o in (fs[0] if fs else ()):
         if o in P.RELOPS:
-            w |= 4 if o == '=' else 1 if o[0] == '>' else 2
             continue
         if o == '|':                        # its domain is not in terms of x
             raise K.CasSoft(R.MODS['solve'].M_CANT)

@@ -946,3 +946,8 @@ def test_range_flags(s, deg, fl):
     ('solve(sin(x)=2,x)', 0, 'No solution')])
 def test_an_empty_period_is_not_no_solution(s, deg, m):
     assert msg(s, deg) == m
+
+
+@pytest.mark.parametrize('s', ['sin(x)^2=sin(x)^2', 'asin(x)=asin(x)', '0*tan(x)=0', 'x^a=x^a'])
+def test_identity_with_functions(s):
+    assert msg('solve(%s,x)' % s) == 'Every x is a solution'

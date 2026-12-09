@@ -212,3 +212,10 @@ def test_catalog_rows_and_argument_help():
     assert len(seen) == 12 and U.arghelp('round', 1, 2) == 'Argument (optional)'
     assert U.arghelp('gcd', 2, 3) == 'Argument (optional)'
     assert U.tidy('round(x,)') == 'round(x)'
+
+
+def test_mod_keeps_the_digits_it_shows():
+    # 10^12-318309886183*pi is exact, but its decimal would be 2.484008789 for 2.483967894
+    assert msg('mod(10^12,pi)') == msg('mod(10^13,e)') == 'mod: not enough digits to decide'
+    assert ans('mod(10^5,pi)') == '100000-31830*pi'
+    assert ans('mod(10^12,7)') == str(10 ** 12 % 7)

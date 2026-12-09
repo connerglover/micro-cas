@@ -240,3 +240,38 @@ def test_the_test_menu_types_it_and_the_editor_draws_it():
 ])
 def test_with_the_new_commands(s, want):
     assert out(s) == (want or 'Cannot substitute here')
+
+
+@pytest.mark.parametrize('s, want', [
+    ('diff(mod(x,3),x)|x=3', None), ('nderiv(mod(x,3),x,3)', None),     # no derivative at a jump
+    ('diff(round(x),x)|x=1/2', None),
+    ('factor(conj(x)*x)|x=i', None), ('factor(abs(x)^2-1)|x=i', None),  # conj(x) = x: x is real
+    ('conj(x)*x|x=i', '1'), ('diff(x^2,x)|x=i', '2*i'), ('factor(conj(x)*x)|x=3', '9'),
+])
+def test_what_a_command_loses(s, want):
+    assert out(s) == (want or 'Cannot substitute here')
+
+
+def test_the_remainder_of_a_series_in_ans():
+    out('taylor(ln(x),x=1,3)')
+    assert out('ans()|x=1') == '0'
+    out('taylor(ln(x),x=1,2)')
+    assert out('ans()|x=1/2') == '-5/8'
+
+
+@pytest.mark.parametrize('s, want', [
+    ('1<2<3', 'true'), ('1<5<3', 'false'), ('3>2>1', 'true'), ('3>2>5', 'false'),
+    ('1<x<3|x=5', 'false'), ('1<x<3|x=2', 'true'), ('1<=x<3|x=1', 'true'), ('1<x<3', '1<x<3'),
+    ('solve(1<2<x,x)', 'x>2'), ('1<2<3<2', 'false'), ('1<2<sqrt(5)', '2<sqrt(5)'),
+    ('[1<2,true<3]', '[true,true<3]'), ('solve(x=x,x)<3', 'true<3'),
+])
+def test_chain_of_numbers(s, want):
+    assert out(s) == want
+
+
+@pytest.mark.parametrize('s, want', [
+    ('xarcsec(2)', 'pi*x/3'), ('xarccsc(2)', 'pi*x/6'), ('abarccot(1)', 'pi*a*b/4'),
+    ('2arcsec(2)', '2*pi/3'),
+])
+def test_factor_before_arcsec(s, want):
+    assert out(s) == want

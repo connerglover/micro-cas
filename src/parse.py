@@ -952,10 +952,12 @@ def putin(code):                                                #@L 6
     undefined. The same for a parameter of the commands named below: sum(r^k,k,0,oo)|r=2 must not
     put 2 into 1/(1-r). Where E or v has another command, or the substitution meets a command's
     variable (the names in its second argument, kept as item 4 of the call), the '|' stays, and
-    g_eval substitutes into the value of E. Refused there: the derivative of a step function,
-    which is 0 between its steps, and a number for a parameter of a definite integral, tangent,
-    quo or rem, whose value in a need not hold for it (only a limit of integration inside a
-    derivative may take one: the fundamental theorem), or for the order of a derivative.
+    g_eval substitutes into the value of E. Refused there: the derivative of a step function
+    (mod and round too), which is 0 between its steps, a complex value where E has abs, norm, re,
+    im, conj or arg (conj(x) is x for a symbol, not for i), and a number for a parameter of a
+    definite integral, tangent, quo or rem, whose value in a need not hold for it (only a limit
+    of integration inside a derivative may take one: the fundamental theorem), or for the order
+    of a derivative.
     The variables of diff are its second argument and the later ones that its function holds
     (the others are orders: diff(x^5,x,n)|n=2), and every name of an equation."""
     S = SESS
@@ -970,36 +972,36 @@ def putin(code):                                                #@L 6
         elif k == 'o' and n == '|':
             b = st.pop()
             a = st[-1]
-            cmd = 0
-            step = 0
-            bn = ()                     # the variables of the commands of E
-            dn = ()                     # ... and of its derivatives
+            cmd = step = cx = 0
+            bn = dn = ()                # the variables of the commands, of the derivatives of E
             fr = []                     # the parameters of its definite integrals
             for j in range(a, len(out)):
                 u = out[j]
                 if u[0] == 'F':
                     f = S.ALIAS.get(u[1], u[1])
                     d = f in ('diff', 'grad', 'div', 'curl')
-                    if f == 'floor' or f == 'ceil' or f == 'sign':
+                    c = (EV.split(' ' + f + ':') + [' '])[1][0]     # c, h: mod, round; i on: re
+                    cx |= c > 'h' or f == 'abs' or f == 'norm'
+                    if c == 'c' or c == 'h' or f == 'floor' or f == 'ceil' or f == 'sign':
                         step = 1
                     elif j < b and len(u) > 4:
                         bn += u[4]
                         if d:
                             dn += u[4]
                         if f == 'diff':
-                            e = fr
-                            fr = []
+                            e, fr = fr, []
                             for c in e:
                                 if c[0] < j - u[6] or c[2]:
                                     fr.append(c)
                         for c in u[5]:
                             if c[0] not in u[4]:
                                 fr.append((j,) + c)
-                    elif f in S.CMDS:
-                        cmd |= 1 + d
-                elif j >= b and u[0] == 's' and u[1] in bn:
-                    cmd |= 1 + (u[1] in dn)
-            if cmd > 1 and step:
+                    elif f in S.CMDS or f == 'O':
+                        cmd |= 1 + d    # (O: A.given drops the remainder of a series in Ans)
+                elif j >= b and u[0] == 's':
+                    cx |= 2 * (u[1] == 'i')
+                    cmd |= u[1] in bn and 1 + (u[1] in dn)
+            if cmd > 1 and step or cmd and cx > 2:
                 raise K.CasError('Cannot substitute here')
             ls.append(len(out) - 1)
             if cmd and fr:
@@ -1044,9 +1046,8 @@ def putin(code):                                                #@L 6
                     'integrate', 'sum', 'limit', 'solve', 'diff', 'tangent', 'csquare', 'quo',
                     'rem', 'grad', 'div', 'curl'):
                 f = S.ALIAS.get(it[1], it[1])
-                bn = ()
                 fr = []                 # (name, in the integrand)
-                e = ()                  # the names of the first argument
+                bn = e = ()             # e: the names of the first argument
                 for j in range(st[n], len(out)):
                     u = out[j][1]
                     a = j < st[n + 1]
@@ -1527,7 +1528,8 @@ def g_eval(code, ctx):                                          #@L 2
       it stays a FLT);
     - names: CONSTS, else a symbol (theta, left, mid, ... too);
     - operators: the constructors; '-' is add_([a, add_([b], -1)]), neg is add_([a], -1);
-      a relation with a sentinel operand is built as it stands (no fold); '|' substitutes into
+      a relation with a sentinel operand is built as it stands (no fold), except that true<b
+      after a relation, as in 1<2<b, compares the two numbers; '|' substitutes into
       the value of its left side (A.given; putin did the substitutions without a command);
     - an operator other than a relation on a list: grad.vec, the vector arithmetic;
     - functions: fnb, in the angle mode; approx/evalf: approx() at once;
@@ -1543,7 +1545,7 @@ def g_eval(code, ctx):                                          #@L 2
     deg = ctx[X_DEG]
     inert = ctx[X_INERT]
     st = []
-    fl = 0                              # the registry flags of the last item, if a command
+    m = (-1, 0)                         # the last relation: where it is in st, its right side
     for it in code:
         k = it[0]
         if k == 'P':
@@ -1591,24 +1593,27 @@ def g_eval(code, ctx):                                          #@L 2
                     x = K.mk((u if u[0] == K.CALL and K.N[u[1]][1] == o else
                               (K.CALL, K.sym(o), a)) + (b,))
                 elif o == '|':
-                    r = A.given(a, b, S.CMDS)
+                    r, m = A.given(a, b, S.CMDS), (-1, 0)
                     x = A.given(A.subst(r[0], r[1], r[2]))
                 else:
                     r = RELOPS.get(o)
                     if r is None:
                         raise K.CasError(M_ASSIGN)          # => or := inside an expression
-                    if issent(a) or issent(b):
+                    if m[0] == len(st) and r >= K.LT and (a == K.TRUE or a == K.FALSE):
+                        x = a if a == K.FALSE else K.rel_(r, m[1], b)   # 1<2<3: 1<2 and 2<3
+                    elif issent(a) or issent(b):
                         if r >= K.GT:
                             a, b = b, a
                             r -= K.GT - K.LT
                         x = K.mk((r, a, b))
                     else:
                         x = K.rel_(r, a, b)
+                    m = (len(st), b)
         elif k == 'F':
-            f = it[1]
-            n = it[2]
+            f, n = it[1:3]
             a = st[len(st) - n:]
             del st[len(st) - n:]
+            m = m if m[0] < len(st) else (-1, 0)
             x = fnb(f, a, deg)
             if not x:
                 nm = f

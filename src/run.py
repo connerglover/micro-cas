@@ -534,7 +534,7 @@ def start(job):                                                 #@L 2
         a = 'arc and the like'           # slices of a long string: no interned names
         for f in P.INV if a[:2] in s else ():
             if f[-1] == 'c' or f == 'cot':     # arcsecx: the paper notation has no asecx
-                s = s.replace(a[:3] + f + '(', P.INV[f] + '(')
+                s = s.replace(a[:3] + f + '(', ' ' + P.INV[f] + '(')    # xarcsec(2)
                 if a[:3] + f in s:
                     raise K.CasError('Missing (')
             s = s.replace(a[:3] + f, P.INV[f])
