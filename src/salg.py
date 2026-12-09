@@ -19,7 +19,7 @@ def call(name, args):                                           #@L 4
     return K.mk((K.CALL, K.sym(name)) + tuple(args))
 
 
-def frac(f):                                                    #@L 3
+def frac(f):                                                    #@L 4
     # f as (numerator, denominator): the factors with a negative integer power go below
     t = K.N[f]
     top, bot = [], []

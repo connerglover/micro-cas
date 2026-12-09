@@ -166,7 +166,8 @@ LOGS = [('solve(2*e^(4k)=3,k)', 'k=ln(3/2)/4'), ('solve(e^(2x)=7,x)', 'x=ln(7)/2
         ('solve(50=20+70*e^(-10k),k)', 'k=ln(7/3)/10'), ('solve(e^(4k)=a,k)', 'k=ln(a)/4'),
         ('solve(e^(2x)-5e^x+6=0,x)', 'x=ln(2),x=ln(3)'), ('solve(e^(4x)-5e^(2x)+6=0,x)', 'x=ln(2)/2,x=ln(3)/2'),
         ('solve(5*3^(4*x)=7,x)', 'x=ln(7/5)/(4*ln(3))'), ('solve(e^(x+1)=3/2,x)', 'x=ln(3/2)-1'),
-        ('solve(e^(5730k)=1/2,k)', 'k=-ln(2)/5730'), ('solve(e^x-e^(-x)=2,x)', None)]
+        ('solve(e^(5730k)=1/2,k)', 'k=-ln(2)/5730'), ('solve(e^x-e^(-x)=2,x)', None),
+        ('solve(x^2=ln(3)-ln(2),x)', 'x=-sqrt(ln(3/2)),x=sqrt(ln(3/2))')]
 
 
 @pytest.mark.parametrize('text,want', LOGS)
@@ -174,12 +175,45 @@ def test_logarithmic_answers_are_one_logarithm(text, want):
     got = C.answer(text)
     assert want is None or got == want
     x = text[:-1].split(',')[-1]
-    if 'a' not in text[6:]:
+    if 'a' not in text[6:] and 'ln(' not in text:
         eq = re.sub(r'(\d)([ekx])', r'\1*\2', split_top(text[6:-1], ',')[0])
         for s in split_top(got, ','):
             a, b = eq.split('=')
             v = {x: num(s.split('=')[1])}
             assert m.almosteq(num(a, **v), num(b, **v), 1e-12, 1e-12), got
+
+
+def test_f5_returns_to_the_one_logarithm():
+    C.answer('solve(2*e^(4k)=3,k)')
+    seen = []
+    for _ in range(3):
+        R.go(('form', len(R.HIST) - 1))
+        seen.append(R.HIST[-1][1])
+    assert seen[2] == R.ANS == 'k=ln(3/2)/4' and seen[0] != seen[1] != seen[2]
+
+
+def test_a_common_logarithm_is_multiplied_out():
+    assert steps('solve(log(x)=2,x)') == [('Multiply both sides', 'ln(x)=2*ln(10)'), ('Exponentiate both sides', 'x=100')]
+
+
+def test_changed_bounds_in_degrees():
+    R.SET['deg'] = 1
+    try:
+        got = [s[1] for s in steps('integrate(x*cos(x^2),x,1,5)') if s[0] == 'Change the bounds']
+    finally:
+        R.SET['deg'] = 0
+    # u is the angle in radians: 90/pi*(sin(25 deg)-sin(1 deg)) on both sides
+    assert got == ['integrate(x*cos(x^2),x,1,5)=integrate(90*cos(180*u/pi)/pi,u,pi/180,5*pi/36)']
+
+
+def test_a_dropped_simplify_step_needs_a_line_before_it():
+    import node as K
+    import printer as PR
+    x = K.sym('x')
+    S = ['solve', 'A check', '', 'Simplify']            # the step before is a check: no line
+    e = ['', 'x=2', R.R_ANS, None, 0, None]
+    PR.steps(K.mk((K.LST, x, K.TWO, K.UNDEF, K.mk((K.EQ, x, K.TWO)), K.UNDEF, K.UNDEF)), e, [0, None, 0, 0], S)
+    assert S == ['solve', ('A check', 'x=2'), ('Simplify', 'x=2')]
 
 
 def test_the_hint_row_of_a_numeric_integral():

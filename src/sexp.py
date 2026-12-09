@@ -108,8 +108,10 @@ def peel(a, b, x, out, ls):                                        #@L 3
             c = K.mul_(t[1], c)
             if c != K.ONE:
                 a, b = pw(u, p), K.mul_(K.ONE, [(b, K.ONE), (c, K.MONE)])
+                c, u = SA.frac(c)                   # by 1/5 or 1/ln(10): multiply
                 c = K.N[c]
-                title = 'Multiply both sides' if c[0] == K.NUM and c[3] > 1 and c[1] in (1, -1) else 'Divide both sides'
+                title = 'Multiply both sides' if c[0] == K.NUM and c[1] in (1, -1) and (
+                    c[3] > 1 or u != K.ONE) else 'Divide both sides'
             elif p == K.MONE and b != K.ZERO:
                 a, b, title = u, pw(b, p), 'Take reciprocals'
             elif K.free_of(u, x) and b != K.ZERO:
