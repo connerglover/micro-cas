@@ -42,20 +42,26 @@ Three kinds of evidence, never interchangeable:
 
 ## Prepared, not published: 1.3.0
 
-Branch `int/130`; not tagged. The package is
-**37 packs and CAS: 38 files**; the new packs are CASIN2D, CASINQ, CASNUM, CASVEC, CASODE2, CASSTE, CASSTL and CASSTO. Release notes and the
-EVO test list: [RELEASE-1.3.0.md](notes/RELEASE-1.3.0.md). What changed, by part:
+Not tagged. The package is **37 packs and CAS: 38 files**; the new packs are CASIN2D, CASINQ, CASNUM,
+CASVEC, CASODE2, CASSTE, CASSTL and CASSTO. Release notes and the EVO test list: [RELEASE-1.3.0.md](notes/RELEASE-1.3.0.md). What changed, by part:
 [HISTORY.md](notes/HISTORY.md).
 
 - **Hardware evidence: none.** No EVO run of 1.3.0 is recorded.
-- **Host evidence** (2026-12-08, Windows, `--strict-depth`): bundled not-slow suite at 7ef5c6a 6,029
-  passed, 6 skipped. Source not-slow suite at 9c06696: 6,029 passed, 1 failed; 7ef5c6a fixes that one
-  and was rerun on the affected files only. Both runs were one process per test file. **Not run at this
-  commit:** the archive tests with compiled packs, the installer and website tests, the slow tests.
-- **Native evidence** (7ef5c6a, 2026-12-08): every gate of `build.yml` passed in 8 of 8 heap layouts;
-  startup at 95,000 B leaves 30,576 B free; 29 names are free; 38 files, 267,178 B. On the grid of 17
-  heaps x 8 layouts no answer or step was wrong or missing; `ui_quartic` failed in 7 of 136 runs, all
-  below 173,360 B, because the engine restarted or a message was drawn.
+- **Package**: `microcas-calculator.zip`, 190,388 B, SHA-256
+  `6e88a646196e44b10aeb1fbbdc5dd41c420f05c1babf5241df19abcea0990b30`; 271,191 B as 38 transfer objects,
+  267,178 B of bytecode and launcher source. Built twice from clean clones with the same bytes.
+- **Host evidence** (e7669e1, 2026-12-08; clean clone, the steps of `build.yml` in order, WSL Ubuntu,
+  Python 3.14.4, `--strict-depth`, with pytest-xdist): source not-slow suite 5,937 passed, 184 skipped
+  (they need the package); bundled suite 6,035 passed, 86 skipped (the archive tests); archive tests with
+  the compiled packs 86 passed; slow tests 65 passed; `check_release.py` 8/8; `check_pages.py` 32 files;
+  installer tests 30 passed with the `pages` history (in a clone without it 4 of them skip).
+- **Native evidence** (e7669e1, 2026-12-08): every gate of `build.yml` passed, once as the workflow runs it
+  and in 8 of 8 heap layouts with ASLR off; startup at 95,000 B leaves 30,576 B free; 29 names are free.
+- **Native heap against 1.2.0** (45acf1c, the same program as the release): 17 heaps from 161,360 to
+  193,360 B x 8 layouts. Failing runs of 136, 1.2.0 to 1.3.0: `ui_long` 85 to 0, `ui_steps` 61 to 0,
+  `ui_steps_session` 20 to 0, `ui_definite` 13 to 0, `ui_calculus` 19 to 0, `ui_quartic` 67 to 7. Those
+  7 are all below 171,600 B and have the right answer and steps: the engine restarted or a message was
+  drawn. Wrong or missing answers and steps: 744 to 0.
 - **A whole unit 7 worksheet in one session** (22 commands, nearly all with steps; not a gate), native:
   at 173,360 B and 177,456 B the engine restarted in 1 of 8 layouts each and every answer and step came.
   At 169,264 B it restarted in 7 of 8, and in some layouts one command ended in
