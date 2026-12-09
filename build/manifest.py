@@ -97,7 +97,7 @@ MODULES = (
     ('salg',      'CVSALG',    'L',   190,       7),
     ('stepview',  'CVSVIEW',   'U',   120,       4),   # the steps screen
     ('menu',      'CVMENU',    'U',   170,       7),
-    ('menub',     'CVMENUB',   'U',   85,        3),   # + the memory an open menu needs (room)
+    ('menub',     'CVMENUB',   'U',   80,        3),
     ('catalog',   'CVCAT',     'U',   150,       10),   # + the everyday functions
     ('catalogb',  'CVCATB',    'U',   150,       4),
 )
@@ -243,7 +243,8 @@ PACKCOST = (1.25, 512)
 # More than a soft pack takes: in 35 to 40 KB of scattered free memory its import failed half-way, and
 # then everything cached had to go (docs/notes/FASTBOOT.md, "Room for the soft packs").
 ROOMCOST = (1.8, 512)
-# The menu pack: its catalog is data, which takes 1.7 times its bytecode (menu.ROOM is for opening it).
+# The menu pack: its catalog is data, which takes 1.7 times its bytecode, and an open menu needs about
+# 6 KB more. With PACKCOST alone opening a menu ran out of memory beside cached families (FASTBOOT.md).
 MENUMORE = 10240
 SHEDAT = 65536
 PACKFRAG = 2048

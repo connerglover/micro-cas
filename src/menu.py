@@ -11,7 +11,6 @@ PAGE = 6
 TOP = 22            # first list row; rows are 17 px apart (one 15-row text cell and a gap)
 NOTE = 128          # the selected row's explanation: up to 3 lines
 FOOT = 192
-ROOM = 8192         # bytes an open menu may use: the All tab's rows, sorted, take about 6 KB
 
 
 def open(kind, line='', cur=0, command=''):                     #@L 2
@@ -20,7 +19,6 @@ def open(kind, line='', cur=0, command=''):                     #@L 2
     if type(kind) is int:
         kind = TABS[kind]
     cat = R.need('cat').CAT
-    R.MODS['menub'].room(ROOM)
     tab = TABS.index(kind) if kind in TABS else 0
     selected, prefix, alpha = 0, '', 0
     confirmation = None

@@ -133,13 +133,3 @@ def test_setup_rows():
     with pytest.raises(TS.StopScript):
         R.need('menu').open('setup')
     assert 'Free heap' in TD.screen_text() and 'MicroCAS 1.2.0 / TI-84 EVO' in TD.screen_text()
-
-
-def test_menu_makes_room_beside_cached_families(monkeypatch):
-    """On a full heap the idle families give way to an open menu; the menu itself never does."""
-    R.need('fact')
-    R.need('menu')
-    R.need('sum')           # used after the menu was loaded: the menu is not the newest family
-    monkeypatch.setattr(R, 'MEMFREE', lambda: 0 if 'sum' in R.LOADED else 1 << 20)
-    assert menu('all', [45]) is None
-    assert 'fact' not in R.LOADED and 'sum' not in R.LOADED and 'menu' in R.LOADED

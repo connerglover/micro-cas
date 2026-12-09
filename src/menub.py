@@ -32,20 +32,6 @@ def entries(cat, tab, prefix):                                 #@L 3
     return out + more
 
 
-def room(want):                                                #@L 3
-    """Idle families and soft packs give way until want bytes are free."""
-    R = U.R
-    while R.MEMFREE is not None and R.MEMFREE() < want:
-        U.gc.collect()
-        if R.MEMFREE() >= want:
-            break
-        v = R.victim(R.CLOCK[0])        # never the menu: need has just stamped it
-        if v is not None:
-            R.evict(v)
-        elif not R.shed() and not R.shed(None, R.AUX):
-            break
-
-
 def insertion(row):                                           #@L 3
     prefix = row[1]
     if '(' not in prefix:
