@@ -139,8 +139,8 @@ def g_fac(G, ks, x, dep, md):                                   #@L 2
         f |= (t[0] != K.LN) | (t[1] != u[1]) << 1
     if (f == 2 or f == 3 and trig) and K.V[FA.mkpoly(G, ks, 1)] == K.V[x]:
         # ln(x)+ln(x-1), sin(2x) and cos(x): one logarithm, one angle
-        h = R.need('int2c').combine(G, ks, dp, x)
-        R.drop(('int2c',))
+        h = R.need('int2d').combine(G, ks, dp, x)
+        R.drop(('int2d',))
         if h:                           # taken only when no step was numeric (25): the search
             s = R.MODS['solved'].SEARCH     # below sees every root of G itself
             f = s[0]

@@ -844,7 +844,7 @@ def test_parts_size_is_bounded():
     assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 805     # + the range note, Sturm's count (T1.12.md)
 
 
-# -- several logarithms or angles (integ2c.combine) ------------------------------------------
+# -- several logarithms or angles (integ2d.combine) ------------------------------------------
 
 @pytest.mark.parametrize('s,want', [
     ('ln(x)+ln(x-1)=ln(2)', 'x=2'),                     # x = -1 is extraneous

@@ -35,7 +35,7 @@ MODULES = (
     ('alg',       'CVALG',     'R',   885,       20),   # + given, the substitution checks (CASAX)
     ('parse',     'CVPARSE',   'R',   1395,       38),   # + bars and putin, the substitutions (CASIN)
     ('printer',   'CVPRINT',   'R',   905,       22),   # + series in powers of x-a (T1.7.md)
-    ('run',       'CVRUN',     'R',   745,       26),   # + the names of other systems in start (CASIN), the loader rows of the new packs, memory-failure recovery (sweep), the steps job, the collection limit
+    ('run',       'CVRUN',     'R',   745,       27),   # + the names of other systems in start (CASIN), the loader rows of the new packs, memory-failure recovery (sweep), the steps job, the collection limit
     ('draw',      'CVDRAW',    'R',   1075,      28),   # + the MathPrint layout (MATHPRINT.md 5)
     ('ui',        'CVUI',      'R',   1446,      39),   # + the MathPrint editor and screen (MATHPRINT.md 2-7), the soft restart
     # lazy (L) and lazy UI (U) modules and parts, DESIGN 4.1 and 4.3
@@ -53,7 +53,7 @@ MODULES = (
     ('factorc',   'CVFACTC',   'L',   139,       3),
     ('factord',   'CVFACTD',   'L',   148,       4),
     ('solve',     'CVSOLVE',   'L',   152,       5),
-    ('solveb',    'CVSOLVEB',  'L',   190,       6),   # + several logarithms or angles (integ2c.combine), Sturm's count
+    ('solveb',    'CVSOLVEB',  'L',   190,       6),   # + several logarithms or angles (integ2d.combine), Sturm's count
     ('solved',    'CVSOLVED',  'L',   173,       5),   # + the wide numeric search (nsolve far)
     ('solvee',    'CVSOLVEE',  'L',   145,       6),
     ('solvec',    'CVSOLVEC',  'L',   150,       5),
@@ -71,11 +71,12 @@ MODULES = (
     ('itab',      'CVITAB',    'L',   2,         2),
     ('integ2',    'CVINT2',    'L',   150,       5),
     ('integ2b',   'CVINT2B',   'L',   134,       5),
-    ('integ2c',   'CVINT2C',   'L',   200,       9),   # x^4+p*x^2+q over R; closed forms: whole, combine
+    ('integ2c',   'CVINT2C',   'L',   45,        3),   # x^4+p*x^2+q over R
+    ('integ2d',   'CVINT2D',   'L',   180,       8),   # closed forms: whole, combine
     ('integ3',    'CVINT3',    'L',   145,       5),
     ('integ3b',   'CVINT3B',   'L',   110,       5),   # + hyperbolic functions, the changes of integ3c
     ('integ3c',   'CVINT3C',   'L',   150,       6),   # changes of variable: t = root, x^n, e^(a*x), ln(x), 1/x
-    ('defint',    'CVDEF',     'L',   155,       5),   # + closed forms without a primitive (integ2c.whole)
+    ('defint',    'CVDEF',     'L',   155,       5),   # + closed forms without a primitive (integ2d.whole)
     ('defintb',   'CVDEFB',    'L',   150,       6),
     ('defintc',   'CVDEFC',    'L',   130,       5),
     ('defintd',   'CVDEFD',    'L',   190,       5),
@@ -108,7 +109,7 @@ KEYS = {
     'fact': 'factor', 'factb': 'factorb', 'factc': 'factorc', 'factd': 'factord',
     'ser': 'series', 'serb': 'seriesb',
     'lim': 'limit', 'limb': 'limitb', 'limc': 'limitc', 'int': 'integ',
-    'int2': 'integ2', 'int2b': 'integ2b', 'int2c': 'integ2c', 'int3': 'integ3', 'int3b': 'integ3b', 'int3c': 'integ3c',
+    'int2': 'integ2', 'int2b': 'integ2b', 'int2c': 'integ2c', 'int2d': 'integ2d', 'int3': 'integ3', 'int3b': 'integ3b', 'int3c': 'integ3c',
     'def': 'defint', 'defb': 'defintb', 'defc': 'defintc', 'defd': 'defintd', 'sum': 'sums', 'sumb': 'sumsb', 'sumc': 'sumsc',
     'form': 'forms', 'cat': 'catalog', 'catb': 'catalogb',
     'stepv': 'stepview', 'range': 'ineqb', 'real': 'number', 'imag': 'numberb',
@@ -200,7 +201,8 @@ PACKS = (
     ('CASINT', ('itab', 'integ'), 'family'),
     ('CASIN2', ('integ2',), 'family'),
     ('CASIN2B', ('integ2b',), 'family'),
-    ('CASIN2C', ('integ2c',), 'family'),
+    ('CASIN2C', ('integ2c',), 'family'),    # loaded beside all of int: the quartic alone
+    ('CASIN2D', ('integ2d',), 'family'),
     ('CASIN3', ('integ3',), 'family'),
     ('CASIN3B', ('integ3b', 'integ3c'), 'family'),
     ('CASLIM', ('series', 'seriesb', 'limit', 'limitb', 'limitc'), 'family'),

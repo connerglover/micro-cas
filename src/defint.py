@@ -65,8 +65,8 @@ def g_defint(args, primitive):                                 #@L 2
         a, b, lo, hi, direction = b, a, hi, lo, K.MONE
     numeric = lo is not None and hi is not None and not (K.V[f] & ~K.V[x])
     if primitive is not None and primitive[1] != K.ZERO and (b == K.OO or K.isninf(a)):
-        add = R.need('int2c').whole(primitive[1], x, a, b)
-        R.drop(('int2c',))
+        add = R.need('int2d').whole(primitive[1], x, a, b)
+        R.drop(('int2d',))
         if add is not None and primitive[0] == K.ZERO:      # a theorem needs no cross-check
             yield K.mul_(direction, [(R.MODS['norm'].normal(add), K.ONE)])
             return
@@ -114,8 +114,8 @@ def g_defint(args, primitive):                                 #@L 2
     estimate = None
     if (exact is None or K.N[exact][0] == K.FLT) and primitive is not None and (
             b == K.OO or K.isninf(a)):              # no limit, or a numeric one
-        add = R.need('int2c').whole(R.MODS['norm'].normal(f, 1), x, a, b)
-        R.drop(('int2c',))
+        add = R.need('int2d').whole(R.MODS['norm'].normal(f, 1), x, a, b)
+        R.drop(('int2d',))
         if add is not None:
             exact = R.MODS['norm'].normal(add)
             numeric = False
