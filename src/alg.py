@@ -131,11 +131,16 @@ def given(e, b=0, cmds=None):                                   #@L 3
     # diff(g(x),x) or integrate(x^x,x). A remainder O(...) that depends on x is dropped, so the
     # Taylor polynomial is evaluated. With b = 0: the value from that call's result e; it is
     # refused where a u is 0, because sign(x), the derivative of abs(x), has no value at 0 there.
+    # A union (ineq) with a true part is true; with only false ones it is false.
     if not b:
         t = K.N[e]
         for j in range(2, len(t)):
             if t[j] == K.ZERO:
                 raise K.CasError('Cannot substitute here')
+        u = K.N[t[1]]
+        if u[0] == K.CALL and K.N[u[1]][1] == ' or ' and (
+                K.TRUE in u[2:] or u[2:] == (K.FALSE,) * (len(u) - 2)):
+            return K.TRUE if K.TRUE in u[2:] else K.FALSE
         return t[1]
     c = K.N[b]
     xs = []

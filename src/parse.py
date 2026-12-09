@@ -1570,8 +1570,8 @@ def g_eval(code, ctx):                                          #@L 2
                 raise K.CasError(M_PRIME)
             b = st.pop()
             a = b if o == 'neg' or o == '!' else st.pop()
-            if not inert and S is not None and o not in RELOPS and o != '|' and (
-                    K.N[a][0] == K.LST or K.N[b][0] == K.LST):
+            if not inert and S and o not in RELOPS and o != '|' and (
+                    K.LST in (K.N[a][0], K.N[b][0])):
                 x = S.need('grad').vec(o, a, b)                         #@calls 3
             elif o == 'neg':
                 x = K.add_([b], K.MONE)
@@ -1590,8 +1590,8 @@ def g_eval(code, ctx):                                          #@L 2
                     x = K.mul_(K.ONE, [(a, b)])
                 elif o == ' or ':           # a flat call: the solutions of an inequality
                     u = K.N[a]
-                    x = K.mk((u if u[0] == K.CALL and K.N[u[1]][1] == o else
-                              (K.CALL, K.sym(o), a)) + (b,))
+                    x = A.given(K.mk((K.LST, K.mk((u if u[0] == K.CALL and K.N[u[1]][1] == o else
+                                                   (K.CALL, K.sym(o), a)) + (b,)))))
                 elif o == '|':
                     r, m = A.given(a, b, S.CMDS), (-1, 0)
                     x = A.given(A.subst(r[0], r[1], r[2]))
@@ -1599,7 +1599,7 @@ def g_eval(code, ctx):                                          #@L 2
                     r = RELOPS.get(o)
                     if r is None:
                         raise K.CasError(M_ASSIGN)          # => or := inside an expression
-                    if m[0] == len(st) and r >= K.LT and (a == K.TRUE or a == K.FALSE):
+                    if m[0] == len(st) and r >= K.LT and a in (K.TRUE, K.FALSE):
                         x = a if a == K.FALSE else K.rel_(r, m[1], b)   # 1<2<3: 1<2 and 2<3
                     elif issent(a) or issent(b):
                         if r >= K.GT:

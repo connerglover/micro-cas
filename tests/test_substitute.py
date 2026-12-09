@@ -233,6 +233,10 @@ def test_the_test_menu_types_it_and_the_editor_draws_it():
     ('norm([x,1])|x=i', 'sqrt(2)'), ('dot([x,1],[2,y])|x=1,y=5', '7'),
     ('(integrate([1,x],x)+[1,2])|x=2', '[3,4]'), ('integrate([1,2]*x,x,0,a)|a=1', '[1/2,1]'),
     ('gcd(a,6)|a=4', '2'), ('re(x)|x=3+4*i', '3'), ('nCr(n,2)|n=5', '10'),
+    ('solve(x^2>4,x)|x=3', 'true'), ('solve(x^2>4,x)|x=1', 'false'),
+    ('solve(x^2>4,x)|x=t', 't<-2 or 2<t'),
+    ('solve((x-1)^2*(x-3)^2<=0,x)|x=3', 'true'), ('x<2 or x>3|x=1', 'true'), ('(x<2 or x>3)|x=5/2', 'false'),
+    ('x<2 or x>y|x=1', 'true'), ('1<2 or 3<2', 'true'),
     ('solve(a*x>1,x)|a=2', 'x>1/2'), ('solve((x-2)*(x+a)/(x-2)>0,x)|a=3', '-3<x<2 or x>2'),
     ('solve(((x-2)/(x-2)|x=t)>0,t)', 't<2 or t>2'),         # the typed domain of the final code
     ('solve(((x-2)/(x-2)+diff(x,x)|x=t)>0,t)', 'Cannot solve'),
