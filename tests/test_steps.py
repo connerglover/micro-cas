@@ -123,7 +123,7 @@ INTS = ['integrate(x^2+3*x,x)', 'integrate(x*cos(x^2),x)', 'integrate(x*e^x,x)',
         'integrate(x^2/(x^2-2x-3),x)', 'integrate(x/(x^2-2x+5),x)', 'integrate(1/((x-1)(x+3)),x)',
         'integrate((x^2+2)/(x*(x-1)^2),x)', 'integrate((x^3+x)/(x-1),x)', 'integrate((2-x)/(x^2+x),x)',
         'integrate(1/cos(x)^2,x)', 'integrate(1/cos(3x+1),x)', 'integrate(1/sin(x)^2,x)',
-        'integrate(x/sec(x),x)', 'integrate(1/csc(2x),x)', 'integrate(1/sin(x),x)']
+        'integrate(1/sec(x)^2,x)', 'integrate(1/cos(x)^3,x)', 'integrate(1/csc(2x),x)', 'integrate(1/sin(x),x)']
 ALG_TITLES = ('Partial fractions', 'Polynomial division', 'Split the numerator',
               'Complete the square', 'Power-reduction', 'Product-to-sum',
               'Pythagorean identity', 'Trig identity', 'Hyperbolic identity',

@@ -16,6 +16,11 @@ def g_trig(v, x, out, work):                                    #@L 2
                SI.div(K.fn_(K.SINH, x), K.fn_(K.COSH, x)), x)
         yield True
         return
+    r = R.MODS['int'].recip(v, x)
+    if r != v:
+        SI.prw(out, work, 'Trig identity', v, r, x)
+        yield True
+        return
     pairs = t[2:] if t[0] == K.MUL else (v, K.ONE)
     if len(pairs) == 4:
         b0, p0, b1, p1 = pairs

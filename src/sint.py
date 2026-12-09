@@ -76,8 +76,7 @@ def is_basic(v, x):                                             #@L 3
         if len(t) == 4:
             b, p = t[2], t[3]
             return ((4 if p == K.MONE else 1) if b == x and K.free_of(p, x) else
-                    2 if K.free_of(b, x) and p == x or K.N[b][0] in (K.SIN, K.COS, K.SEC, K.CSC) and K.N[b][1] == x and (
-                        p == K.MONE or p == (K.num(-2) if K.N[b][0] < K.SEC else K.TWO)) else
+                    2 if K.free_of(b, x) and p == x or K.N[b][0] in (K.SEC, K.CSC) and K.N[b][1] == x and p == K.TWO else
                     5 if p == K.MONE and b == K.add_([pw(x, K.TWO), K.ONE]) else
                     3 if K.N[p] == (K.NUM, -1, 0, 2) and b == K.add_([K.ONE, K.mul_(K.MONE, [(x, K.TWO)])]) else 0)
         if len(t) == 6 and t[3] == K.ONE and t[5] == K.ONE:

@@ -18,6 +18,15 @@ def scale(c, f):                                                #@L 3
     return K.mul_(K.ONE, [(c, K.ONE), (f, K.ONE)])
 
 
+def recip(v, x):                                                #@L 3
+    # 1/cos(a*x+b)^n as sec(a*x+b)^n, and so for sin, sec, csc (in K: SIN, COS, TAN, SEC, CSC)
+    t = K.N[v]
+    b, w = (K.N[t[2]], K.N[t[3]]) if t[0] == K.MUL and len(t) == 4 else (t, t)
+    return K.mul_(t[1], [(K.fn_(K.SIN + K.CSC - b[0], b[1]), K.neg_(t[3]))]) if (
+        b[0] in (K.SIN, K.COS, K.SEC, K.CSC) and w[0] == K.NUM and not w[2] and w[3] == 1 and w[1] < 0 and
+        A.linear(b[1], x) is not None) else v
+
+
 def g_check(F, rest, f, x):                                      #@L 2
     m = K.NN
     d = yield R.scoped(R.MODS['diff'].g_deriv(F, x))
@@ -105,6 +114,7 @@ def g_int(f, x, depth=0):                                       #@L 2
         yield (scale(f, x), K.ZERO)
         return
     c, v = A.split_const(f, x)
+    v = recip(v, x)
     t = K.N[v]
     if t[0] == K.ADD:
         fs = [scale(t[1], x)]
