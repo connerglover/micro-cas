@@ -325,7 +325,7 @@ the compile peak at the size of one part, because each part compiles on its own.
 | CVINT3 (250) | `integ3`: S6 by parts; `integ3b`: S7 radicals, S8 Weierstrass | two (`int3`, `int3b`) |
 | CVDEF (300) | `defint`: singularities, F, jumps, symmetry; `defintb`: quadrature, improper pieces, multiple integrals | one |
 | CVSUM (300) | `sums`: finite and symbolic sums, Riemann; `sumsb`: infinite-series tests, known-series table, numeric | one |
-| CVODE (320) | `ode`: classifier, 1st-order linear, separable, Bernoulli; `odeb`: 2nd order with constant coefficients; `odec`: initial conditions, implicit answers | one |
+| CVODE (320) | `ode`: classifier, 1st-order linear, separable, Bernoulli; `odeb`: 2nd order with constant coefficients; `odec`: initial conditions, implicit answers; CVODE2 (`ode2`, `ode2b`, `ode2c`): explicit solutions, parameters (docs/notes/T3.md) | one |
 | CVMENU (250) | `menu`: catalog menu, TEST picker; `menub`: vars, setup, help | two (UI) |
 | CVCAT (data, about 7 KB) | `catalog`: the Algebra and Trig entries; `catalogb`: Calculus and More. A data module has a compile peak too: at least one parse node per literal. | two (UI); the All tab and help load both |
 
@@ -1113,7 +1113,8 @@ This is an exact port of cat §5.6.
   stays whole, and `run.start` reports `Unknown function: name` unless it is another system's
   name of a command (`fnint`, `nderiv`, `nsolve`, ...).
 - **The `lend`/`lcall` state machine:** the call letters are `f`, `g` and `h`, plus `y`, `y'`,
-  `y''` and `u` on a line containing `desolve`. So `y'(0)=0` is the condition `CALL(y', 0) = 0`,
+  `y''` and `u` on a line containing `desolve`. There the letter with a prime is a call only as
+  `y(x)` or in a condition, and `y(1-y)` is a product (`parse.desolve`, docs/notes/T3.md). So `y'(0)=0` is the condition `CALL(y', 0) = 0`,
   not `y'*(0)`.
 - **`*` is the only thing inserted,** so the pass is idempotent.
 - **MicroCAS addition (D9):** the 1-letter alias `d` is FUNCTION only when it is not a stored
@@ -2597,8 +2598,8 @@ here.
   - The classifier tries these checks in order, each a generator:
     1. 1st-order linear: integrating factor `e^(∫p)`, with abs and constant factors cleaned;
     2. separable: split the factors by `free_of`, then two `g_int` calls, `R.drop` of the
-       integration families, and a `g_solve` for y (soft `R.need('solve')`, §18.5); an empty
-       `LST` or `None` keeps the implicit answer. Record lost solutions (`y = 0`); constants are
+       integration families, and `g_tidy`/`g_invert` for y (family `ode2`, docs/notes/T3.md);
+       `None` or a failed check keeps the implicit answer. Record lost solutions (`y = 0`); constants are
        absorbed (`ln|y| = F + C` gives `y = C·e^F`);
     3. Bernoulli: through `v = y^(1-n)`;
     4. 2nd-order with constant coefficients: characteristic roots by formula, in the three cases;
@@ -2606,7 +2607,7 @@ here.
        for sin and cos (correct under resonance).
   - Initial conditions: differentiate, substitute, Gauss-Jordan for C1 and C2, substitute back.
   - The constants print as `C1` and `C2`. An implicit answer prints as `G(y) = F(x) + C1` when
-    `solve` fails.
+    y cannot be isolated.
   - Syntax: `desolve(y''+y=0, y)`, or with conditions in a list,
     `desolve([y''+4y=0, y(0)=1, y'(0)=0], y)`.
 - **Gradient.** `grad(f, [x, y, z])` gives an `LST` of partials. Bare `grad(f)` uses the symbols of
@@ -3098,7 +3099,7 @@ CMDS = {
     'partfrac':  ('int2b', 'g_partfrac', 1, 2, F_NOAUTO, ()),
     'sum':       ('sum', 'g_sum', 2, 4, 0, ()),
     'riemann':   ('sum', 'g_riemann', 5, 6, 0, ()),
-    'desolve':   ('ode', 'g_desolve', 1, 3, 0, ()),
+    'desolve':   ('ode', 'g_desolve', 1, 4, P.F_NOAUTO, ()),
     'grad':      ('grad', 'g_grad', 1, 2, 0, ()),
 }
 ALIAS = {'int': 'integrate', 'd': 'diff', 'deriv': 'diff', 'lim': 'limit',

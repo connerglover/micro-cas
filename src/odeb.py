@@ -73,7 +73,16 @@ def g_first(f, x, y, yp, c):                                    #@L 2
     g = NO.normal(R.MODS['ode'].div(K.neg_(lin[1]), lin[0]), 1)
     ln = A.linear(g, y)
     if ln is not None:
-        v = yield g_linear(ln[0], ln[1], x, c)
+        v = NO.normal(R.MODS['ode'].div(K.neg_(ln[1]), ln[0])) if ln[0] != K.ZERO else x
+        if K.free_of(v, x):             # y' = r(x)*(y-v)
+            p = yield g_primitive(ln[0], x)
+            v = None if p is None else K.add_([
+                v, R.MODS['ode'].mul(c, NO.normal(R.MODS['ode'].exponential(p)))])
+        elif ln[0] == K.ZERO:
+            p = yield g_primitive(ln[1], x)
+            v = None if p is None else K.add_([p, c])
+        else:
+            v = yield g_linear(ln[0], ln[1], x, c)
         yield None if v is None else (K.rel_(K.EQ, y, v),)
         return
     gx, hy = A.split_const(g, y)
@@ -96,8 +105,6 @@ def g_first(f, x, y, yp, c):                                    #@L 2
             t = K.N[fy]
             if t[0] == K.LN and (t[1] == y or K.N[t[1]] == (K.ABS, y)):
                 sol = K.rel_(K.EQ, y, R.MODS['ode'].mul(c, R.MODS['ode'].exponential(fx)))
-            elif t[0] == K.ATAN and t[1] == y:
-                sol = K.rel_(K.EQ, y, K.fn_(K.TAN, rhs))
             else:
                 sol = K.rel_(K.EQ, fy, rhs)
             out = [sol]
@@ -137,6 +144,15 @@ def g_first(f, x, y, yp, c):                                    #@L 2
             nn = None
             break
     if nn is not None:
+        if nn == K.TWO and rr != K.ZERO:
+            m = NO.normal(R.MODS['ode'].div(K.neg_(rr), qq))
+            v = None
+            if K.free_of(m, x):
+                v = yield g_primitive(K.neg_(rr), x)
+            if v is not None:           # a logistic equation with letters: y = m/(1+c*e^(-r*x))
+                v = K.add_([K.ONE, R.MODS['ode'].mul(c, R.MODS['ode'].exponential(v))])
+                yield K.rel_(K.EQ, y, R.MODS['ode'].div(m, v)), K.rel_(K.EQ, y, K.ZERO)
+                return
         m = K.add_([K.ONE, K.neg_(nn)])
         # Keep the integrating factor on the implicit left side: differentiation
         # then reproduces r*y+q*y^n directly, without solving away real branches.

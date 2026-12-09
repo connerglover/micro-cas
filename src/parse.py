@@ -170,7 +170,7 @@ def iscall(v, c, ode, w, q):                                    #@L 7
         return True
     if c != C_UNK:
         return False
-    if v in CALL1 or ode and (v == 'u' or v.rstrip("'") == 'y'):
+    if v in CALL1 or ode and (v == 'u' or v == 'y'):
         return True
     if len(v) > 1 and v[1] != "'":
         return True                     # an uncut unknown name before '(' is a call
@@ -187,6 +187,33 @@ def iscall(v, c, ode, w, q):                                    #@L 7
             elif k == K_COMMA and d == 1:
                 return True
     return False
+
+
+def desolve(v, w, q):                                           #@L 7
+    """iscall for a name on a line with desolve: None unless v is p, p' or p'', the function of an
+    equation such as p'=p(1-p). Then p(t) is a call, and so is p(a) = ... at the start of an item, an
+    initial condition (a number, or anything after a comma). The rest are products: p(1-p),
+    1.2p(1-p), k*p(600-p) (docs/notes/T3.md)."""
+    p = ''
+    for t in w:
+        k = t[0]
+        if v[1:2] in "'" and (k == K_NAME and t[1][:2] == v[0] + "'" or k == K_POST and p == v[0]):
+            n = len(w)
+            d = 1
+            j = q + 1
+            a = 0                       # the argument has a name
+            while j < n:
+                k = w[j][0]
+                d += (k == K_LP) - (k == K_RP)
+                if not d:
+                    break
+                a = a or k == K_NAME and w[j][1] not in CONSTS
+                j += 1
+            k = w[q - 2][0] if q > 1 and w[q - 1][1] == v else K_NUM    # (not the y of xy)
+            return bool(j == q + 2 and a and w[q + 1][1] != v[0] or j + 1 < n and
+                        w[j + 1][1] == '=' and (k == K_COMMA or not a and (k == K_LP or k == K_LB)))
+        p = t[1][-1] if k == K_NAME else ''
+    return None
 
 
 # -- stage 3: lex ---------------------------------------------------------------------------------
@@ -236,8 +263,8 @@ def lex(s):                                                     #@L 6
         elif c in LET:
             while j < n and s[j] in ALNUM:
                 j += 1
-            if j == i + 1 and c == 'y':
-                while j < n and s[j] == "'":    # y', y''
+            if j == i + 1 and (ode or c == 'y'):
+                while j < n and s[j] == "'":    # y', y''; after desolve any letter (p')
                     j += 1
             v = s[i:j]
             if 'desolve' in v or v == 'dsolve':
@@ -261,9 +288,11 @@ def lex(s):                                                     #@L 6
         i = j
     for k in range(len(toks) - 1):
         t = toks[k]
-        if t[0] == K_NAME and toks[k + 1][0] == K_LP and \
-                iscall(t[1], classify(t[1]), ode, toks, k + 1):
-            toks[k] = (K_NAME, t[1], t[2], t[3], F_CALL)
+        if t[0] == K_NAME and toks[k + 1][0] == K_LP:
+            c = classify(t[1])
+            n = desolve(t[1], toks, k + 1) if ode and c == C_UNK else None
+            if n or n is None and iscall(t[1], c, ode, toks, k + 1):
+                toks[k] = (K_NAME, t[1], t[2], t[3], F_CALL)
     return toks
 
 
@@ -570,7 +599,7 @@ def ti_implicit(toks, cut=1):                                   #@L 6
     asgn = 0
     for t in w:
         if t[0] == K_NAME and ('desolve' in t[1] or t[1] == 'dsolve'):
-            ode = 1
+            ode = ode or t[3] + 1       # true, and where the first one ends
         elif t[0] == K_OP and t[1] == ':=':
             asgn = 1
     out = []
@@ -680,8 +709,8 @@ def ti_implicit(toks, cut=1):                                   #@L 6
             x = v[a:]
             s0 += a
             e0 = t[3]
-            while x[0] == 'y' and q < n and w[q][0] == K_POST and w[q][1] == "'" and \
-                    w[q][2] == e0:
+            while (x[0] == 'y' or 0 < ode <= s0 + 1) and q < n and w[q][0] == K_POST and \
+                    w[q][1] == "'" and w[q][2] == e0:
                 x += "'"                # xy' is x*y', as lex reads y' (DESIGN 7.2)
                 e0 = w[q][3]
                 q += 1
@@ -693,7 +722,9 @@ def ti_implicit(toks, cut=1):                                   #@L 6
             e0 = t[3]
         lk = 2
         lend = xc == C_VAL or xc == C_UNK
-        lcall = dfn or iscall(x, xc, ode, w, q)
+        lcall = desolve(x, w, q) if ode and paren and xc == C_UNK else None
+        if dfn or lcall is None:
+            lcall = dfn or iscall(x, xc, ode, w, q)
         out.append((K_NAME, x, s0, e0, F_CALL if lcall and paren else 0))
     return out
 
@@ -810,6 +841,7 @@ def untok(toks, s=None):                                        #@L 7
     pt = ''                             # the previous token's text
     pk = -1
     run = 0                             # tokens written since the last blank
+    ode = 0                             # after desolve every letter takes primes (lex)
     p2 = None                           # (kind, text) of the token before the previous one
     p3 = None                           # ... and of the one before that
     if s is not None and toks and not s[:toks[0][2]].strip(' \t'):
@@ -841,13 +873,14 @@ def untok(toks, s=None):                                        #@L 7
                                                     pt[-1] != "'") or \
                     k == K_NUM and pk == K_NUM and '.' not in pt and 'E' not in pt or \
                     len(pt) == 1 and pt + x[0] in OP2 or \
-                    x == "'" and pk == K_NAME and pt.rstrip("'") == 'y' or \
+                    x == "'" and pk == K_NAME and (pt[0] == 'y' or ode) and len(pt.rstrip("'")) == 1 or \
                     k == K_NUM and x[0] in DIG and run >= 3 and pk == K_OP and \
                     (pt == '+' or pt == '-') and p2 == (K_NAME, 'E') and \
                     p3[0] == K_NUM and 'E' not in p3[1]:
                 out.append(' ')         # these would lex as one token (the last: 2E-3)
                 run = 0
         out.append(x)
+        ode = ode or k == K_NAME and ('desolve' in x or x == 'dsolve')
         run += 1
         p3 = p2
         p2 = (pk, pt)
