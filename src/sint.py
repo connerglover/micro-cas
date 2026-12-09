@@ -11,8 +11,6 @@ import run as R
 WAYS = (('int2', 'g_tabular', 'Integration by parts'), ('int2', 'g_trig', 'Trig identities'),
         ('int2b', 'g_rational', 'Partial fractions'), ('int3', 'g_radical', 'Radical formula'),
         ('int3', 'g_parts', 'Integration by parts'))
-RECIP = ((K.SEC, (K.NUM, 2, 0, 1)), (K.CSC, (K.NUM, 2, 0, 1)), (K.SEC, (K.NUM, -1, 0, 1)), (K.CSC, (K.NUM, -1, 0, 1)),
-         (K.COS, (K.NUM, -2, 0, 1)), (K.SIN, (K.NUM, -2, 0, 1)), (K.COS, (K.NUM, -1, 0, 1)), (K.SIN, (K.NUM, -1, 0, 1)))
 MAXSTEPS = 28
 MAXNODES = 560
 
@@ -50,14 +48,11 @@ def fresh(v, used):                                             #@L 4
     return K.sym('u')
 
 
-def g_plus(cv, x):                                              #@L 2
+def g_plus(x, c, v):                                            #@L 2
     """(c, v), or (-c, -v) when c is negative and the rational function v is shown with a minus of
     its own: -(-(5*x-3)/(x^2-2*x-3)) is one fraction."""
-    c, v = cv
-    if K.negfirst(c) and K.V[v] == K.V[x] and not K.V[c] and not R.MODS['normc'].kinds(v) & 2 and (
-            A.nev(A.subst(v, x, K.num(10 ** 6))) < 0):
-        cv = K.neg_(c), K.neg_(v)
-    yield cv
+    yield (K.neg_(c), K.neg_(v)) if K.negfirst(c) and K.V[v] == K.V[x] and not K.V[c] and not (
+        R.MODS['normc'].kinds(v) & 2) and A.nev(A.subst(v, x, K.num(10 ** 6))) < 0 else (c, v)
 
 
 def psub(out, work, used, v, x, w, u, du, q, F):                #@L 3
@@ -81,8 +76,8 @@ def is_basic(v, x):                                             #@L 3
         if len(t) == 4:
             b, p = t[2], t[3]
             return ((4 if p == K.MONE else 1) if b == x and K.free_of(p, x) else
-                    2 if K.free_of(b, x) and p == x or K.SIN <= K.N[b][0] <= K.COT and K.N[b][1] == x and (
-                        K.N[b][0], K.N[p]) in RECIP else
+                    2 if K.free_of(b, x) and p == x or K.N[b][0] in (K.SIN, K.COS, K.SEC, K.CSC) and K.N[b][1] == x and (
+                        p == K.MONE or p == (K.num(-2) if K.N[b][0] < K.SEC else K.TWO)) else
                     5 if p == K.MONE and b == K.add_([pw(x, K.TWO), K.ONE]) else
                     3 if K.N[p] == (K.NUM, -1, 0, 2) and b == K.add_([K.ONE, K.mul_(K.MONE, [(x, K.TWO)])]) else 0)
         if len(t) == 6 and t[3] == K.ONE and t[5] == K.ONE:
@@ -139,8 +134,7 @@ def g_apply(act, v, x, used, out, work):                        #@L 2
         return
     rad, w, u, du, qw, ex = act[1:]
     r = (yield R.scoped(R.need('int3').g_radical(v, x, 0))) if rad else (yield R.scoped(IN.g_int(qw, w, 1)))
-    if rad:
-        R.drop(('int3',))
+    if rad: R.drop(('int3',))
     if r is None or r[1] != K.ZERO:
         yield False
         return
@@ -155,15 +149,14 @@ def g_walk(args, ctx):                                          #@L 2
     if len(args) == 3 or K.N[x][0] != K.SYM:
         raise K.CasError(R.M_NOSTEPS)
     ctx[P.X_MV], IN, NO, M = x, R.need('int'), R.need('norm'), R.MODS
-    NB, DF = M['normb'], M['diff']
-    S, out, used, work = R.STEPS, [], [x], ['I', args[0], x, 0]
+    NB, DF, S, out, used, work = M['normb'], M['diff'], R.STEPS, [], [x], ['I', args[0], x, 0]
     if args[3:] and R.HIST[R.FORMINDEX][4] & 4: work = []       # F_APPROX: a numeric value (sintd.g_approx)
     while work and len(S) <= MAXSTEPS and K.NN < MAXNODES:
         q, x, f, tag = work.pop(), work.pop(), work.pop(), work.pop()
         if tag == 'B':
             add(out, 'Substitute back', call('integrate', (x, q)), (yield R.scoped(NB.g_polish(f, q, True))))
             continue
-        lhs, (c, v) = call('integrate', (f, x)), (yield g_plus(A.split_const(f, x), x))
+        lhs, (c, v) = call('integrate', (f, x)), (yield g_plus(x, *A.split_const(f, x)))
         t = K.N[v]
         if K.free_of(f, x):
             add(out, 'Integral of a constant', lhs, IN.scale(f, x))
@@ -175,9 +168,8 @@ def g_walk(args, ctx):                                          #@L 2
         if t[0] == K.ADD:
             ts, new = ([call('integrate', (t[1], x))], [t[1]]) if t[1] != K.ZERO else ([], [])
             for j in range(2, len(t), 2):
-                c, q = yield g_plus((t[j + 1], t[j]), x)
-                ts.append(K.mul_(c, [(call('integrate', (q, x)), K.ONE)]))
-                new.append(q)
+                c, q = yield g_plus(x, t[j + 1], t[j])
+                ts, new = ts + [K.mul_(c, [(call('integrate', (q, x)), K.ONE)])], new + [q]
             add(out, 'Sum rule', lhs, K.add_(ts))
             while new:
                 work += ['I', new.pop(), x, 0]

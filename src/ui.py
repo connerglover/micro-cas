@@ -751,8 +751,7 @@ def edins(op, t=''):                                           #@L 3
         if c < len(s) and s[c] == t:
             CUR = c + 1                     # step over its closer, hidden or visible
             return
-        o = -1
-        depth = 0
+        o, depth = -1, 0
         for j in range(c - 1, -1, -1):
             if s[j] in ')]}':
                 depth += 1

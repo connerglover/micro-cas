@@ -15,7 +15,7 @@ CAT = (
     ('Taylor Polynomial', 'taylor(', 'Polynomial at a point; order 5 if empty.', 'taylor(sin(x),x=0,7)', 'CS'),
     ('Sum', 'sum(', 'Sum over an index; oo gives an infinite sum.', 'sum(k^2,k,1,n)', 'S'),
     ('Riemann Sum', 'riemann(', 'Approximate area: left, right, mid or trap.', 'riemann(x^2,x,0,1,4,mid)', 'CS'),
-    ('Differential Equation Solver', 'desolve(', 'Solve an ODE, optionally with initial values.', "desolve([y''+y=0,y(0)=1,y'(0)=0],y)", 'D'),
+    ('Differential Equation Solver', 'desolve(', 'Solve dy/dt=... ; conditions such as y(0)=5 are optional.', "desolve([dy/dt=-2*y,y(0)=5],y)", 'D'),
     ('Polar Area', 'polararea(', 'Area swept by r(t) between two angles.', 'polararea(2*cos(t),t,0,pi)', 'C'),
     ('Parametric Area', 'paramarea(', "Signed area: the integral of y(t)*x'(t).", 'paramarea(t-sin(t),1-cos(t),t,0,2*pi)', 'C'),
     ('Arc Length', 'arclen(', 'Arc length of a graph or parametric curve.', 'arclen(x^(3/2),x,0,4)', 'C'),

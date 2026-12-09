@@ -68,7 +68,7 @@ MODULES = (
     ('limitb',    'CVLIMB',    'L',   150,       5),
     ('limitc',    'CVLIMC',    'L',   150,       5),
     ('integ',     'CVINT',     'L',   165,       6),   # + the strategy preconditions (fits)
-    ('itab',      'CVITAB',    'L',   2,         2),
+    ('itab',      'CVITAB',    'L',   2,         3),   # + 1/cos, 1/sin, 1/sec, 1/csc
     ('integ2',    'CVINT2',    'L',   150,       5),
     ('integ2b',   'CVINT2B',   'L',   134,       5),
     ('integ2c',   'CVINT2C',   'L',   45,        3),   # x^4+p*x^2+q over R
