@@ -159,7 +159,7 @@ def g_desolve(args, ctx):                                       #@L 2
     slope = None
     if conds and out is not None and len(constants) == 1:
         R.need('ode2')
-        slope, b = yield R.MODS['ode2c'].g_slope(conds[0], eq, f, x, y, yp)
+        slope, b = yield R.MODS['ode2c'].g_at(conds[0], eq, f, x, y, yp)
         if slope == K.ZERO:             # a start on an equilibrium: sin(y) at pi, sqrt(1-y^2) at 1
             b = K.rel_(K.EQ, y, b)
             if b not in out:

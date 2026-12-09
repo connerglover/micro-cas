@@ -20,7 +20,7 @@ def condition(cond, x, y):                                      #@L 3
     return order, lhs[2], ct[2]
 
 
-def g_slope(cond, eq, f, x, y, yp):                             #@L 2
+def g_at(cond, eq, f, x, y, yp):                                #@L 2
     # (y' at the first condition of f = 0, its value b): ZERO when y = b solves the equation, ONE
     # for a real number (a solution exists), I when the equation is not real there (sqrt(y) at
     # -1), else None

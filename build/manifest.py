@@ -88,7 +88,7 @@ MODULES = (
     ('odec',      'CVODEC',    'L',   134,       6),
     ('ode2',      'CVODE2',    'L',   200,       7),   # + g_solution, the parameter of a second condition
     ('ode2b',     'CVODE2B',   'L',   175,       7),   # explicit solutions
-    ('ode2c',     'CVODE2C',   'L',   150,       6),   # + g_slope, the start of the solution
+    ('ode2c',     'CVODE2C',   'L',   150,       6),   # + g_at, the start of the solution
     ('number',    'CVNUM',     'L',   140,       6),   # gcd ... arg (notes/EVERYDAY.md)
     ('numberb',   'CVNUMB',    'L',   130,       5),
     ('sdiff',     'CVSDIFF',   'L',   155,       6),   # step-by-step working (notes/STEPS.md)
