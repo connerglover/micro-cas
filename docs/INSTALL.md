@@ -81,8 +81,8 @@ The EVO format and archive behavior come from
 [WebTILP's EVO implementation](https://github.com/adriweb/tilibs) and the
 [EVO Python transfer implementation](https://github.com/Evo-Programming/evo_usb_py).
 
-**Tested on a calculator:** version 1.3.0 has not been run on a calculator yet. The last
-recorded runs on a physical TI-84 EVO used test builds of 1.2.0 (November 2026): five
+**Tested on a calculator:** version 1.3.0 passed a test of 20 inputs with their steps on a TI-84 EVO
+(2026-12-08, reported by the user). Before that, recorded runs on a physical TI-84 EVO used test builds of 1.2.0 (November 2026): five
 integrals with their steps back to back, and a session of 21 mixed calculus commands, ran
 without a memory error. The steps of `integrate(1/(x^4+1),x)` did not fit in memory; the
 answer did. The automatic tests of each release run the compiled files on a desktop build of the same

@@ -40,13 +40,13 @@ Three kinds of evidence, never interchangeable:
 - **Earlier hardware acceptance**: v1.0.0 (2026-10-22) and v1.0.3 (2026-11-05), both reported by
   the user without timings or transcripts.
 
-## Prepared, not published: 1.3.0
+## Released: 1.3.0
 
-Not tagged. The package is **37 packs and CAS: 38 files**; the new packs are CASIN2D, CASINQ, CASNUM,
+Tagged v1.3.0. The package is **37 packs and CAS: 38 files**; the new packs are CASIN2D, CASINQ, CASNUM,
 CASVEC, CASODE2, CASSTE, CASSTL and CASSTO. Release notes and the EVO test list: [RELEASE-1.3.0.md](notes/RELEASE-1.3.0.md). What changed, by part:
 [HISTORY.md](notes/HISTORY.md).
 
-- **Hardware evidence: none.** No EVO run of 1.3.0 is recorded.
+- **Hardware evidence:** Run on a TI-84 EVO by the user on 2026-12-08, installed with the browser installer from a local copy of the release site: 20 inputs in three sessions passed (desolve with one and two conditions, logistic equations, integrals, inequalities, `|`, vectors, a mixed partial, a long session), each with its steps where offered. Reported as pass or fail, without timings or photos. A mixed partial is easiest to type as two nested derivative templates.
 - **Package**: `microcas-calculator.zip`, 190,388 B, SHA-256
   `6e88a646196e44b10aeb1fbbdc5dd41c420f05c1babf5241df19abcea0990b30`; 271,191 B as 38 transfer objects,
   267,178 B of bytecode and launcher source. Built twice from clean clones with the same bytes.

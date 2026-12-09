@@ -1,7 +1,6 @@
 # MicroCAS 1.3.0
 
-**State:** prepared, not published. 1.3.0 has host and native evidence
-([STATUS.md](../STATUS.md)). It has **not** been run on a calculator: the test list below is open.
+**State:** released as v1.3.0. Host, native and hardware evidence: [STATUS.md](../STATUS.md). Run on a TI-84 EVO by the user on 2026-12-08, installed with the browser installer from a local copy of the release site: 20 inputs in three sessions passed (desolve with one and two conditions, logistic equations, integrals, inequalities, `|`, vectors, a mixed partial, a long session), each with its steps where offered. Reported as pass or fail, without timings or photos. A mixed partial is easiest to type as two nested derivative templates.
 
 ## Release notes
 
