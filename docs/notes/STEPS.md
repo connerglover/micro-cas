@@ -25,7 +25,7 @@ MicroCAS follows that shape. CalcPlex publishes no source; its page describes th
    imports a steps pack.
 2. **A steps job.** `run.go(('steps', i))` parses history entry `i` again through the usual
    input pipeline, in the entry's own angle mode. `run.start` replaces the entry's last command
-   (`diff`, `integrate`, `solve`, `limit`, and the macros that expand to them) with the
+   (`diff`, `integrate`, `solve`, `limit`, `desolve`, and the macros that expand to them) with the
    registry entry `'?'`, which it writes for the job and `go` removes again: `'?'` cannot be
    typed. `g_eval` therefore evaluates the arguments exactly as before and hands them to that
    command's walk, `g_walk`. An entry that used `ans()`, a definition or a `purge` is refused:
@@ -53,12 +53,13 @@ MicroCAS follows that shape. CalcPlex publishes no source; its page describes th
    the antiderivative's steps and the answer line only.
 5. **The session is untouched**: no history entry, no Ans, no store. `finish` returns at once
    for a steps job and empties `STEPS` on any failure.
-6. **Seven small packs**, each a loader family of its own: CASSTD (`sdiff`, and the classroom
+6. **Eight small packs**, each a loader family of its own: CASSTD (`sdiff`, and the classroom
    commands of `tangent`, T2.md), CASSTI (`sint`, the
    integral walk driver), CASSTB (`sintb`: integration by parts, resident polynomial division and
    quadratic rationals), CASSTC (`sintc`: trig identities/reductions, `sec^3`/`csc^3` cyclic IBP,
    radicals/trig-sub, hyperbolics and half-angle sub), CASSTF (`sintd`: the fundamental theorem of a
-   definite integral, loaded once after the walk), CASSTA (`salg`: equations and limits) and
+   definite integral, loaded once after the walk), CASSTA (`salg`: equations and limits), CASSTO
+   (`sode`, `sodec`, `sodeb`: first-order differential equations) and
    the screen CASSTV (`stepview`). `sint` checks cheap preconditions (`fits`) before loading
    `sintb` or `sintc` and drops each immediately when done; neither `sintb` nor `sintc` calls
    `g_int`/`g_radical` while live (`sintc` defers heavy checks to `sint.g_apply` after
@@ -153,6 +154,7 @@ gate's 8).
 | `integrate` | `sint`, `sintb`, `sintc` | Proof-style decomposition: Integral of a constant, Constant multiple, Sum rule, Power rule, Known integral (bare elementary forms only), Linear substitution (`u=a*x+b, diff(u,x)=a`), u-Substitution (`u=g(x), diff(u,x)=g'(x)` with fresh nested variables `u, w, t, s, p, q, r, z`), Integration by parts (`Choose parts`, `Differentiate and integrate`, `Integration by parts` `u*v - int(v*du)` recursing into the remainder; cyclic IBP for `e^(ax+b)*sin/cos(cx+d)` and `sec^3`/`csc^3` with `Substitute into first` / `Substitute identity`, `Collect the integral`, `Solve for the integral`), `Polynomial division` (resident via `poly.pdivrem`), Rational quadratics (`Split the numerator`, `Complete the square`, `Reduction formula`), Trig identities (`tan/cot/tanh` rewrite, `Power-reduction`, `Product-to-sum`, `Pythagorean identity`, `Reduction formula`), Radicals (linear radical sub, quadratic complete-the-square shift, `Trig substitution` `x=r*sin/tan/sec(u)`), `Write as exponentials`, `Half-angle substitution` `u=tan(arg/2)` + rewrite + solve in `u`, `Set up partial fractions` (unknowns `A`, `B`, ... over each linear power, `A*x+B` over each quadratic one; `sintd.pfrac`), `Solve for the coefficients`, `Partial fractions` (then its terms one by one), `integ3c` changes of variable, `Expand`; then `Answer` (`+C`) or `Evaluate at the bounds` |
 | `solve` | `salg` | Move all terms to one side, Multiply by the denominator, Isolate the variable term / Divide both sides, Rational root test / Divide by the factor (degree 3 or more), Factor / A factor is zero, Standard form / Read off a, b, c / Quadratic formula / Discriminant / With these numbers / And with the other sign |
 | `limit` | `salg` | Direct substitution, Factor / Cancel the common factor (0/0 of two polynomials, before L'Hopital), L'Hopital's rule (0/0 and oo/oo, at most three times) |
+| `desolve` | `sode`, `sodec`, `sodeb` | Solve for the derivative, Factor the right side, Separate variables, Set up partial fractions / Solve for the coefficients / Partial fractions / Combine the logarithms (two linear factors: logistic), Integrate both sides, Use the initial condition, Solve for C, Put C back in, Isolate the logarithm, Exponentiate, Sign from the condition, Multiply by the denominator, Isolate the y term, Square root, Solve for y; a second condition: Use the other condition, Isolate the exponential, Take logarithms, Solve for k, Put k back in; not separable but linear: Standard form, Integrating factor, Multiply by the factor, Integrate both sides, ..., Divide by the factor |
 
 The integral walk mirrors `integ.g_int` and calls the same strategies in the same order, so a
 line appears only for a primitive the engine found and checked (`integ.g_check`). A limit chain
@@ -165,6 +167,31 @@ No steps (the status row reads `No steps; the answer is OK`): integrals with no 
 primitive, floor/ceil integrands, systems, inequalities, non-polynomial equations, polynomial
 equations of degree 3 or more that do not factor, limits that need series or one-sided
 analysis, approximate answers, and every other command.
+
+## Differential equations (`sode.py`)
+
+- **The walk does not run the solver** (CASODE) and does not read its method: it takes the equation as typed,
+  separates it whenever it separates (also when it is linear, as classes do), and uses `g_int` for the two
+  integrals. Each line follows from the one before. The last step is the entry's answer; its text is only read
+  for three facts: whether it is `y=...`, whether it lists further solutions, and the independent variable
+  when none was given (`x`, or `t` when the answer has `t` and no `x`). With an answer that is not explicit the
+  walk adds its own `Solve for y` line where it can.
+- **Signs.** `abs(u)` loses its bars with the sign that u has at the condition; u keeps it, since a solution
+  cannot cross a zero of the right side. `abs(x)` from `ln(abs(x))` is handled the same way. A condition on an
+  equilibrium has two lines (the rate is 0 there), and only for a polynomial in y, where the solution is unique.
+- **A second condition** gives the value of the only letter left, when the equation is linear in it after
+  logarithms; both conditions must lie on one branch. Otherwise there are no steps.
+- **Lines as written by hand.** The constructors turn `1/(600-y)` into `-1/(y-600)`, `ln(400)` into `2*ln(20)` and
+  `2*0+C` into `C`. Those parts are symbols whose name is the wanted text, so the node table stays
+  canonical. They occur in displayed lines only, never in a node that is computed with.
+- C is the constant of the working, C1 the solver's in a general answer (they may differ by a factor), D the constant
+  factor `+-e^C`.
+- The loader keys are names that exist anyway (`desolve`, `join`, `split`), and no string constant is short: the
+  pack costs one interned name, its own. A decimal in the equation is worked as a fraction.
+- No steps: second order (no hint either), Bernoulli, exact and homogeneous equations, integrals without an elementary
+  form, an unevaluated answer.
+- `tests/test_odesteps.py` gives each line the true solution, which SymPy checks, and compares both sides. The
+  native suite `ui_ode` (a gate at 173,360) opens the steps of five equations with other commands between them.
 
 ## Keys
 

@@ -117,7 +117,7 @@ DEV = {'cat': 'catalog',
  'sintb': 'sintb',
  'sintc': 'sintc',
  'sintd': 'sintd',
- 'sode': 'sode', 'sodeb': 'sodeb', 'sodec': 'sodec',
+ 'desolve': 'sode', 'join': 'sodeb', 'split': 'sodec',   # keys that are names already
  'stepv': 'stepview',
  'tangent': 'tangent',
  'sum': 'sums',
@@ -133,7 +133,7 @@ PARTS = {'def': ('def', 'defb', 'defc', 'defd'),
  'ode': ('ode', 'odeb', 'odec', 'oded'),
  'real': ('real', 'imag'),
  'sdiff': ('sdiff', 'tangent'),
- 'sode': ('sode', 'sodeb', 'sodec'),
+ 'desolve': ('desolve', 'join', 'split'),
  'solve': ('solve', 'solveb', 'solvec', 'solved', 'solvee'),
  'sum': ('sum', 'sumb', 'sumc')}
 FAMILY = {'cat': 'menu',
@@ -163,7 +163,7 @@ FAMILY = {'cat': 'menu',
  'rulesb': 'norm',
  'ser': 'lim',
  'serb': 'lim',
- 'sodeb': 'sode', 'sodec': 'sode',
+ 'join': 'desolve', 'split': 'desolve',
  'solveb': 'solve',
  'solvec': 'solve',
  'solved': 'solve',
@@ -195,7 +195,7 @@ CLOSURE = {'catb': ('catb',),
  'sintb': ('sintb',),
  'sintc': ('sintc',),
  'sintd': ('sintd',),
- 'sode': ('sode',),
+ 'desolve': ('desolve',),
  'stepv': ('stepv',),
  'sum': ('norm', 'sum')}
 COST = {}           # part key -> steady bytes; LINES: part key -> lines (the bundler's numbers)
@@ -704,7 +704,7 @@ def start(job):                                                 #@L 2
                 FLAGS |= F_STEPS
                 if job[0] != 'eval':     # the last command gives way to its walk: '?' cannot
                     STEPS.append(f)      # be typed, and g_eval hands it the evaluated arguments
-                    CMDS['?'] = ({'diff': 'sdiff', 'integrate': 'sint', 'desolve': 'sode'}.get(f, 'salg'), 'g_walk',
+                    CMDS['?'] = ({'diff': 'sdiff', 'integrate': 'sint', 'desolve': f}.get(f, 'salg'), 'g_walk',
                                  1, 7, P.F_NOAUTO, ())
                     code[i] = ('F', '?') + tuple(code[i][2:])
         if job[0] != 'eval' and not STEPS:

@@ -225,7 +225,7 @@ def test_the_skydiver_reads_as_the_class_writes_it():
         ('Integrate both sides', 'ln(abs(y+17))=C-2*x'),
         ('Use the initial condition', 'ln(abs((-47)+17))=C-2*0'),
         ('Solve for C', 'C=ln(30)'),
-        ('Put C back', 'ln(abs(y+17))=ln(30)-2*x'),
+        ('Put C back in', 'ln(abs(y+17))=ln(30)-2*x'),
         ('Exponentiate', 'abs(y+17)=30*e^(-2*x)'),
         ('Sign from the condition: -', 'y+17=-30*e^(-2*x)'),
         ('Solve for y', 'y=-30*e^(-2*x)-17')]
@@ -250,7 +250,7 @@ def test_a_second_condition_finds_the_letter():
         ('Isolate the exponential', 'e^(-2*k)=1/4'),
         ('Take logarithms', '-2*k=ln(1/4)'),
         ('Solve for k', 'k=-ln(1/4)/2'),
-        ('Put k back', 'y=600-400*2^(-x)')]
+        ('Put k back in', 'y=600-400*2^(-x)')]
 
 
 def test_a_constant_solution():

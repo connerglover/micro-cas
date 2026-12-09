@@ -143,7 +143,8 @@ def g_walk(args, ctx):                                          #@L 2
         w = ''
         for ch in s:
             w += ch if ch.isalpha() else ' '
-        x = K.sym('t' if ' t ' in ' ' + w + ' ' and ' x ' not in ' ' + w + ' ' else 'x')
+        w = w.split()
+        x = K.sym('t' if 't' in w and 'x' not in w else 'x')
     ctx[P.X_MV] = x
     cs = []
     for n in conds:
@@ -165,7 +166,7 @@ def g_walk(args, ctx):                                          #@L 2
     n = K.N[y][1] + '='                         # 1: an explicit answer; -1: more than one
     n = -1 if ',' + n in s else 1 if s.startswith(n) else 0
     R.need('int')
-    t = yield R.MODS['sodec'].g_first(g, x, y, yp, cs, out, n)
+    t = yield R.MODS['split'].g_first(g, x, y, yp, cs, out, n)
     if t is None:
         stop()
     add(out, t, K.UNDEF, K.UNDEF)

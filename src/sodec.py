@@ -9,7 +9,7 @@ import run as R
 def whole(h, y):                                                #@L 3
     """(c, h', factored) with h=c*h': a polynomial of degree 1 or 2 with rational numbers gets
     whole ones, and with two rational roots it becomes two factors."""
-    SQ = R.MODS['sode']
+    SQ = R.MODS['desolve']
     q = A.quadratic(h, y)
     m, d = 0, 1
     for c in q or ():
@@ -41,7 +41,7 @@ def whole(h, y):                                                #@L 3
 def g_split(g, x, y):                                           #@L 2
     """g as (c, h, factored): c free of y, h free of x; 0 when g does not separate. A
     product stays as it was typed."""
-    NO, SQ = R.MODS['norm'], R.MODS['sode']
+    NO, SQ = R.MODS['norm'], R.MODS['desolve']
     c, h = A.split_const(g, y)
     lone = K.N[h][0] == K.ADD
     free = K.free_of(h, x)
@@ -77,7 +77,7 @@ def factors(h, y):                                              #@L 3
 
 def g_first(g, x, y, yp, conds, out, ex):                       #@L 2
     """y'=g. Yields the title of the answer step."""
-    NO, SQ = R.MODS['norm'], R.MODS['sode']
+    NO, SQ = R.MODS['norm'], R.MODS['desolve']
     C = K.sym('C')
     a, b = conds[:2] if conds else (None, None)
     s = yield g_split(g, x, y)
@@ -101,7 +101,7 @@ def g_first(g, x, y, yp, conds, out, ex):                       #@L 2
             K.add_([A.subst(G, x, SQ.typed(a)), C]))
         c = NO.normal(A.subst(SQ.sub(u, G), (x, y), (a, b)))
         SQ.add(out, 'Solve for C', C, c)
-        SQ.add(out, 'Put C back', u, K.add_([G, c]))
+        SQ.add(out, 'Put C back in', u, K.add_([G, c]))
         yield 'Divide by the factor'
         return
     c, h, f = s
@@ -152,7 +152,7 @@ def g_first(g, x, y, yp, conds, out, ex):                       #@L 2
         SQ.add(out, 'Separate variables', SQ.call('integrate', (i, y)), SQ.call('integrate', (c, x)))
     G = yield SQ.g_prim(c, x)
     # the left side F: k*ln(abs(u)) for a linear h or two linear factors, a power, or any other
-    u = k = U1 = None
+    u = k = V = None
     if w:
         t = NO.normal(SQ.sub(SQ.mul(a1, b2), SQ.mul(a2, b1)))
         if t == K.ZERO:
@@ -166,12 +166,12 @@ def g_first(g, x, y, yp, conds, out, ex):                       #@L 2
         SQ.add(out, 'Partial fractions', i, K.add_([SQ.mul(a0, P1, K.MONE), SQ.mul(b0, Q1, K.MONE)]))
         SQ.add(out, 'Integrate both sides', SQ.sub(SQ.left(k, SQ.show(p, y, y, 0) or p), SQ.left(k, SQ.show(q, y, y, 0) or q)),
             K.add_([G, C]))
-        u, U1 = SQ.mul(p, q, K.MONE), SQ.mul(P1, Q1, K.MONE)
+        u, V = SQ.mul(p, q, K.MONE), SQ.mul(P1, Q1, K.MONE)
     elif n is not None and n[0] != K.ZERO:
         u, k = h, SQ.mul(K.ONE, n[0], K.MONE)
-        U1 = SQ.show(h, y, y, 0) or h
-    if u:                                       # U1: u as it is shown
-        F = SQ.left(k, U1)
+        V = SQ.show(h, y, y, 0) or h
+    if u:                                       # V: u as it is shown
+        F = SQ.left(k, V)
     else:
         F = y if h == K.ONE else (yield SQ.g_prim(i, y))
         k, u = A.split_const(F, y)
@@ -179,17 +179,17 @@ def g_first(g, x, y, yp, conds, out, ex):                       #@L 2
         u = None
         if t[0] == K.LN:
             t = t[1]
-            U1 = u = K.N[t][1] if K.N[t][0] == K.ABS else t
+            V = u = K.N[t][1] if K.N[t][0] == K.ABS else t
     SQ.add(out, 'Combine the logarithms' if w else 'Integrate both sides', F, K.add_([G, C]))
     if not conds:
         if u:
             G = SQ.times(G, SQ.mul(K.ONE, k, K.MONE))
-            SQ.add(out, 'Exponentiate', K.fn_(K.ABS, U1), SQ.mul(
+            SQ.add(out, 'Exponentiate', K.fn_(K.ABS, V), SQ.mul(
                 K.mul_(K.ONE, [(K.E, SQ.mul(C, k, K.MONE))]), SQ.expo(G, 1)))
             if u != y:
-                SQ.add(out, 'Write D for the constant', U1 if w else u, SQ.mul(K.sym('D'), SQ.expo(G, 0)))
+                SQ.add(out, 'Write D for the constant', V if w else u, SQ.mul(K.sym('D'), SQ.expo(G, 0)))
         if ex < 0:
             SQ.add(out, 'Constant solutions', h, K.ZERO)
         yield 'Answer, C1: any constant'
         return
-    yield (yield R.MODS['sodeb'].g_end(x, y, conds, out, ex, g, h, F, G, k, u, U1, w and (p, q, a1, b1, a2, b2)))
+    yield (yield R.MODS['join'].g_end(x, y, conds, out, ex, g, h, F, G, k, u, V, w and (p, q, a1, b1, a2, b2)))

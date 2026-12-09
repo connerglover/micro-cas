@@ -116,6 +116,7 @@ KEYS = {
     'def': 'defint', 'defb': 'defintb', 'defc': 'defintc', 'defd': 'defintd', 'sum': 'sums', 'sumb': 'sumsb', 'sumc': 'sumsc',
     'form': 'forms', 'cat': 'catalog', 'catb': 'catalogb',
     'stepv': 'stepview', 'range': 'ineqb', 'real': 'number', 'imag': 'numberb',
+    'desolve': 'sode', 'join': 'sodeb', 'split': 'sodec',
 }
 
 # Families of parts (runtime keys; DESIGN 4.3, 15.1, docs/notes/FASTBOOT.md). need() loads and
@@ -136,7 +137,7 @@ PARTS = {
     'ode': ('ode', 'odeb', 'odec', 'oded'),
     'real': ('real', 'imag'),       # keys that are names already (notes/EVERYDAY.md)
     'sdiff': ('sdiff', 'tangent'),      # the classroom commands need no pack of their own
-    'sode': ('sode', 'sodeb', 'sodec'),
+    'desolve': ('desolve', 'join', 'split'),    # keys that are names already
     'menu': ('menu', 'menub', 'cat'),
 }
 

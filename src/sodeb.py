@@ -6,10 +6,10 @@ import alg as A
 import run as R
 
 
-def g_end(x, y, conds, out, ex, g, h, F, G, k, u, U1, w):       #@L 2
-    """After F(y)=G(x)+C: F is k*ln(abs(u)), shown as U1, when u is not None; w: (p, q, a1, b1,
+def g_end(x, y, conds, out, ex, g, h, F, G, k, u, V, w):       #@L 2
+    """After F(y)=G(x)+C: F is k*ln(abs(u)), shown as V, when u is not None; w: (p, q, a1, b1,
     a2, b2) of u=p/q with p=a1*y+b1 and q=a2*y+b2. Yields the title of the answer step."""
-    NO, SQ = R.MODS['norm'], R.MODS['sode']
+    NO, SQ = R.MODS['norm'], R.MODS['desolve']
     C = K.sym('C')
     a, b = conds[:2]
     if w:
@@ -31,9 +31,9 @@ def g_end(x, y, conds, out, ex, g, h, F, G, k, u, U1, w):       #@L 2
     c = SQ.sub(c, A.subst(G, x, a))
     SQ.add(out, 'Solve for C', C, c)
     if h == K.ONE and len(conds) < 3:
-        yield 'Put C back'
+        yield 'Put C back in'
         return
-    SQ.add(out, 'Put C back', F, K.add_([G, c]))
+    SQ.add(out, 'Put C back in', F, K.add_([G, c]))
     ki = SQ.mul(K.ONE, k, K.MONE)
     name = K.N[y][1]
     j = None                                    # the letter that a second condition fixes
@@ -51,13 +51,13 @@ def g_end(x, y, conds, out, ex, g, h, F, G, k, u, U1, w):       #@L 2
     if not u:
         v = A.split_const(F, y)[1]
         if v != F:
-            SQ.add(out, 'Isolate the ' + name + ' term', v, SQ.times(K.add_([G, c]), ki))
+            SQ.add(out, 'Isolate the %s term' % name, v, SQ.times(K.add_([G, c]), ki))
         t = K.N[v]
-        v = 'Solve for ' + name if ex > 0 else 'Answer'
+        v = 'Solve for %s' % name if ex > 0 else 'Answer'
         if ex > 0 and t[0] == K.MUL and len(t) == 4 and t[2] == y and t[3] == K.TWO:
             i = yield SQ.g_sign(b)
             if i:
-                v = 'Square root, ' + name + '<>'[i > 0] + '0'
+                v = ('Square root, %s>0' if i > 0 else 'Square root, %s<0') % name
         if j:
             c = A.subst(K.add_([G, c]), x, conds[2])
             F = A.subst(F, y, conds[3])
@@ -65,11 +65,11 @@ def g_end(x, y, conds, out, ex, g, h, F, G, k, u, U1, w):       #@L 2
             F = SQ.sub(F, c)
     else:
         if k != K.ONE:
-            SQ.add(out, 'Isolate the logarithm', SQ.left(K.ONE, U1),
+            SQ.add(out, 'Isolate the logarithm', SQ.left(K.ONE, V),
                 SQ.times(K.add_([G, c]), ki))
         G = SQ.times(G, ki)
         v = SQ.expo(G, 1)
-        SQ.add(out, 'Exponentiate', K.fn_(K.ABS, U1),
+        SQ.add(out, 'Exponentiate', K.fn_(K.ABS, V),
             SQ.mul(SQ.mul(K.fn_(K.ABS, e), A.subst(v, x, a), K.MONE), v))
         t = SQ.expo(G, 0)
         i = ('Sign from the condition: ' + '+-'[i < 0] if i and t == v else
@@ -78,7 +78,7 @@ def g_end(x, y, conds, out, ex, g, h, F, G, k, u, U1, w):       #@L 2
         if u == y and not j and ex > 0:
             yield i
             return
-        SQ.add(out, i, U1 if w else u, v)
+        SQ.add(out, i, V if w else u, v)
         if w:
             SQ.add(out, 'Multiply by the denominator', p, SQ.times(q, v))
             i = SQ.mul(K.ONE, v, K.MONE)           # (b2-b1/v)/(a1/v-a2), without the fractions
@@ -92,7 +92,7 @@ def g_end(x, y, conds, out, ex, g, h, F, G, k, u, U1, w):       #@L 2
         else:
             v = None
         if v and u != y and (j or ex < 1):
-            SQ.add(out, 'Solve for ' + name, y, v)
+            SQ.add(out, 'Solve for %s' % name, y, v)
         if j:
             if not v:
                 SQ.stop()
@@ -106,12 +106,12 @@ def g_end(x, y, conds, out, ex, g, h, F, G, k, u, U1, w):       #@L 2
             v = SQ.ln(v)
             SQ.add(out, 'Take logarithms', F, v)
             F = K.add_([F, K.neg_(v)])
-        v = 'Solve for ' + name if ex > 0 else 'Answer'
+        v = 'Solve for %s' % name if ex > 0 else 'Answer'
     if j:
         n = A.linear(NO.normal(F), j)
         if n is None or n[0] == K.ZERO:
             SQ.stop()
         name = K.N[j][1]
-        SQ.add(out, 'Solve for ' + name, j, K.neg_(SQ.mul(n[1], n[0], K.MONE)))
-        v = 'Put ' + name + ' back'
+        SQ.add(out, 'Solve for %s' % name, j, K.neg_(SQ.mul(n[1], n[0], K.MONE)))
+        v = 'Put %s back in' % name
     yield v
