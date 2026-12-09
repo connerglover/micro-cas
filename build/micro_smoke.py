@@ -330,6 +330,19 @@ SESSION_CASES = (
     ('2+3', '5', 0),
 )
 
+# Differential equations with their steps (docs/notes/STEPS.md), another command between them. An
+# answer of None is not compared: its form belongs to the solver's own tests.
+ODE_CASES = (
+    ("desolve([y'=-2(y+17),y(0)=-47],y)", 'y=-30*e^(-2*x)-17', 8),
+    ('diff(x^2*sin(x),x)', 'x^2*cos(x)+2*x*sin(x)', 4),
+    ("desolve([y'=y/5*(1-y/100),y(0)=3],y)", None, 13),
+    ("desolve([y'=2y-4x,y(0)=-1],y)", 'y=2*x-2*e^(2*x)+1', 8),
+    ('integrate(x*e^x,x)', 'x*e^x-e^x', 5),
+    ("desolve([y'=k(600-y),y(0)=200],y)", 'y=600-400*e^(-k*x)', 9),
+    ("desolve([y'=x/y,y(0)=-3],y)", None, 7),
+    ('2+3', '5', 0),
+)
+
 
 def steps_ui(names, cases=STEPS_CASES, marker='UI STEPS'):
     """Type each case's command, open its steps and record len(R.STEPS) on the screen."""
@@ -368,7 +381,7 @@ history=getattr(CAS.R,{hist})
 expected={expected}
 assert len(history)==len(expected),history
 for row,want in zip(history,expected):
- assert row[2]=='ans' and row[1]==want,row
+ assert row[2]=='ans' and want in (None,row[1]),row
 least={least}
 assert len(SEEN)==len(least),SEEN
 for got,want in zip(SEEN,least):
@@ -564,6 +577,7 @@ def prepare(dist, output, archive=None):
         'ui_edit.py': edit_ui(names),
         'ui_steps.py': steps_ui(names),
         'ui_steps_session.py': steps_ui(names, SESSION_CASES, 'UI STEPS SESSION'),
+        'ui_ode.py': steps_ui(names, ODE_CASES, 'UI ODE'),
         'ui_long.py': long_ui(names),
         'ui_new.py': long_ui(names, NEW_CASES, 'UI NEW'),
         'ui_restart.py': restart_ui(names),
@@ -618,7 +632,7 @@ def main(argv=None):
     parser.add_argument('--heap', type=int, default=512000,
                         help='native MicroPython heap bytes (default 512000 = 500 KiB)')
     parser.add_argument('--suite', choices=('all', 'ui', 'ui_calculus', 'ui_definite', 'ui_edit', 'ui_steps',
-                                                'ui_steps_session', 'ui_long', 'ui_new', 'ui_restart', 'names',
+                                                'ui_steps_session', 'ui_ode', 'ui_long', 'ui_new', 'ui_restart', 'names',
                                                 'probe', 'startup'),
                         default='all')
     args = parser.parse_args(argv)

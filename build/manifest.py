@@ -35,7 +35,7 @@ MODULES = (
     ('alg',       'CVALG',     'R',   885,       20),   # + given, the substitution checks (CASAX)
     ('parse',     'CVPARSE',   'R',   1425,       39),   # + desolve, bars and putin, the substitutions (CASIN)
     ('printer',   'CVPRINT',   'R',   905,       22),   # + series in powers of x-a (T1.7.md)
-    ('run',       'CVRUN',     'R',   745,       27),   # + the names of other systems in start (CASIN), the loader rows of the new packs, memory-failure recovery (sweep), the steps job, the collection limit
+    ('run',       'CVRUN',     'R',   745,       28),   # + the names of other systems in start (CASIN), the loader rows of the new packs, memory-failure recovery (sweep), the steps job, the collection limit
     ('draw',      'CVDRAW',    'R',   1075,      28),   # + the MathPrint layout (MATHPRINT.md 5)
     ('ui',        'CVUI',      'R',   1446,      39),   # + the MathPrint editor and screen (MATHPRINT.md 2-7), the soft restart
     # lazy (L) and lazy UI (U) modules and parts, DESIGN 4.1 and 4.3
@@ -97,6 +97,9 @@ MODULES = (
     ('sintb',     'CVSINTB',   'L',   200,       10),
     ('sintc',     'CVSINTC',   'L',   200,       10),
     ('sintd',     'CVSINTD',   'L',   80,        3),   # F(b)-F(a); partial-fraction unknowns
+    ('sode',      'CVSODE',    'L',   200,       9),   # differential equations
+    ('sodeb',     'CVSODEB',   'L',   130,       7),
+    ('sodec',     'CVSODEC',   'L',   190,       8),
     ('salg',      'CVSALG',    'L',   190,       7),
     ('stepview',  'CVSVIEW',   'U',   120,       4),   # the steps screen
     ('menu',      'CVMENU',    'U',   170,       7),
@@ -115,6 +118,7 @@ KEYS = {
     'def': 'defint', 'defb': 'defintb', 'defc': 'defintc', 'defd': 'defintd', 'sum': 'sums', 'sumb': 'sumsb', 'sumc': 'sumsc',
     'form': 'forms', 'cat': 'catalog', 'catb': 'catalogb',
     'stepv': 'stepview', 'range': 'ineqb', 'real': 'number', 'imag': 'numberb',
+    'desolve': 'sode', 'join': 'sodeb', 'split': 'sodec',
 }
 
 # Families of parts (runtime keys; DESIGN 4.3, 15.1, docs/notes/FASTBOOT.md). need() loads and
@@ -136,6 +140,7 @@ PARTS = {
     'ode2': ('ode2', 'ode2b', 'ode2c'),     # after the integration: conditions, the explicit form
     'real': ('real', 'imag'),       # keys that are names already (notes/EVERYDAY.md)
     'sdiff': ('sdiff', 'tangent'),      # the classroom commands need no pack of their own
+    'desolve': ('desolve', 'join', 'split'),    # keys that are names already
     'menu': ('menu', 'menub', 'cat'),
 }
 
@@ -226,6 +231,7 @@ PACKS = (
     ('CASSTC', ('sintc',), 'family'),
     ('CASSTF', ('sintd',), 'family'),
     ('CASSTA', ('salg',), 'family'),
+    ('CASSTO', ('sode', 'sodeb', 'sodec'), 'family'),
     ('CASSTV', ('stepview',), 'family'),
 )
 PACKMAX = 60000
