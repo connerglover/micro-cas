@@ -70,7 +70,7 @@ KEYS = {
     'int2': 'integ2', 'int2b': 'integ2b', 'int2c': 'integ2c', 'int2d': 'integ2d', 'int3': 'integ3', 'int3b': 'integ3b', 'int3c': 'integ3c',
     'def': 'defint', 'defb': 'defintb', 'defc': 'defintc', 'defd': 'defintd', 'sum': 'sums', 'sumb': 'sumsb', 'sumc': 'sumsc',
     'form': 'forms', 'cat': 'catalog', 'catb': 'catalogb',
-    'stepv': 'stepview', 'range': 'ineqb', 'real': 'number', 'imag': 'numberb',
+    'stepv': 'stepview', 'range': 'ineqb', 'real': 'number', 'imag': 'numberb', 'exp': 'sexp', 'inf': 'slim',
     'desolve': 'sode', 'join': 'sodeb', 'split': 'sodec',
 }
 

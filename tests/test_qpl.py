@@ -542,7 +542,7 @@ def test_a_picked_riemann_sum_runs_from_the_keys():
 def test_an_approximate_answer_says_so():
     s = KS.run('integrate(floor(x),x,0,5/2{enter}')
     top = s.screen.splitlines()[0]
-    assert 'Approximation, not exact' in s.screen and top.endswith(' approx')
+    assert 'Approximation  ENTER: steps' in s.screen and top.endswith(' approx')
     assert s.mods['run'].HIST[-1][1] == '2.0'
 
 

@@ -52,10 +52,10 @@ MODULES = (
     ('factorb',   'CVFACTB',   'L',   141,       3),
     ('factorc',   'CVFACTC',   'L',   139,       3),
     ('factord',   'CVFACTD',   'L',   148,       4),
-    ('solve',     'CVSOLVE',   'L',   152,       5),
-    ('solveb',    'CVSOLVEB',  'L',   190,       6),   # + several logarithms or angles (integ2d.combine), Sturm's count
+    ('solve',     'CVSOLVE',   'L',   158,       5),   # + one logarithm in an answer (solvee.onelog)
+    ('solveb',    'CVSOLVEB',  'L',   200,       6),   # + several logarithms or angles (integ2d.combine), Sturm's count
     ('solved',    'CVSOLVED',  'L',   173,       5),   # + the wide numeric search (nsolve far)
-    ('solvee',    'CVSOLVEE',  'L',   145,       6),
+    ('solvee',    'CVSOLVEE',  'L',   176,       7),   # + onelog
     ('solvec',    'CVSOLVEC',  'L',   150,       5),
     ('ineq',      'CVINEQ',    'L',   175,       5),   # inequalities
     ('ineqb',     'CVINEQB',   'L',   110,       4),   # + the typed domain
@@ -93,14 +93,16 @@ MODULES = (
     ('numberb',   'CVNUMB',    'L',   130,       5),
     ('sdiff',     'CVSDIFF',   'L',   155,       6),   # step-by-step working (notes/STEPS.md)
     ('tangent',   'CVTAN',     'L',   195,       7),   # tangent, csquare, quo, rem (notes/T2.md)
-    ('sint',      'CVSINT',    'L',   200,       9),
+    ('sint',      'CVSINT',    'L',   200,       10),   # + a numeric value (one test)
     ('sintb',     'CVSINTB',   'L',   200,       10),
     ('sintc',     'CVSINTC',   'L',   200,       10),
-    ('sintd',     'CVSINTD',   'L',   80,        3),   # F(b)-F(a); partial-fraction unknowns
+    ('sintd',     'CVSINTD',   'L',   130,       5),   # F(b)-F(a); partial-fraction unknowns; changed bounds, a numeric value
+    ('salg',      'CVSALG',    'L',   190,       7),   # + decimal input
+    ('sexp',      'CVSEXP',    'L',   150,       6),   # equations with exponentials and logarithms
+    ('slim',      'CVSLIM',    'L',   190,       8),   # limits
     ('sode',      'CVSODE',    'L',   200,       9),   # differential equations
     ('sodeb',     'CVSODEB',   'L',   130,       7),
     ('sodec',     'CVSODEC',   'L',   190,       8),
-    ('salg',      'CVSALG',    'L',   190,       7),
     ('stepview',  'CVSVIEW',   'U',   120,       4),   # the steps screen
     ('menu',      'CVMENU',    'U',   170,       7),
     ('menub',     'CVMENUB',   'U',   80,        3),
@@ -117,7 +119,7 @@ KEYS = {
     'int2': 'integ2', 'int2b': 'integ2b', 'int2c': 'integ2c', 'int2d': 'integ2d', 'int3': 'integ3', 'int3b': 'integ3b', 'int3c': 'integ3c',
     'def': 'defint', 'defb': 'defintb', 'defc': 'defintc', 'defd': 'defintd', 'sum': 'sums', 'sumb': 'sumsb', 'sumc': 'sumsc',
     'form': 'forms', 'cat': 'catalog', 'catb': 'catalogb',
-    'stepv': 'stepview', 'range': 'ineqb', 'real': 'number', 'imag': 'numberb',
+    'stepv': 'stepview', 'range': 'ineqb', 'real': 'number', 'imag': 'numberb', 'exp': 'sexp', 'inf': 'slim',
     'desolve': 'sode', 'join': 'sodeb', 'split': 'sodec',
 }
 
@@ -231,6 +233,8 @@ PACKS = (
     ('CASSTC', ('sintc',), 'family'),
     ('CASSTF', ('sintd',), 'family'),
     ('CASSTA', ('salg',), 'family'),
+    ('CASSTE', ('sexp',), 'family'),        # beside CASSTA: exponentials, limits
+    ('CASSTL', ('slim',), 'family'),
     ('CASSTO', ('sode', 'sodeb', 'sodec'), 'family'),
     ('CASSTV', ('stepview',), 'family'),
 )

@@ -841,7 +841,7 @@ def test_parts_fit_lazymax():
 
 
 def test_parts_size_is_bounded():
-    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 805     # + the range note, Sturm's count (T1.12.md)
+    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 853     # + the range note, Sturm's count (T1.12.md), one logarithm (onelog)
 
 
 # -- several logarithms or angles (integ2d.combine) ------------------------------------------

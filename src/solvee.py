@@ -61,7 +61,47 @@ def tdiv(n, d):                                                 #@L 4
     return K.add_(ts)
 
 
-def realat(fs, xs, vs):                                         #@L 3
+def onelog(r):                                                  #@L 3
+    # the root r with the logarithms of whole numbers in a sum (r, or a factor of r) written as
+    # one: ln(3)/4-ln(2)/4 -> ln(3/2)/4. fn_ splits the logarithm of a quotient, so this is
+    # a call named ln, for the answer's text only (g_solve). A large quotient stays split.
+    t = K.N[r]
+    ps = []
+    for i in range(2, len(t), 2) if t[0] == K.MUL else (0,):
+        b = t[i] if i else r
+        z = K.N[b]
+        d, us, cs, rest = 1, [], [], []
+        for j in range(2, len(z), 2) if z[0] == K.ADD else ():
+            u = K.N[z[j]]
+            c = K.N[z[j + 1]]
+            if u[0] == K.LN and K.N[u[1]][0] == K.NUM and c[0] == K.NUM and not c[2]:
+                us.append(K.N[u[1]][1])
+                cs.append(c)
+                d *= c[3]
+            else:
+                rest.append(K.mul_(z[j + 1], [(z[j], K.ONE)]))
+        for j in range(len(cs)):
+            cs[j] = cs[j][1] * (d // cs[j][3])
+        g = R.MODS['poly'].pcont(cs)
+        p = q = 1
+        for j in range(len(cs)):
+            k = cs[j] // g
+            if -20 < k < 20:
+                p, q = (p * us[j] ** k, q) if k > 0 else (p, q * us[j] ** -k)
+            else:
+                p = 0
+        if len(cs) > 1 and 0 < p < 100000 > q:
+            if p == 1 or q > 1 and i and (      # ln(3/5)/2, not -ln(5/3)/2; 1/ln(3/2), not -1/ln(2/3)
+                    K.N[t[1]][1] < 0 and t[i + 1] == K.ONE or p < q and t[i + 1] == K.MONE):
+                p, q, g = q, p, -g
+            k = K.num(p, 0, q)
+            k = K.mk((K.CALL, K.sym('ln'), k)) if q > 1 else K.fn_(K.LN, k)
+            b = K.add_(rest + [z[1], K.mul_(K.num(g, 0, d), [(k, K.ONE)])])
+        ps.append((b, t[i + 1] if i else K.ONE))
+    return K.mul_(t[1], ps) if i else b
+
+
+def realat(fs, xs, vs):                                      #@L 3
     # real mode: no subexpression of fs leaves the reals at the exact constant point vs
     # ((x-1)*sqrt(x-2) at x = 1 is 0*i, which g_ok takes for 0). Rounding beside a branch
     # point (sqrt(-1e-16)) is no evidence: only an imaginary part above 1e-6 counts.

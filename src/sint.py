@@ -144,6 +144,7 @@ def g_walk(args, ctx):                                          #@L 2
     ctx[P.X_MV], IN, NO, M = x, R.need('int'), R.need('norm'), R.MODS
     NB, DF = M['normb'], M['diff']
     S, out, used, work = R.STEPS, [], [x], ['I', args[0], x, 0]
+    if args[3:] and R.HIST[R.FORMINDEX][4] & 4: work = []       # F_APPROX: a numeric value (sintd.g_approx)
     while work and len(S) <= MAXSTEPS and K.NN < MAXNODES:
         q, x, f, tag = work.pop(), work.pop(), work.pop(), work.pop()
         if tag == 'B':
@@ -236,7 +237,7 @@ def g_walk(args, ctx):                                          #@L 2
         if r is None or r[1] != K.ZERO:
             raise K.CasError(R.M_NOSTEPS)
         add(out, title, lhs, (yield R.scoped(NB.g_polish(r[0], x, True))))
-    if not out: raise K.CasError(R.M_NOSTEPS)
+    if not out and not args[3:]: raise K.CasError(R.M_NOSTEPS)
     if args[3:]: yield R.need('sintd').g_ftc(args, out)   # definite: F(b)-F(a), then the value
     else: add(out, 'Answer', call('integrate', args), K.UNDEF)
     ctx[P.X_APPROX] = 0

@@ -114,6 +114,8 @@ DEV = {'cat': 'catalog',
  'real': 'number',
  'imag': 'numberb',
  'salg': 'salg',
+ 'exp': 'sexp',
+ 'inf': 'slim',
  'sdiff': 'sdiff',
  'sint': 'sint',
  'sintb': 'sintb',
@@ -195,6 +197,7 @@ CLOSURE = {'catb': ('catb',),
  'solve': ('norm', 'fact', 'solve'),
  'real': ('real',),
  'salg': ('salg',),
+ 'exp': ('exp',), 'inf': ('inf',),
  'sdiff': ('sdiff',),
  'sint': ('sint',),
  'sintb': ('sintb',),
@@ -712,7 +715,8 @@ def start(job):                                                 #@L 2
                 FLAGS |= e[4] & F_SOLN
             fl = TARGET is not None and job[0] == 'eval'    # a stored result: the line would
             for t in tk:                                    # not repeat (=> x); an inequality,
-                if t[1] == 'round' or type(t[1]) is float and f != 'desolve' or t[1] != '=' and t[1] in P.RELOPS:
+                if t[1] == 'round' or type(t[1]) is float and f not in ('solve', 'limit', 'desolve') or (
+                        t[1] != '=' and t[1] in P.RELOPS):
                     fl = True           # or a decimal: the walk is exact, the answer not (x^2.5)
             if (f == 'diff' or f == 'integrate' or f == 'solve' or f == 'limit' or
                     f == 'desolve' and "'" * 2 not in LINE) and not fl:
@@ -755,11 +759,12 @@ def finish(job, rec):                                           #@L 2
         if e[5] is None:
             e[5] = [('exact', e[1])]
         if rec is not None and rec[0] == R_ANS:
-            if FORMNAME == 'exact':
+            e[1] = rec[1]
+            if FORMNAME == 'exact':     # its own text: ln(3/2) read again prints ln(3)-ln(2)
                 e[5] = e[5][:1]
+                e[1] = e[5][0][1]
             elif (FORMNAME, rec[1]) not in e[5]:
                 e[5].append((FORMNAME, rec[1]))
-            e[1] = rec[1]
         else:
             if rec is not None and rec[1] is M_OOM:
                 FORMWAS = (e[5], e[1])
@@ -796,7 +801,7 @@ def finish(job, rec):                                           #@L 2
                 rec = (R_MSG, M_CIRC, None, 0)
         if rec[0] == R_ANS:
             fl = rec[3] | FLAGS
-            if fl & F_STEPS and '.' in LINE:    # only desolve has steps with a decimal typed: the
+            if fl & F_STEPS and '.' in LINE:    # a decimal was typed (desolve, solve, limit): the
                 fl &= ~F_APPROX                 # answer's decimals are not a numeric fallback
             if nm in HINTV:
                 fl |= F_PURGEHINT

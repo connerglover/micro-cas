@@ -53,12 +53,13 @@ MicroCAS follows that shape. CalcPlex publishes no source; its page describes th
    the antiderivative's steps and the answer line only.
 5. **The session is untouched**: no history entry, no Ans, no store. `finish` returns at once
    for a steps job and empties `STEPS` on any failure.
-6. **Eight small packs**, each a loader family of its own: CASSTD (`sdiff`, and the classroom
+6. **Ten small packs**, each a loader family of its own: CASSTD (`sdiff`, and the classroom
    commands of `tangent`, T2.md), CASSTI (`sint`, the
    integral walk driver), CASSTB (`sintb`: integration by parts, resident polynomial division and
    quadratic rationals), CASSTC (`sintc`: trig identities/reductions, `sec^3`/`csc^3` cyclic IBP,
    radicals/trig-sub, hyperbolics and half-angle sub), CASSTF (`sintd`: the fundamental theorem of a
-   definite integral, loaded once after the walk), CASSTA (`salg`: equations and limits), CASSTO
+   definite integral, loaded once after the walk), CASSTA (`salg`: equations), beside it CASSTE
+   (`sexp`: exponentials and logarithms in an equation) or CASSTL (`slim`: limits), CASSTO
    (`sode`, `sodec`, `sodeb`: first-order differential equations) and
    the screen CASSTV (`stepview`). `sint` checks cheap preconditions (`fits`) before loading
    `sintb` or `sintc` and drops each immediately when done; neither `sintb` nor `sintc` calls
@@ -152,8 +153,10 @@ gate's 8).
 | --- | --- | --- |
 | `diff` | `sdiff` | Sum rule, Constant multiple, Product rule, Quotient rule, Power rule, Chain rule, Known derivative, Logarithmic differentiation (`diff(b^p, x) = b^p*diff(p*ln(b), x)` then recurses into `p*ln(b)`); an order above 1 is one line per derivative (up to 6); an equation (implicit differentiation): Differentiate both sides, Chain rule: y depends on x, Solve for the derivative, then Differentiate again per further order |
 | `integrate` | `sint`, `sintb`, `sintc` | Proof-style decomposition: Integral of a constant, Constant multiple, Sum rule, Power rule, Known integral (bare elementary forms only), Linear substitution (`u=a*x+b, diff(u,x)=a`), u-Substitution (`u=g(x), diff(u,x)=g'(x)` with fresh nested variables `u, w, t, s, p, q, r, z`), Integration by parts (`Choose parts`, `Differentiate and integrate`, `Integration by parts` `u*v - int(v*du)` recursing into the remainder; cyclic IBP for `e^(ax+b)*sin/cos(cx+d)` and `sec^3`/`csc^3` with `Substitute into first` / `Substitute identity`, `Collect the integral`, `Solve for the integral`), `Polynomial division` (resident via `poly.pdivrem`), Rational quadratics (`Split the numerator`, `Complete the square`, `Reduction formula`), Trig identities (`tan/cot/tanh` rewrite, `Power-reduction`, `Product-to-sum`, `Pythagorean identity`, `Reduction formula`), Radicals (linear radical sub, quadratic complete-the-square shift, `Trig substitution` `x=r*sin/tan/sec(u)`), `Write as exponentials`, `Half-angle substitution` `u=tan(arg/2)` + rewrite + solve in `u`, `Set up partial fractions` (unknowns `A`, `B`, ... over each linear power, `A*x+B` over each quadratic one; `sintd.pfrac`), `Solve for the coefficients`, `Partial fractions` (then its terms one by one), `integ3c` changes of variable, `Expand`; then `Answer` (`+C`) or `Evaluate at the bounds` |
+| `solve` with x in one exponential or logarithm | `sexp` | Multiply by the denominator / Collect the exponentials (or the logarithms) when x stands in several places; then one inverse operation a line: Add to / Subtract from both sides, Divide / Multiply both sides, Take reciprocals, Take ln of both sides, Exponentiate both sides; Simplify (left out when the line before is the answer) |
 | `solve` | `salg` | Move all terms to one side, Multiply by the denominator, Isolate the variable term / Divide both sides, Rational root test / Divide by the factor (degree 3 or more), Factor / A factor is zero, Standard form / Read off a, b, c / Quadratic formula / Discriminant / With these numbers / And with the other sign |
-| `limit` | `salg` | Direct substitution, Factor / Cancel the common factor (0/0 of two polynomials, before L'Hopital), L'Hopital's rule (0/0 and oo/oo, at most three times) |
+| `limit` at infinity | `slim.g_infinite` | Keep the highest powers (quotients of polynomials); Divide top and bottom (by a growing exponential), Highest power of the exponent, Limit of the exponent, The exponential goes to 0 / grows |
+| `limit` | `slim` | Direct substitution, Factor / Cancel the common factor (0/0 of two polynomials, before L'Hopital), L'Hopital's rule (0/0 and oo/oo, at most three times) |
 | `desolve` | `sode`, `sodec`, `sodeb` | Solve for the derivative, Factor the right side, Separate variables, Set up partial fractions / Solve for the coefficients / Partial fractions / Combine the logarithms (two linear factors: logistic), Integrate both sides, Use the initial condition, Solve for C, Put C back in, Isolate the logarithm, Exponentiate, Sign from the condition, Multiply by the denominator, Isolate the y term, Square root, Solve for y; a second condition: Use the other condition, Isolate the exponential, Take logarithms, Solve for k, Put k back in; not separable but linear: Standard form, Integrating factor, Multiply by the factor, Integrate both sides, ..., Divide by the factor |
 
 The integral walk mirrors `integ.g_int` and calls the same strategies in the same order, so a
@@ -163,8 +166,37 @@ anywhere else shows nothing. Derivative lines are identities by construction.
 `tests/test_steps.py` checks every derivative line by evaluating both sides and every integral
 line by differentiating them.
 
-No steps (the status row reads `No steps; the answer is OK`): integrals with no elementary
-primitive, floor/ceil integrands, systems, inequalities, non-polynomial equations, polynomial
+**Decimal input** (`solve` and `limit` only; `run.start`). The engine computes with the exact value
+of a decimal, so the walk is exact as well, and `salg.dec` writes every coefficient with a finite
+decimal expansion as a decimal again: `-1.2*t=ln(1/9)`, then `Approximate` and the entry's decimal.
+A check pair goes through `P.approx` first, as the entry's answer did.
+
+**Logarithms in one piece.** `fn_` splits `ln(3/2)` into `ln(3)-ln(2)`. A line of `sexp` and an answer
+of `solve` (`solvee.onelog`, only for the line's own last command and an exact input) show the
+single logarithm as a *call* named `ln`, which prints the same and which nothing evaluates: a LN node
+on 3/2 would break the node invariants. Read back, the text splits again, so F5 back to the exact form
+restores the stored text (`run.finish`). `solveb.g_fac` takes
+`P(b^(g*u))=0` in the kernel `b^(g*u)`, so `2*e^(4*k)=3` gives `ln(3/2)/4`, not the logarithm of a
+fourth root, `e^(4*k)=a` has one root and `e^(5730*k)=1/2` no list of 5,731 coefficients.
+
+**The check of an equation.** `sexp` reads the entry's answer text and compares its value with the
+last value of its chain (numbers to 1e-10, symbols by `A.nprobe`). Anything else shows no steps:
+two answers, two different exponentials, a quadratic in `e^x`, `x^2` in the exponent.
+
+**Changed bounds** (`sintd.g_bounds`). When the walk of a definite integral opens with substitutions
+(constant factors between them allowed), the integral is written once more per substitution with
+the bounds of its own variable: `2*integrate(sin(w)^2,w,0,pi/4)`. These lines belong to the soft
+check of the fundamental theorem (`~4` plus their number) and go with it.
+
+**A numeric value** (`sintd.g_approx`). An integral whose answer carries F_APPROX has no walk: the last line
+is `Numerical integration` with the entry's value. `No elementary antiderivative` stands before it
+only where Liouville's theorem decides at a glance: `c*e^p`, `c*sin(p)`, `c*cos(p)` with a polynomial p of
+degree 2 or more (then also F(b)-F(a), since the integrand is continuous everywhere), and the
+same over `x` for degree 1. The hint row offers these steps beside `Approximation`; a numeric root of
+`solve` (F_APPROX and F_SOLN) still offers none.
+
+No steps (the status row reads `No steps; the answer is OK`): indefinite integrals with no elementary
+primitive, systems, inequalities, other non-polynomial equations, polynomial
 equations of degree 3 or more that do not factor, limits that need series or one-sided
 analysis, approximate answers, and every other command.
 

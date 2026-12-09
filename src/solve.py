@@ -97,10 +97,16 @@ def g_solve(args, ctx):                                         #@L 2
     out = [K.LST]
     R.FLAGS |= S[0] & 6 and 64      # one period (D2): 64 says so, 128 that it is no window in
                                     # x: sin(x^2) = 0, sin(x) = a, or 10 in (x-10)*sin(x) = 0
+    md = 360.0 if md else R.MODS['solvee'].TWOPI
     for x in r:
-        out.append(K.rel_(K.EQ, v, x))
+        e = x                           # the line's own answer, with no decimal in the input:
+        if not ctx[P.X_APPROX] and R.CTX and R.CTX[-1][:2] == ('F', 'solve'):       # ln(3/2)
+            if not K.V[x] and A.simplify_candidate(x):          # (as g_eval would do after)
+                e = (yield R.MODS['normb'].g_simp(x, 0)) or x
+            e = R.MODS['solvee'].onelog(e)
+        out.append(K.rel_(K.EQ, v, e))
         x = S[0] & 6 and R.MODS['solvee'].nv(x)
-        if S[0] & 4 or x is None or not 0 <= x < (360.0 if md else R.MODS['solvee'].TWOPI):
+        if S[0] & 4 or x is None or not 0 <= x < md:
             R.FLAGS |= 128
     yield K.mk(tuple(out))
 
