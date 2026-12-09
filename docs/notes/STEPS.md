@@ -186,6 +186,12 @@ analysis, approximate answers, and every other command.
   canonical. They occur in displayed lines only, never in a node that is computed with.
 - C is the constant of the working, C1 the solver's in a general answer (they may differ by a factor), D the constant
   factor `+-e^C`.
+- A, B, C and D give way to a later letter (`sode.letter`) when the equation or a condition has that one: `dC/dt=-k*C`
+  is worked with R. Before this, its working read `ln(abs(C))=C-k*t`.
+- `Constant solutions` is shown only when the last solution listed has no C1. The answer `y=sqrt(x^2+C1),y=-sqrt(x^2+C1)`
+  lists the two signs of a root, and `1/y=0` is no step there.
+- No steps when `i` is in the equation, a condition or C, or when the sign of a value is past the floats:
+  `ln(abs(y))` is the real antiderivative.
 - The loader keys are names that exist anyway (`desolve`, `join`, `split`), and no string constant is short: the
   pack costs two interned names (measured: 43 free before, 41 after). A decimal in the equation is worked as a fraction.
 - No steps: second order (no hint either), Bernoulli, exact and homogeneous equations, integrals without an elementary
