@@ -75,12 +75,7 @@ def g_conditions(sol, conds, x, y, constants):                  #@L 2
         pivots.append(col)
         row += 1
     for i in range(nr):
-        empty = True
-        for j in range(nv):
-            if rows[i*width+j] != K.ZERO:
-                empty = False
-                break
-        if empty and rows[i*width+nv] != K.ZERO:
+        if rows[i*width+nv] != K.ZERO and rows[i*width:i*width+nv] == [K.ZERO] * nv:
             yield K.mk((K.LST,))
             return
     values = list(constants)
