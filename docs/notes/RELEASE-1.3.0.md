@@ -47,7 +47,7 @@
   tried on the EVO again.
 
 **Install:** use the browser installer ([INSTALL.md](../INSTALL.md)). It replaces 1.2.0 and all earlier
-versions. The package has 32 packs in Archive and the program CAS in RAM: 33 files.
+versions. The package has 33 packs in Archive and the program CAS in RAM: 34 files.
 
 ## Test on the EVO
 

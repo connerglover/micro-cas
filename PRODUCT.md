@@ -20,7 +20,7 @@ docs/HOSTING.md and docs/STATUS.md for deployment status.
 ## Users
 
 TI-84 EVO owners installing MicroCAS, beginning with Conner. The current package
-has 32 compiled library packs and one Python launcher, and replaces a v1 install
+has 33 compiled library packs and one Python launcher, and replaces a v1 install
 of 236 libraries. Selecting their destinations manually is difficult, and
 sending all files to RAM produces a memory error on the user's calculator.
 

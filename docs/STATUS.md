@@ -42,8 +42,8 @@ Three kinds of evidence, never interchangeable:
 
 ## Prepared, not published: 1.3.0
 
-Branch `int/130` with the documentation and version of `int/130-docs`; not tagged. The package is
-**32 packs and CAS: 33 files**; the new packs are CASINQ, CASNUM and CASVEC. Release notes and the
+Branch `int/130`; not tagged. The package is
+**33 packs and CAS: 34 files**; the new packs are CASIN2D, CASINQ, CASNUM and CASVEC. Release notes and the
 EVO test list: [RELEASE-1.3.0.md](notes/RELEASE-1.3.0.md). What changed, by part:
 [HISTORY.md](notes/HISTORY.md).
 
