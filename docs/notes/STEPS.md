@@ -174,7 +174,7 @@ analysis, approximate answers, and every other command.
   separates it whenever it separates (also when it is linear, as classes do), and uses `g_int` for the two
   integrals. Each line follows from the one before. The last step is the entry's answer; its text is only read
   for three facts: whether it is `y=...`, whether it lists further solutions, and the independent variable
-  when none was given (`x`, or `t` when the answer has `t` and no `x`). With an answer that is not explicit the
+  when neither an argument nor `y'(t)` (as `dy/dt` is read) names it (`x`, or `t` when the answer has `t` and no `x`). With an answer that is not explicit the
   walk adds its own `Solve for y` line where it can.
 - **Signs.** `abs(u)` loses its bars with the sign that u has at the condition; u keeps it, since a solution
   cannot cross a zero of the right side. `abs(x)` from `ln(abs(x))` is handled the same way. A condition on an

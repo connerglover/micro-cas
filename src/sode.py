@@ -125,9 +125,24 @@ def g_walk(args, ctx):                                          #@L 2
     if R.STEPS[0] + '(' in s:                   # an unevaluated answer
         stop()
     t = K.N[args[0]]
-    conds = t[2:] if t[0] == K.LST else ()
+    conds = list(t[2:]) if t[0] == K.LST else []
     eq = t[1] if t[0] == K.LST and len(t) > 1 else args[0]
-    y = None
+    v = []                                      # the names; conditions may be arguments too
+    for n in args[1:]:
+        (conds if K.N[n][0] == K.EQ else v).append(n)
+    args = v
+    y = x = None
+    for n in A.postorder(eq):                   # y'(t), as dy/dt is read, names the variable
+        t = K.N[n]
+        if t[0] == K.CALL and len(t) == 3 and K.N[t[1]][1][-1] == "'":
+            if x not in (None, t[2]) or K.N[t[2]][0] != K.SYM:
+                stop()
+            x = t[2]
+            y = K.sym(K.N[t[1]][1].rstrip("'"))
+            yp = t[1]
+    if y:
+        eq = A.subst(eq, (K.mk((K.CALL, yp, x)), K.mk((K.CALL, y, x))), (yp, y))
+        y = None
     for n in A.postorder(eq):
         t = K.N[n]
         if t[0] == K.SYM and t[1][-1] == "'":
@@ -135,11 +150,11 @@ def g_walk(args, ctx):                                          #@L 2
                 stop()
             y = K.sym(t[1][:-1])
             yp = n
-    if y is None or len(args) > 1 and args[-1] != y:
+    if y is None or args and args[-1] != y or len(args) > 1 and x not in (None, args[0]):
         stop()
-    if len(args) > 2:
-        x = args[1]
-    else:                                       # the answer's own variable: x, else t
+    if len(args) > 1:
+        x = args[0]
+    elif x is None:                                       # the answer's own variable: x, else t
         w = ''
         for ch in s:
             w += ch if ch.isalpha() else ' '

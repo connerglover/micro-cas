@@ -307,3 +307,14 @@ def test_the_steps_open_in_a_session_and_the_next_command_runs():
     assert one.startswith('Steps 1-') and ' of 8' in one and '1 Separate variables' in one
     R2 = s.mods['run']
     assert R2.STEPS == [] and [e[1] for e in R2.HIST] == ['y=-30*e^(-2*x)-17', '2*x']
+
+
+def test_the_derivative_may_name_its_variable():
+    """y'(t), as dy/dt is read, and conditions as arguments: the steps of the plain form."""
+    ans = 'y=-30*e^(-2*t)-17'
+    want = work("desolve([y'=-2(y+17),y(0)=-47],t,y)", ans)
+    assert len(want) == 8 and want[0][1] == 'integrate(1/(y+17),y)=integrate(-2,t)'
+    assert work("desolve([y'(t)=-2(y+17),y(0)=-47],y)", ans) == want
+    assert work("desolve([y'(t)=-2*(y(t)+17),y(0)=-47])", ans) == want
+    assert work("desolve(y'(t)=-2(y+17),y(0)=-47,y)", ans) == want
+    assert work("desolve([y'(t)=-2(y+17),y(0)=-47],x,y)", ans) == NONE
