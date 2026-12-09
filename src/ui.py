@@ -1201,8 +1201,8 @@ def redraw():                                                  #@L 2
             if e[4] & 64:                           # solve gave one period: x in [0,2pi)
                 left = 'One period only' if e[4] & 144 != 16 else (    # 16: F_SOLN, a bare list
                     e[1][:e[1].find('=')] + (' in [0,360)' if e[4] & 8 else ' in [0,2pi)'))
-            if not mode and e[4] & 36 == 32:        # F_STEPS, not F_APPROX: ENTER on the
-                left = (left[:17] + '  ' if left else '') + 'ENTER: steps'      # empty line
+            if not mode and e[4] & 52 in (32, 36, 48):  # F_STEPS, no numeric solve: ENTER on the
+                left = (left[:13 if e[4] & 4 else 17] + '  ' if left else '') + 'ENTER: steps'      # empty line
     else:                                           # the argument help (QPL Q5)
         k = argpos()
         if k != HKEY:
@@ -1599,7 +1599,7 @@ def key(k):                                                    #@L 1
                     pos = empty_slot()
             if pos >= 0:
                 CUR, STATUS = pos, 'Fill in the empty box'
-            elif not s and hist and HERO and hist[-1][2] == R.R_ANS and hist[-1][4] & 36 == 32:
+            elif not s and hist and HERO and hist[-1][2] == R.R_ANS and hist[-1][4] & 52 in (32, 36, 48):
                 job = ('steps', len(hist) - 1)      # the focused answer's working (STEPS.md)
             elif s or hist:
                 job = ('eval', (s if s == EFAIL else tidy(s)) or

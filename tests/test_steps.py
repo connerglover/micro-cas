@@ -377,7 +377,9 @@ def test_a_polynomial_zero_over_zero_cancels_before_lhopital(text):
     assert S.cancel(f - g) == 0, got[1]
 
 @pytest.mark.parametrize('text', ['integrate(e^(-x^2),x)', 'solve(sin(x)=0,x)', 'factor(x^2-1)',
-                                  '2+3', 'solve([x+y=2,x-y=0],[x,y])', 'limit(abs(x)/x,x,0,1)',
+                                  '2+3', 'solve([x+y=2,x-y=0],[x,y])', 'solve(e^(2*x)-5*e^x+6=0,x)',
+                                  'solve(x=cos(x),x)', 'solve(e^x+ln(x)=3,x)', 'integrate(cos(1.5*x),x,0,1)',
+                                  'limit(e^x-e^(2*x),x,oo)', 'limit(abs(x)/x,x,0,1)',
                                   'taylor(sin(x),x,3)'])
 def test_no_steps_is_a_message(text):
     assert steps(text) == NONE

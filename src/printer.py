@@ -1005,6 +1005,9 @@ def steps(val, e, ctx, S):                                      #@L 2
         if len(line) > 150 or n + len(line) > 2400:
             line = ''
         n += len(line)
+        if S[k] == 'Simplify' and S[k - 1][1] == line:
+            S[k] = ''                # the line before is the answer already
+            continue
         S[k] = (S[k], line)
     for k in range(len(S) - 1, 0, -1):
         if not S[k]:

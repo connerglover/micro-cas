@@ -113,7 +113,17 @@ def g_fac(G, ks, x, dep, md):                                   #@L 2
         return
     if len(dp) == 1:
         j = dp[0]
-        if use[j] > 4096:               # x^(2^64) = 1: no dense coefficient list holds it
+        k = K.N[ks[j]]
+        if k[0] == K.MUL and len(k) == 4 and K.free_of(k[2], x):
+            a = []                      # P((b^u)^g) = 0 in the kernel b^(g*u), which is positive:
+            for z in G: a.append(z[j])  # e^(4*k) = 3/2, not e^k = (3/2)^(1/4)  #@unordered-ok
+            g = R.MODS['poly'].pcont(a)
+            use[j] = max(a) // g
+            E = {}
+            for z in G: E[z[:j] + (z[j] // g,) + z[j + 1:]] = G[z]              #@unordered-ok
+            G = E
+            ks = ks[:j] + [K.mul_(K.ONE, [(ks[j], K.num(g))])] + ks[j + 1:]
+        if use[j] > 4096:             # x^(2^64) = 1: no dense coefficient list holds it
             raise K.CasSoft(SO.M_CANT)
         cs = []
         for c in R.MODS['polyc'].mcoef(G, j):

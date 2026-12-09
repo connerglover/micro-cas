@@ -112,6 +112,8 @@ DEV = {'cat': 'catalog',
  'real': 'number',
  'imag': 'numberb',
  'salg': 'salg',
+ 'exp': 'sexp',
+ 'inf': 'slim',
  'sdiff': 'sdiff',
  'sint': 'sint',
  'sintb': 'sintb',
@@ -187,6 +189,7 @@ CLOSURE = {'catb': ('catb',),
  'solve': ('norm', 'fact', 'solve'),
  'real': ('real',),
  'salg': ('salg',),
+ 'exp': ('exp',), 'inf': ('inf',),
  'sdiff': ('sdiff',),
  'sint': ('sint',),
  'sintb': ('sintb',),
@@ -693,7 +696,8 @@ def start(job):                                                 #@L 2
                 FLAGS |= e[4] & F_SOLN
             fl = TARGET is not None and job[0] == 'eval'    # a stored result: the line would
             for t in tk:                                    # not repeat (=> x); an inequality,
-                if t[1] == 'round' or type(t[1]) is float or t[1] != '=' and t[1] in P.RELOPS:
+                if t[1] == 'round' or type(t[1]) is float and f != 'solve' and f != 'limit' or (
+                        t[1] != '=' and t[1] in P.RELOPS):
                     fl = True           # or a decimal: the walk is exact, the answer not (x^2.5)
             if (f == 'diff' or f == 'integrate' or f == 'solve' or f == 'limit') and not fl:
                 FLAGS |= F_STEPS

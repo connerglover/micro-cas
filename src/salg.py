@@ -1,7 +1,6 @@
 #@L 2
-# Step-by-step working (docs/notes/STEPS.md; sdiff.py describes the scheme) of an equation (linear, factorable, quadratic) and of a limit
-# (direct substitution, L'Hopital's rule). A limit's chain is shown only when it ends at the
-# entry's own answer (the check pair that printer.steps compares).
+# Step-by-step working (docs/notes/STEPS.md; sdiff.py describes the scheme) of an equation: linear,
+# factorable, quadratic. sexp has the equations with exponentials and logarithms, slim the limits.
 import node as K
 import alg as A
 import parse as P
@@ -37,25 +36,70 @@ def mul(a, b):                                                  #@L 4
     return K.mul_(K.ONE, [(a, K.ONE), (b, K.ONE)])
 
 
-def done(out, title, lhs, ctx):                                 #@L 3
-    """The end of a walk: the entry's own answer as the last step, and LST(lhs1, rhs1, ...)
-    for printer.steps. No title (no walk) or no step is the message 'No steps'."""
-    if not title or not out:
-        raise K.CasError(R.M_NOSTEPS)
-    add(out, title, lhs, K.UNDEF)
-    ctx[P.X_APPROX] = 0                 # a decimal in the input: the lines stay exact
-    return K.mk((K.LST,) + tuple(out))
+def kernels(e, x):                                              #@L 3
+    """The exponentials b^p of e with x in p, as (b, p), and the logarithms with x, as (id, 0)."""
+    ks = []
+    for n in A.postorder(e):
+        t = K.N[n]
+        if t[0] == K.LN and not K.free_of(n, x):
+            ks.append((n, 0))
+        for j in range(2, len(t), 2) if t[0] == K.MUL else ():
+            if K.free_of(t[j], x) and not K.free_of(t[j + 1], x) and (t[j], t[j + 1]) not in ks:
+                ks.append((t[j], t[j + 1]))
+    return ks
+
+
+def dec(e):                                                     #@L 4
+    """e as a line of a decimal input: 6/5 is 1.2 again, 1/3 stays. Equal to e, and only printed
+    (mk does not fold a decimal into a product)."""
+    new = {}
+    for n in A.postorder(e):
+        t = K.N[n]
+        if t[0] == K.NUM and not t[2] and 1 < t[3] <= 1000000 and not 1000000 % t[3]:
+            new[n] = K.flt(t[1] / t[3])                         #@float-ok
+        elif t[0] >= K.COMP:
+            c = list(t)
+            for j in range(1, len(t)):          # x^(1/2) keeps its exponent
+                if t[0] != K.MUL or j < 3 or not j & 1 or K.N[t[j]][0] != K.NUM:
+                    c[j] = new.get(t[j], t[j])
+            if tuple(c) != t:
+                if t[0] == K.ADD or t[0] == K.MUL:          # the pairs in their order (DESIGN 5.7)
+                    ps = []
+                    for j in range(2, len(c), 2):
+                        ps.append((K.H[c[j]], c[j], c[j + 1]))
+                    ps.sort()
+                    c = c[:2]
+                    for h, b, w in ps:
+                        c += [b, w]
+                new[n] = K.mk(tuple(c))
+    return new.get(e, e)
 
 
 def g_walk(args, ctx):                                          #@L 2
+    """The steps, then the entry's own answer as the last one: LST(lhs1, rhs1, ...) for
+    printer.steps. No title (no walk) or no step is the message 'No steps'."""
     R.need('norm')
     out = []
-    if R.STEPS[0] == 'solve':
+    S = R.STEPS
+    lhs = K.UNDEF
+    if S[0] == 'solve':
         t = yield g_solve(args, ctx, out)
-        yield done(out, t, K.UNDEF, ctx)
     else:
-        t = yield g_limit(args, ctx, out)
-        yield done(out, t, call('limit', args), ctx)
+        t = yield R.need('inf').g_limit(args, ctx, out)
+        lhs = call('limit', args)
+    if not t or not out:
+        raise K.CasError(R.M_NOSTEPS)
+    if ctx[P.X_APPROX]:                 # a decimal in the input: exact lines, written with it
+        t = 'Approximate' if t == 'Simplify' else t
+        for j in range(len(out)):
+            if not S[(j >> 1) + 1]:
+                out[j] = P.approx(out[j])           # a check: the answer is a decimal
+            elif S[(j >> 1) + 1] != 'Quadratic formula':
+                out[j] = dec(out[j])
+        lhs = dec(lhs)
+    add(out, t, lhs, K.UNDEF)
+    ctx[P.X_APPROX] = 0                 # the lines stay as they are
+    yield K.mk((K.LST,) + tuple(out))
 
 
 def disc(a, b, c):                                              #@L 3
@@ -83,6 +127,10 @@ def g_solve(args, ctx, out):                                    #@L 2
         v = R.MODS['diff'].variables(f)
         x = v[0] if len(v) == 1 else K.sym('x')
     ctx[P.X_MV] = x
+    if kernels(f, x):                   # one exponential or logarithm: inverse operations
+        t = yield R.need('exp').g_solve(t[1] if t[0] == K.EQ else e, t[2] if t[0] == K.EQ else K.ZERO, x, ctx, out)
+        yield t
+        return
     if t[0] == K.EQ and t[2] != K.ZERO:
         add(out, 'Move all terms to one side', f, K.ZERO)
     n = R.MODS['norm'].normal(f)
@@ -156,72 +204,3 @@ def g_solve(args, ctx, out):                                    #@L 2
     add(out, 'With these numbers', x, root(a, b, d, K.ONE))
     add(out, 'And with the other sign', x, root(a, b, d, K.MONE))
     yield 'Simplify'
-
-
-def g_limit(args, ctx, out):                                    #@L 2
-    """limit(f, x, a, [side]) and limit(f, x=a, [side]): direct substitution, after up to
-    three uses of L'Hopital's rule on 0/0 or oo/oo. Yields the answer step's title, or None."""
-    f, x = args[0], args[1]
-    t = K.N[x]
-    side = K.ZERO
-    if t[0] == K.EQ:
-        if len(args) > 3:
-            yield None
-            return
-        x, a = t[1], t[2]
-        if len(args) == 3:
-            side = args[2]
-    else:
-        if len(args) < 3:
-            yield None
-            return
-        a = args[2]
-        if len(args) == 4:
-            side = args[3]
-    q = K.N[side]
-    if K.N[x][0] != K.SYM or q[0] != K.NUM or q[2] or q[3] != 1 or q[1] not in (-1, 0, 1):
-        yield None
-        return
-    ctx[P.X_MV] = x
-    R.need('lim')
-    LB = R.MODS['limb']
-    tail = (x, a, side) if q[1] else (x, a)
-    for k in range(4):
-        r = yield LB.g_direct(f, x, a, q[1] or 1)
-        if r is not None:
-            add(out, '', K.UNDEF, r)         # the check: r is the entry's answer
-            add(out, 'Direct substitution', x, a)
-            yield 'Evaluate'
-            return
-        n, d = frac(f)
-        if d == K.ONE:
-            break
-        rn = yield LB.g_direct(n, x, a, q[1] or 1)
-        rd = yield LB.g_direct(d, x, a, q[1] or 1)
-        if rn is None or rd is None:
-            break
-        if rn == rd == K.ZERO and A.degree(n, x) > 0 and A.degree(d, x) > 0:
-            g = R.MODS['norm'].normal(f)         # 0/0 of two polynomials: their common factor
-            gn, gd = frac(g)
-            c = R.MODS['norm'].normal(K.mul_(K.ONE, [(n, K.ONE), (gn, K.MONE)]))
-            if g != f and not K.free_of(c, x):
-                eq = K.mk((K.EQ, n, mul(c, gn)))
-                add(out, 'Factor', K.UNDEF, eq if K.free_of(gd, x) else K.mk((K.LST, eq, K.mk((K.EQ, d, mul(c, gd))))))
-                add(out, 'Cancel the common factor', call('limit', (f,) + tail),
-                    call('limit', (g,) + tail))
-                f = g
-                continue
-        title = "L'Hopital's rule: 0/0"
-        if rn != K.ZERO or rd != K.ZERO:
-            if not ((rn == K.OO or K.isninf(rn)) and (rd == K.OO or K.isninf(rd))):
-                break
-            title = "L'Hopital's rule: oo/oo"
-        n = yield R.MODS['diff'].g_deriv(n, x)
-        d = yield R.MODS['diff'].g_deriv(d, x)
-        g = K.mul_(K.ONE, [(n, K.ONE), (d, K.MONE)])
-        s = yield R.MODS['norm'].g_autosimp(g)
-        if s is not None:
-            g = s
-        add(out, title, call('limit', (f,) + tail), call('limit', (g,) + tail))
-        f = g
-    yield None
