@@ -555,7 +555,7 @@ def start(job):                                                 #@L 2
                     t = s[j:j + len(f)]
                     y = t[i]
                     x = t[-1] if t[-1] != ')' else t[-2]
-                    if y.isalpha() and x.isalpha() and t == f.replace('.', y, 1).replace('.', x):
+                    if y.isalpha() and x.isalpha() and x != y and t == f.replace('.', y, 1).replace('.', x):
                         s = s[:j] + y + "'" + '(' + x + ')' + s[j + len(f):]
         tk = P.lex(s)                    # stage 3
         n = len(tk)

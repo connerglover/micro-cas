@@ -84,7 +84,7 @@ def g_tidy(sol, y, c):                                          #@L 2
         g = content(t[2:] if t[0] == K.ADD else t[:2] if t[0] == K.MUL else (0, K.ONE))
         if K.N[v][0] == K.MUL and K.N[v][3] == K.MONE and g is not None:
             g = K.num(g[3])             # -1/y = x^2/2 + c: y = -2/(x^2+c)
-            if t[0] > K.COMP and K.N[t[3 if t[0] == K.ADD else 1]][1] < 0:
+            if t[0] == K.MUL and K.N[t[1]][1] < 0:
                 c = K.neg_(c)
             f = mul(K.add_([NO.normal(mul(f, g), 1), c]), g, K.MONE)
         else:
@@ -131,7 +131,10 @@ def g_invert(u, s, y, z, full):                                 #@L 2
             a, b = t[2], t[3]
             w = K.N[b]
             if K.free_of(a, y) and (a == K.E or K.N[a][0] == K.NUM):
-                s = K.fn_(K.LN, NO.normal(s))
+                s = NO.normal(s)
+                if s == K.ZERO:
+                    continue
+                s = K.fn_(K.LN, s)
                 work.append((b, s if a == K.E else mul(s, K.fn_(K.LN, a), K.MONE)))
             elif w[0] == K.NUM and not w[2]:
                 s = mul(K.ONE, s, mul(K.ONE, b, K.MONE))
