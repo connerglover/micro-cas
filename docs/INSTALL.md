@@ -172,6 +172,7 @@ Equivalent reordered expressions are acceptable.
 | `cross([1,2,3],[4,5,6])` | `[-3,6,-3]` |
 | `tangent(x^2,x,1)` | `y=2*x-1` |
 | `nCr(5,2)` | `10` (`ncr` works too) |
+| `desolve([dv/dt=-2(v+17),v(0)=-47])` | `v=-30*e^(-2*t)-17`; then **ENTER** on the empty line shows 8 steps, from `Separate variables` to `Solve for v`. `desolve(` is number 4 of F4 |
 | `integrate(1/(2+cos(x)),x,0,2*pi)` | `2*sqrt(3)*pi/3`; one of the heaviest commands for memory |
 
 Then try `sqrt(2)` and press **F5** (or < >) to request its decimal form: the
@@ -199,7 +200,7 @@ cancel, then check that `2+3` still returns `5`.
 | VARS | Ans, stored variables, and functions |
 | Up/down | Up from the edit line scrolls the history; in the history, up/down move between entries (2nd: 5 at a time). `Press up for earlier entries` at the top means older entries are hidden above |
 | Left/right in the history | Left highlights the input, right the answer; a wide answer scrolls first |
-| ENTER on the empty line | After a derivative, integral, limit or solved equation, while the row above the entry reads `ENTER: steps`: show the working step by step (up/down one step, right a page, CLEAR back). The first time in a session takes longer. `No steps; the answer is OK` means the method has no steps yet; the answer is unaffected. `Steps need too much memory` means the working of this input is larger than the free memory; the answer is unaffected, and a restart helps only after a long session. After any other answer, or after CLEAR dismissed the answer, ENTER repeats the last input |
+| ENTER on the empty line | After a derivative, integral, limit, solved equation or differential equation, while the row above the entry reads `ENTER: steps`: show the working step by step (up/down one step, right a page, CLEAR back). The first time in a session takes longer. `No steps; the answer is OK` means the method has no steps yet; the answer is unaffected. `Steps need too much memory` means the working of this input is larger than the free memory; the answer is unaffected, and a restart helps only after a long session. After any other answer, or after CLEAR dismissed the answer, ENTER repeats the last input |
 | ENTER in the history | Copy the highlighted input or answer into the edit line at the caret |
 | CLEAR in the history | Delete the highlighted entry (input and answer); Ans and variables stay |
 | 2nd ENTER | Recall earlier inputs into the edit line |
@@ -235,6 +236,9 @@ Things to know about the answers:
   `diff(x^2*y,x,y)` is a third derivative, not a mixed partial. Type `purge(y)` first.
 - A trigonometric equation lists the solutions of one period. The row above the edit line says which:
   `x in [0,2pi)`, `[0,360)` in degree mode, or `One period only`.
+- `desolve` solves for `t` when you type `dy/dt`, or when the line has a t and no x; otherwise the variable is
+  `x`. Any single letter can be the function. [WORKSHEET-7.md](notes/WORKSHEET-7.md) shows what to type for
+  each kind of problem.
 - An inequality whose solution cannot be proved complete is refused with `Cannot solve`. This includes
   trigonometric ones, parameters such as `a*x>1`, and `floor`, `gcd`, `min` or `max` of the unknown.
 - A name that CAS does not know before `(` gives `Unknown function`. Between a letter and a number

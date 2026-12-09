@@ -1,6 +1,6 @@
 # Delivery status
 
-Last reviewed: 2026-12-07. Use [AGENTS.md](../AGENTS.md) for operating instructions. This file is
+Last reviewed: 2026-12-08. Use [AGENTS.md](../AGENTS.md) for operating instructions. This file is
 a dated snapshot: check remote heads, build results and hosting again before you report them as
 current.
 
@@ -48,16 +48,27 @@ EVO test list: [RELEASE-1.3.0.md](notes/RELEASE-1.3.0.md). What changed, by part
 [HISTORY.md](notes/HISTORY.md).
 
 - **Hardware evidence: none.** No EVO run of 1.3.0 is recorded.
-- **Host evidence**: not-slow suite, bundled suite, archive, installer and website tests:
-  TODO-ACCEPT
-- **Native evidence**: the gates of `build.yml`, the heap grid, free heap, free names, package size:
-  TODO-ACCEPT
+- **Host evidence** (2026-12-08, Windows, `--strict-depth`): bundled not-slow suite at 7ef5c6a 6,029
+  passed, 6 skipped. Source not-slow suite at 9c06696: 6,029 passed, 1 failed; 7ef5c6a fixes that one
+  and was rerun on the affected files only. Both runs were one process per test file. **Not run at this
+  commit:** the archive tests with compiled packs, the installer and website tests, the slow tests.
+- **Native evidence** (7ef5c6a, 2026-12-08): every gate of `build.yml` passed in 8 of 8 heap layouts;
+  startup at 95,000 B leaves 30,576 B free; 29 names are free; 38 files, 267,178 B. On the grid of 17
+  heaps x 8 layouts no answer or step was wrong or missing; `ui_quartic` failed in 7 of 136 runs, all
+  below 173,360 B, because the engine restarted or a message was drawn.
+- **A whole unit 7 worksheet in one session** (22 commands, nearly all with steps; not a gate), native:
+  at 173,360 B and 177,456 B the engine restarted in 1 of 8 layouts each and every answer and step came.
+  At 169,264 B it restarted in 7 of 8, and in some layouts one command ended in
+  `Out of memory: restart CAS`. From 181,840 B up there was none of this.
 
 Known limits, all deliberate:
 
 - A stored variable is replaced by its value first: with `3=>y`, `diff(x^2*y,x,y)` is a third
   derivative (0). The user has to `purge(y)`.
 - A trigonometric solve lists one period, and the hint row says so.
+- `dy/dt` is a derivative only inside `desolve(`; slope fields are not drawn; `integrate` and `diff` with
+  decimals have no steps. Of the 22 parts of the worksheet behind [WORKSHEET-7.md](notes/WORKSHEET-7.md),
+  19 have the right answer with the work shown.
 - Inequalities are refused (`Cannot solve`) unless the roots are proved complete: no trigonometric
   or step functions, parameters, `gcd`, `min`, `max`, or lists of inequalities.
 - `|` takes only `name=value`, and refuses what it cannot prove (`Cannot substitute here`).
@@ -111,7 +122,7 @@ Publication:
   while ASLR is on. One pass at one heap can be luck; see "How to verify".
 - **Interned names.** A session that reaches name 1,261 needs one 5,136-byte block, which a split
   heap may not have. The native gate `names` protects the margin ([STEPS.md](notes/STEPS.md)): 1.3.0
-  has 30 free names and the gate needs 8. The EVO firmware's own count is unknown.
+  has 29 free names and the gate needs 8. The EVO firmware's own count is unknown.
 - **Integrals without a primitive** come back as typed, for example `1/(x^4+2)`. This is missing
   mathematics, not memory: a memory failure always says so.
 - **Left as they are on purpose** (2026-11-15 audit): `integrate(1/x,x,-a,a)` with symbolic bounds

@@ -200,6 +200,10 @@ primitive, systems, inequalities, other non-polynomial equations, polynomial
 equations of degree 3 or more that do not factor, limits that need series or one-sided
 analysis, approximate answers, and every other command.
 
+`1/cos(x)^n` becomes `sec(x)^n` (and so for sin, sec, csc) as a `Trig identity`, by the function that the
+integrator uses (`integ.recip`). Rational functions are never integrated by parts. `solve` of an equation
+with `diff(` starts with `Work out the derivative`.
+
 ## Differential equations (`sode.py`)
 
 - **The walk does not run the solver** (CASODE) and does not read its method: it takes the equation as typed,

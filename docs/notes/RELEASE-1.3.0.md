@@ -9,6 +9,16 @@
 
 - **Inequalities.** `solve(x^2-5*x+6>0,x)` gives `x<2 or x>3`, and `solve(abs(x-2)<3,x)` gives
   `-1<x<5`. Two-sided input such as `solve(1<2*x+3<=7,x)` works too.
+- **Differential equations as in class.** `desolve([dy/dt=1.2y(1-y),y(0)=0.1])` gives
+  `y=1/(9*e^(-1.2*t)+1)`, solved for y, with steps: separate the variables, partial fractions, the
+  constant, the sign. Linear equations show the integrating factor. A second condition finds an unknown
+  rate: `desolve([dp/dt=k(600-p),p(0)=200,p(2)=500])` gives `p=600-400*2^(-t),k=ln(2)`.
+  - *The function* can be any single letter: `dp/dt`, `dv/dt`, `p'`. The last argument (`,y`) is optional.
+  - *The variable* is the one in `dy/dt`. With `y'` it is `t` when the line has a t and no x, else `x`.
+  - `y(0)=3` is a condition, and `y(1-y)` and `k(600-p)` are products.
+- **More steps.** Exponential equations, limits at infinity, changed bounds in definite integrals, and the
+  derivative in `solve(diff(f,x)=0,x)`. [WORKSHEET-7.md](WORKSHEET-7.md) lists what to type in
+  AP Calculus BC unit 7.
 - **Substitution with `|`.** `x^2+y|x=3,y=1` gives `10`, and `diff(x^3,x)|x=2` gives `12`. Type `|`
   with 2nd MATH, then 8.
 - **Vectors.** `[1,2,3]+[4,5,6]`, `2*[1,2]`, `dot`, `cross`, `norm`, `div` and `curl`. `integrate`,
@@ -43,6 +53,10 @@
   `Cannot substitute here`.
 - A number function directly after a letter needs `*`: type `x*gcd(4,6)`.
 - Inequalities, vector commands, `tangent`, `csquare`, `quo` and `rem` have no step-by-step working.
+- `dy/dt` is a derivative only inside `desolve(`. Slope fields are not drawn.
+- `integrate` and `diff` with decimals have no steps (fractions do), and the steps of improper integrals do
+  not write the limit.
+- In an exponent box the first `(` only opens the box. Type `2^((t-1)/4)` with both parentheses.
 - The steps of `integrate(1/(x^4+1),x)` did not fit in memory on the EVO with 1.2.0. This has not been
   tried on the EVO again.
 
@@ -95,7 +109,23 @@ RAD mode, one session, in this order. The same terms in another order are correc
 | 14 | `integrate(1/(2+cos(x)),x,0,2*pi)` | `2*sqrt(3)*pi/3` | heaviest old integral |
 | 15 | `integrate(x*sin(x),x)`, then ENTER on the empty line | `sin(x)-x*cos(x)` `+ C`, then the steps | steps |
 
-### 4. One long session
+### 4. Differential equations
+
+Quit and start CAS again. `desolve(` is F4, then 4. After each answer press ENTER on the empty line, page
+through the steps with right, and go back with CLEAR. No line may be cut off or drawn over another.
+
+| # | Input | Expected | Steps, first to last |
+|---|---|---|---|
+| 1 | `desolve([dv/dt=-2(v+17),v(0)=-47])` | `v=-30*e^(-2*t)-17` | 8: `Separate variables` ... `Sign from the condition: -`, `Solve for v` |
+| 2 | `desolve([dp/dt=p/5*(1-p/100),p(0)=20])` | `p=100/(4*e^(-t/5)+1)` | 13: with `Partial fractions` and `Combine the logarithms`, to `Solve for p` |
+| 3 | `desolve([dp/dt=k(600-p),p(0)=200,p(2)=500])` | `p=600-400*2^(-t),k=ln(2)` | 15: `Use the other condition` is 10, the last is `Put k back in` |
+| 4 | `desolve([dy/dx=2y-4x,y(0)=0])` | `y=2*x-e^(2*x)+1` | 8: `Standard form`, `Integrating factor` ... `Divide by the factor` |
+| 5 | `desolve([dy/dt=1.2y(1-y),y(0)=0.1])` | `y=1/(9*e^(-1.2*t)+1)` | 13, to `Solve for y` |
+| 6 | `2*(3/2)^((t-1)/4)\|t=8`, then F5 | `4.066209016` as a decimal | none; tests the two `(` in the exponent box |
+
+`Restarting engine...` followed by the right answer is not a failure, but note it.
+
+### 5. One long session
 
 Quit and start CAS again. Type all of these without quitting. This kind of session ran out of memory
 most easily in 1.2.0.

@@ -19,9 +19,10 @@
 - Simplify, expand, factor, partial fractions, polynomial division and completing the square
 - Equations, systems and inequalities: `solve(x^2-5x+6>0,x)` gives `x<2 or x>3`
 - Derivatives (also mixed partials), tangent lines, limits, indefinite and definite integrals, Taylor series and sums
-- Step-by-step working for derivatives, integrals, limits and equations
+- Step-by-step working for derivatives, integrals, limits, equations and differential equations
 - Vectors: arithmetic, dot and cross product, norm, gradient, divergence and curl
-- Differential equations, arc length and polar/parametric areas
+- Differential equations as written in class: `desolve([dp/dt=k(600-p),p(0)=200,p(2)=500])` finds `p` and `k` ([what to type](docs/notes/WORKSHEET-7.md))
+- Arc length and polar/parametric areas
 - Everyday functions such as `gcd`, `lcm`, `mod`, `nCr`, `nPr`, `min`, `max`, `round`, `re` and `im`
 - Substitution with `|`: `diff(x^3,x)|x=2` gives `12`
 - MathPrint 2D editor with fraction, root, integral, sum and limit templates

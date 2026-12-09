@@ -32,10 +32,21 @@ version, commit, command or suite name; there is no need to read all of it.
      and evaluated with the desktop key scripts. Fixed: `ncr` did not find nCr, the new functions had
      the hint `Argument`, and an inequality offered steps that do not exist.
 
-  **Host evidence:** TODO-ACCEPT
+  8. **Differential equations as in class** ([T3.md](T3.md), [STEPS.md](STEPS.md)): `dy/dt`, any letter for
+     the function, solutions solved for y, a second condition for an unknown rate, and steps (CASODE2, CASSTO).
+  9. **Worksheet check** (2026-12-08, fbbb6f8 to 7ef5c6a): a unit 7 review typed with the key scripts, and
+     about 110 similar lines. 19 of its 22 parts have the right answer with the work shown; two are drawings, and
+     one asks for an argument from the equation itself. Fixed: steps of `x/(x^2+5x+6)` that went round in a
+     circle of parts; a double minus before partial fractions; half-angle steps for `1/cos(x)^2`;
+     `dy/dx=cos(y)^2` left unsolved; no derivative line in `solve(diff(f,x)=0,x)`; `2^((t-1)/4)` that
+     could not be typed. `tests/test_worksheet7.py` and [WORKSHEET-7.md](WORKSHEET-7.md) are new.
+     Six new rows in the integral table made the worksheet session run out of memory natively at 173,360 B;
+     `integ.recip` does the same without them.
+
+  **Host evidence:** in STATUS.md (2026-12-08).
   **Native evidence:** with every part merged (b4b1d78, 17 heaps x 8 layouts) every gate passed 8/8,
   no answer differed, no command failed, 43 names were free and `ui_quartic` restarted in 4 of 136
-  runs, below the gate heaps. Final: TODO-ACCEPT
+  runs, below the gate heaps. Final code (7ef5c6a): in STATUS.md.
   **Hardware evidence:** none.
   **Known limits:** in STATUS.md and the release notes.
 - **Remaining improvements of 2026-11-22 (on `main`, local; not pushed, not tagged; version
