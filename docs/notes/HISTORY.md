@@ -12,13 +12,14 @@ version, commit, command or suite name; there is no need to read all of it.
 
 ## Deliveries, newest first
 
-- **1.3.0 prepared (2026-12-07; `int/130`, then `int/130-docs`; not tagged, not published).** Package:
+- **1.3.0 prepared (2026-12-07; `int/130`; not tagged, not published).** Package:
   33 packs and CAS, 34 files (new: CASIN2D, CASINQ, CASNUM, CASVEC). Every file name of 1.2.0 is still in the
   package, so the installer overwrites it and needs no new legacy record. Notes for users and the EVO
   test list: [RELEASE-1.3.0.md](RELEASE-1.3.0.md).
   1. **Memory** (b219b04, f971716): collection between nodes, compact packs without line tables, names
      kept below 1,261, the soft restart ([FASTBOOT.md](FASTBOOT.md), [STEPS.md](STEPS.md)); `ui_long`,
-     `ui_restart` and `names` are `build.yml` gates.
+     `ui_restart` and `names` are `build.yml` gates. Then room for menus and soft packs, CASIN2D split
+     from CASIN2C, and the gate `ui_new` (703ab78).
   2. **Inequalities** in `solve` (`ineq`, `ineqb`; DESIGN 11.2). Refused unless the root list is proved
      complete. `nroots` lost real roots in wide brackets before; it is fixed for equations too.
   3. **Exact answers**: several logarithms or angles in one equation, Gaussian and sine integrals, false
@@ -32,9 +33,9 @@ version, commit, command or suite name; there is no need to read all of it.
      the hint `Argument`, and an inequality offered steps that do not exist.
 
   **Host evidence:** TODO-ACCEPT
-  **Native evidence:** before the last UI and documentation commits (cda7927, 17 heaps x 8 layouts)
-  every gate passed 8/8, no answer differed, no command failed, 14 names were free and `ui_quartic`
-  restarted in 5 of 136 runs, below the gate heaps. Final: TODO-ACCEPT
+  **Native evidence:** with every part merged (b4b1d78, 17 heaps x 8 layouts) every gate passed 8/8,
+  no answer differed, no command failed, 43 names were free and `ui_quartic` restarted in 4 of 136
+  runs, below the gate heaps. Final: TODO-ACCEPT
   **Hardware evidence:** none.
   **Known limits:** in STATUS.md and the release notes.
 - **Remaining improvements of 2026-11-22 (on `main`, local; not pushed, not tagged; version

@@ -99,9 +99,10 @@ Publication:
   import finds 29 to 56 KB free and no run over about 1.2 KB. Quitting and running CAS again gives
   the heap back in one piece. 1.3.0 collects between nodes, restarts the engine by itself, and has
   `ui_long` as a gate at 173,360 B ("Garbage between nodes" and "The soft restart" in
-  [FASTBOOT.md](notes/FASTBOOT.md)). This is native evidence only. Below the gate heaps the combined
-  build restarts more often than the memory work alone: `ui_quartic` in 5 of 136 runs against 0, at
-  161,360 and 163,408 B (cda7927), because every new command adds resident code.
+  [FASTBOOT.md](notes/FASTBOOT.md)). This is native evidence only. Below the gate heaps the engine
+  can still restart: `ui_quartic` in 4 of 136 runs, at 161,360 and 165,456 B (b4b1d78). About 1.7 KB
+  of resident code can be added before such messages become more frequent ("What a command costs" in
+  [STEPS.md](notes/STEPS.md)).
 - **The EVO's heap is not calibrated.** PROBE3 measured 185,296 B free at program start, and
   173,360 B were free after a probe that imported several `ti_*` modules. By the free heap that
   About shows, the EVO matches a native heap of about 162,400 B, below every calculus gate, but
@@ -110,7 +111,7 @@ Publication:
   while ASLR is on. One pass at one heap can be luck; see "How to verify".
 - **Interned names.** A session that reaches name 1,261 needs one 5,136-byte block, which a split
   heap may not have. The native gate `names` protects the margin ([STEPS.md](notes/STEPS.md)): 1.3.0
-  has 14 free names and the gate needs 8. The EVO firmware's own count is unknown.
+  has 43 free names and the gate needs 8. The EVO firmware's own count is unknown.
 - **Integrals without a primitive** come back as typed, for example `1/(x^4+2)`. This is missing
   mathematics, not memory: a memory failure always says so.
 - **Left as they are on purpose** (2026-11-15 audit): `integrate(1/x,x,-a,a)` with symbolic bounds
