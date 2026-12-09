@@ -12,14 +12,15 @@ Implementation choice under the user's standing instruction to work autonomously
 static HTML, CSS and JavaScript, with the EVO transport from WebTILP. No account,
 application server or upload of calculator contents is needed. The user requested
 Cloudflare Worker hosting connected to GitHub on their existing connerglover.com
-domain. Main contains source; successful builds publish the generated pages
-branch for Cloudflare. The proposed hostname is cas.connerglover.com; local use
-remains available. See docs/HOSTING.md and docs/STATUS.md for deployment status.
+domain; since 2026-11-14 the Forgejo release workflow deploys that Worker. Main
+contains source; a successful release build publishes the generated pages branch.
+The site is cas.connerglover.com; local use remains available. See
+docs/HOSTING.md and docs/STATUS.md for deployment status.
 
 ## Users
 
 TI-84 EVO owners installing MicroCAS, beginning with Conner. The current package
-has 25 compiled library packs and one Python launcher, and replaces a v1 install
+has 32 compiled library packs and one Python launcher, and replaces a v1 install
 of 236 libraries. Selecting their destinations manually is difficult, and
 sending all files to RAM produces a memory error on the user's calculator.
 
@@ -27,7 +28,7 @@ sending all files to RAM produces a memory error on the user's calculator.
 
 Connect a calculator in the browser and install the complete, verified MicroCAS
 package with one explicit installation action and visible progress: compiled
-libraries in archive, two source launchers in RAM.
+libraries in archive, the source launcher CAS in RAM.
 
 ## Operating Context
 
@@ -37,7 +38,7 @@ browser transfer experience. Browser permission still requires a user gesture.
 
 ## Capabilities and Constraints
 
-- Preserve all v1 features: compiled companions in archive, launchers in RAM.
+- Preserve all v1 features: compiled companions in archive, the launcher in RAM.
 - Validate package integrity before transfer; report interruption and retry.
 - Do not remove unrelated calculator content or change calculator firmware.
 - Physical EVO transfer and execution have not been verified by this agent.

@@ -60,7 +60,7 @@ def open(kind, line='', cur=0, command=''):                     #@L 2
             D.text('Clear history?' if confirmation == 1 else 'Clear variables and functions?', 5, 40)
             notes = ['ENTER deletes; CLEAR cancels']
         elif about:
-            D.text('MicroCAS 1.2.0 / TI-84 EVO', 5, 40)
+            D.text('MicroCAS 1.3.0 / TI-84 EVO', 5, 40)
             if R.MEMFREE is not None:
                 U.gc.collect()          # the live heap, not what the next collection frees
             free = R.MEMFREE() if R.MEMFREE is not None else 0

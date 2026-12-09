@@ -4,7 +4,7 @@ Last reviewed: 2026-12-07. Use [AGENTS.md](../AGENTS.md) for operating instructi
 a dated snapshot: check remote heads, build results and hosting again before you report them as
 current.
 
-The dated evidence of every delivery and test (v1 to v1.2.0) is in
+The dated evidence of every delivery and test (v1 to 1.3.0) is in
 [notes/HISTORY.md](notes/HISTORY.md); grep it for a version, commit or suite. **Keep this file
 under about 12 KB:** when an entry here is superseded, move it unchanged to the top of
 "Deliveries" in HISTORY.md.
@@ -40,18 +40,37 @@ Three kinds of evidence, never interchangeable:
 - **Earlier hardware acceptance**: v1.0.0 (2026-10-22) and v1.0.3 (2026-11-05), both reported by
   the user without timings or transcripts.
 
-**In development:** 1.3.0 on `release-1.3.0`. Its memory work (b219b04) has native measurements
-only: "Garbage between nodes" and "The soft restart" in [FASTBOOT.md](notes/FASTBOOT.md), "The name
-pool" in [STEPS.md](notes/STEPS.md). It is not released and no EVO run is recorded.
+## Prepared, not published: 1.3.0
+
+Branch `int/130` with the documentation and version of `int/130-docs`; not tagged. The package is
+**32 packs and CAS: 33 files**; the new packs are CASINQ, CASNUM and CASVEC. Release notes and the
+EVO test list: [RELEASE-1.3.0.md](notes/RELEASE-1.3.0.md). What changed, by part:
+[HISTORY.md](notes/HISTORY.md).
+
+- **Hardware evidence: none.** No EVO run of 1.3.0 is recorded.
+- **Host evidence**: not-slow suite, bundled suite, archive, installer and website tests:
+  TODO-ACCEPT
+- **Native evidence**: the gates of `build.yml`, the heap grid, free heap, free names, package size:
+  TODO-ACCEPT
+
+Known limits, all deliberate:
+
+- A stored variable is replaced by its value first: with `3=>y`, `diff(x^2*y,x,y)` is a third
+  derivative (0). The user has to `purge(y)`.
+- A trigonometric solve lists one period, and the hint row says so.
+- Inequalities are refused (`Cannot solve`) unless the roots are proved complete: no trigonometric
+  or step functions, parameters, `gcd`, `min`, `max`, or lists of inequalities.
+- `|` takes only `name=value`, and refuses what it cannot prove (`Cannot substitute here`).
 
 ## Open checks
 
 On the calculator:
 
-1. Install the **published** v1.2.0 from cas.connerglover.com on an EVO. The recorded runs used
-   builds made shortly before the tag.
+1. Run the test list of [RELEASE-1.3.0.md](notes/RELEASE-1.3.0.md) with a build of 1.3.0. No EVO run
+   of the *published* v1.2.0 is recorded either: the runs used builds made shortly before the tag.
 2. Measure the import time of a pack, the free heap and the TI list functions with
-   `probe/PROBE8.py` ([probe/README.md](../probe/README.md)). The import time decides whether packs
+   `probe/PROBE8.py` ([probe/README.md](../probe/README.md)), **while 1.2.0 is installed**: it holds
+   the pack sizes of 1.2.0. The import time decides whether packs
    can be split further. No start time of a pack release is recorded (v1 took 5 min 30 s).
 3. Whether `gc.threshold` exists on the EVO (`probe/PROBE5.py` lists it under `nogc` when it is
    missing); FASTBOOT.md gives the results with and without it.
@@ -76,10 +95,13 @@ Publication:
 
 ## Unresolved risks
 
-- **Long sessions can run out of memory (v1.2.0).** The heap is not full but split: natively an
-  import finds 29 to 56 KB free and no run over about 1.2 KB. Partial fractions and the steps of
-  the longest integrals are the worst. `ui_long` in `build/micro_smoke.py` reproduces it and is
-  not a `build.yml` gate. Quitting and running CAS again gives the heap back in one piece.
+- **Long sessions can run out of memory.** In v1.2.0 the heap is not full but split: natively an
+  import finds 29 to 56 KB free and no run over about 1.2 KB. Quitting and running CAS again gives
+  the heap back in one piece. 1.3.0 collects between nodes, restarts the engine by itself, and has
+  `ui_long` as a gate at 173,360 B ("Garbage between nodes" and "The soft restart" in
+  [FASTBOOT.md](notes/FASTBOOT.md)). This is native evidence only. Below the gate heaps the combined
+  build restarts more often than the memory work alone: `ui_quartic` in 5 of 136 runs against 0, at
+  161,360 and 163,408 B (cda7927), because every new command adds resident code.
 - **The EVO's heap is not calibrated.** PROBE3 measured 185,296 B free at program start, and
   173,360 B were free after a probe that imported several `ti_*` modules. By the free heap that
   About shows, the EVO matches a native heap of about 162,400 B, below every calculus gate, but
@@ -87,8 +109,8 @@ Publication:
 - **Native results depend on heap layout**: on the length of the run's path, and from run to run
   while ASLR is on. One pass at one heap can be luck; see "How to verify".
 - **Interned names.** A session that reaches name 1,261 needs one 5,136-byte block, which a split
-  heap may not have. The native gate `names` protects the margin ([STEPS.md](notes/STEPS.md)), but
-  the EVO firmware's own count is unknown.
+  heap may not have. The native gate `names` protects the margin ([STEPS.md](notes/STEPS.md)): 1.3.0
+  has 14 free names and the gate needs 8. The EVO firmware's own count is unknown.
 - **Integrals without a primitive** come back as typed, for example `1/(x^4+2)`. This is missing
   mathematics, not memory: a memory failure always says so.
 - **Left as they are on purpose** (2026-11-15 audit): `integrate(1/x,x,-a,a)` with symbolic bounds

@@ -122,6 +122,7 @@ def test_find_matches_the_name_or_the_command_and_all_is_sorted_by_name(engine):
     rows = [r[0] for r in mb.entries(cat, 4, '')]
     assert rows == sorted(rows, key=str.lower) and len(rows) == len(cat)
     assert menu('all', [31, 31, 51, 52, 75, 105])[0] == 'diff(,)'    # find "der": by name
+    assert menu('all', [31, 31, 71, 43, 75, 105])[0] == 'nCr(,)'     # find "ncr": the case is free
 
 
 def test_help_shows_the_name_explanation_and_example(engine):
@@ -287,7 +288,7 @@ def test_a_failed_line_stays_1d():
     ('riemann', 5, 6, '1 left 2 right 3 mid 4 trap'),
     ('desolve', 1, 2, 'Function, e.g. y (optional)'),
     ('tangent', 0, 3, 'Curve f(x) (required)'),
-    ('tangent', 2, 3, 'Center point (required)'),
+    ('tangent', 2, 3, 'Point of contact a (required)'),
     ('tangent', 1, 2, 'Variable or x=a (required)'),
     ('csquare', 1, 2, 'Variable (optional)'),
     ('quo', 1, 3, 'Denominator (required)'),
@@ -324,7 +325,7 @@ def test_every_argument_text_fits_the_hint_row():
             assert t and len(t) <= 31 and all(32 <= ord(c) < 127 for c in t), (entry, j, t)
             seen += 1
     assert seen > 70
-    assert U.ARGPH.endswith('|') and U.ARGPH.count('|') <= 62
+    assert U.ARGPH.endswith('|') and U.ARGPH.count('|') <= 67
 
 
 @pytest.mark.parametrize('before, text', [

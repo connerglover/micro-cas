@@ -295,6 +295,7 @@ def test_layout():
 def test_steps_are_refused():
     ans('solve(x^2<4,x)')
     assert R.go(('steps', 0))[1] == 'No steps; the answer is OK'
+    assert not R.HIST[0][4] & R.F_STEPS                     # so the hint row offers none
     R.need('fact')                                  # the fixture reads it
 
 

@@ -1,9 +1,9 @@
 # Install MicroCAS on the TI-84 EVO
 
-This guide is for **MicroCAS 1.2.0** (package format `packs-v1`). The easiest way to
+This guide is for **MicroCAS 1.3.0** (package format `packs-v1`). The easiest way to
 install it is the browser installer at <https://cas.connerglover.com>. The same
 package is a ZIP for manual transfer: the site calls it `microcas-calculator.zip`,
-and on a Release it is `microcas-v1.2.0.zip`. Releases before 1.0.2 were named cas-evo
+and on a Release it is `microcas-v1.3.0.zip`. Releases before 1.0.2 were named cas-evo
 (`cas-evo-calculator.zip`, `cas-evo-<tag>.zip`); they are the same program.
 The package preserves all v1 features with **33 compiled library packs in archive**
 (`CAS*.8mp2`) and **one launcher in RAM** (`CAS.8xpy2`): 34 files, well below the 3.5 MB storage allowance. `archive.json` in the ZIP
@@ -81,11 +81,11 @@ The EVO format and archive behavior come from
 [WebTILP's EVO implementation](https://github.com/adriweb/tilibs) and the
 [EVO Python transfer implementation](https://github.com/Evo-Programming/evo_usb_py).
 
-**Tested on a calculator:** CAS has been run on a physical TI-84 EVO, for 1.2.0 with test
-builds made in the two days before the release (November 2026). Five integrals with
-their steps back to back, and a session of 21 mixed calculus commands, ran without a
-memory error. The steps of `integrate(1/(x^4+1),x)` did not fit in memory; the answer did. The
-automatic tests of each release run the compiled files on a desktop build of the same
+**Tested on a calculator:** version 1.3.0 has not been run on a calculator yet. The last
+recorded runs on a physical TI-84 EVO used test builds of 1.2.0 (November 2026): five
+integrals with their steps back to back, and a session of 21 mixed calculus commands, ran
+without a memory error. The steps of `integrate(1/(x^4+1),x)` did not fit in memory; the
+answer did. The automatic tests of each release run the compiled files on a desktop build of the same
 MicroPython, which is not an EVO emulator.
 
 ## Test a build that is not released
@@ -166,6 +166,12 @@ Equivalent reordered expressions are acceptable.
 | `limit(sin(x)/x,x,0)` | `1` |
 | `sum(k^2,k,1,10)` | `385` |
 | `grad(x*y,[x,y])` | `[y,x]` |
+| `solve(x^2-5*x+6>0,x)` | `x<2 or x>3`; `>` is in the relation picker (2nd MATH) |
+| `solve(sin(x)=1/2,x)` | `x=pi/6,x=5*pi/6`, with `x in [0,2pi)` in the row above the edit line: the list covers one period |
+| `x^2\|x=3` | `9`; `\|` is number 8 of the relation picker |
+| `cross([1,2,3],[4,5,6])` | `[-3,6,-3]` |
+| `tangent(x^2,x,1)` | `y=2*x-1` |
+| `nCr(5,2)` | `10` (`ncr` works too) |
 | `integrate(1/(2+cos(x)),x,0,2*pi)` | `2*sqrt(3)*pi/3`; one of the heaviest commands for memory |
 
 Then try `sqrt(2)` and press **F5** (or < >) to request its decimal form: the
@@ -200,7 +206,7 @@ cancel, then check that `2+3` still returns `5`.
 | Left/right | Move the caret; with an empty editor, scroll the answer |
 | DEL | Backspace; `ans()` is removed as one unit |
 | CLEAR | Clear the edit line, close a menu, or cancel a calculation. Down past the newest entry leaves the history |
-| 2nd MATH | Relation picker: `= != < <= > >= !` |
+| 2nd MATH | Relation picker: `= != < <= > >= !`, and `\|` for a substitution |
 | 2nd 0 | All commands |
 | Fraction key | Stacked fraction: numerator box over denominator box |
 | 2nd fraction key | Template picker: square and nth root, e^x, 10^x, log base b, absolute value, integral, d/dx, nth derivative, sum, limit. Every box starts empty; optional boxes (log base, derivative order, limit direction, both integral bounds) may stay empty |
@@ -223,6 +229,17 @@ inserts `pi`, **2nd ×** inserts `e`, and **2nd −** / **2nd +** insert `[` and
 These 2nd keys follow the TI-84 Plus CE labels by key position; if a label
 printed on your Evo keypad says otherwise, report the key and what it typed.
 
+Things to know about the answers:
+
+- A stored variable is replaced by its value before a command sees it. After `3=>y`,
+  `diff(x^2*y,x,y)` is a third derivative, not a mixed partial. Type `purge(y)` first.
+- A trigonometric equation lists the solutions of one period. The row above the edit line says which:
+  `x in [0,2pi)`, `[0,360)` in degree mode, or `One period only`.
+- An inequality whose solution cannot be proved complete is refused with `Cannot solve`. This includes
+  trigonometric ones, parameters such as `a*x>1`, and `floor`, `gcd`, `min` or `max` of the unknown.
+- A name that CAS does not know before `(` gives `Unknown function`. Between a letter and a number
+  function type `*`: `x*gcd(4,6)`.
+
 History, stored variables/functions, and settings belong to the current run.
 Quit and restart starts a fresh session. Large or unsupported expressions may
 remain symbolic or return a size/time/memory message. Exact finite sums that exceed the
@@ -240,9 +257,11 @@ at 189,776 bytes, the steps of nine commands at 189,776 bytes, and 55 diagnostic
 at 212,000 bytes. Steps need more memory than the answer did: the steps of the
 longest integrals may show `Steps need too much memory` where their answers fit. Graphics are stubbed, so
 these are not calculator measurements. **MODE > About MicroCAS** shows the free
-heap, and a calculation that runs out of memory shows `Out of memory: restart CAS`;
-the next command usually still works, but a long session splits the free memory into
-small pieces, so quit (2nd MODE) and run CAS again to get it back in one piece. The 55-case diagnostic program (`CVTEST`) is a
+heap. When a calculation runs out of memory, CAS restarts its engine once by itself: the top row
+shows `Restarting engine...`, the history and the variables stay, the calculation runs again, and
+the top row then shows `Restarted` and the time. If that does not help, it shows `Out of memory: restart
+CAS`. The next command usually still works; to get all the memory back, quit (2nd MODE) and run
+CAS again. The 55-case diagnostic program (`CVTEST`) is a
 developer tool built and run in CI; it is not part of the package.
 
 If CAS fails before drawing its first screen, keep the complete traceback and

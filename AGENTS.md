@@ -126,7 +126,7 @@ Desktop build scripts can use the modern Python version pinned in CI.
 ## Calculator build and installation contract
 
 The user download is **`dist/microcas-calculator.zip`** (CI artifact
-`microcas-calculator`; on a GitHub Release `microcas-<tag>.zip`; the release version is
+`microcas-calculator`; on a Release `microcas-<tag>.zip`; the release version is
 `build/manifest.py` `VERSION`, recorded in `release.json` and `archive.json`). Its format is **packs-v1**
 ([docs/notes/FASTBOOT.md](docs/notes/FASTBOOT.md)): **33 compiled `.8mp2`
 packs for Archive** and the **`CAS.8xpy2` launcher for RAM**, 34 files. The
@@ -276,26 +276,25 @@ Artifact-dependent skips before packaging do not establish artifact acceptance.
 
 ## Branches, commits and Cloudflare
 
-`main` owns source. The build workflow runs only for pushed `v*` tags, GitHub
-Releases published for `v*` tags and manual dispatch, not for ordinary pushes or pull requests, so
+`main` owns source. The build workflow runs on Forgejo, only for pushed `v*` tags and manual
+dispatch, not for ordinary pushes, pull requests or Releases created in the UI, so
 run the local acceptance commands before committing. A successful tag run
 attaches `microcas-<tag>.zip` to the tag's Release on Forgejo and GitHub (creating it if
-missing) and updates `pages` with the exact `microcas-web-installer` artifact;
-only those two jobs get contents-write permission from the built-in token, and a
-Release created by that token starts no run. The publisher requires the tag to
-still name the built commit and never replaces a newer release on pages.
+missing), updates `pages` with the exact `microcas-web-installer` artifact and deploys it to the
+Cloudflare Worker; only that `publish` job gets contents-write permission from the built-in token.
+The publisher requires the tag to still name the built commit and never replaces a newer release on pages.
 Create a release tag only when the user asks for one. `build/cloudflare/`
 supplies its Worker configuration; `public/` is the only served directory.
 `pages/deployment.json` records the source commit, ref and run. Edit
 source/templates on main, not generated files on pages. Keep the independent
 deployment history; use normal pushes.
 
-Cloudflare is a **Worker connected to the `pages` Git branch**, not the previous
-Pages Direct Upload setup. Use [docs/HOSTING.md](docs/HOSTING.md) for dashboard
-settings, custom-domain setup and verification. Keep the repository private.
-Routine publication uses GitHub's built-in token; the removed Cloudflare API
-secret/account-variable flow is not needed. User-managed dashboard connection,
-DNS/TLS and physical USB success must be verified separately.
+Cloudflare is a **Worker that serves the `pages` branch**. The workflow deploys it with Wrangler;
+the dashboard's GitHub build and the previous Pages Direct Upload setup are no longer used.
+Use [docs/HOSTING.md](docs/HOSTING.md) for dashboard settings, custom-domain setup and verification. Keep the repository private.
+Routine publication uses Forgejo's built-in token and the Forgejo secrets `CLOUDFLARE_API_TOKEN`
+and `CLOUDFLARE_ACCOUNT_ID`; `GH_RELEASE_TOKEN` is for the GitHub mirror's Release.
+User-managed dashboard connection, DNS/TLS and physical USB success must be verified separately.
 
 Write concise intent-based commit messages. Preserve the established footer:
 
