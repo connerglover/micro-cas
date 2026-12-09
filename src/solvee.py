@@ -91,7 +91,8 @@ def onelog(r):                                                  #@L 3
             else:
                 p = 0
         if len(cs) > 1 and 0 < p < 100000 > q:
-            if p == 1 or q > 1 and i and K.N[t[1]][1] < 0:      # ln(3/5)/2, not -ln(5/3)/2
+            if p == 1 or q > 1 and i and (      # ln(3/5)/2, not -ln(5/3)/2; 1/ln(3/2), not -1/ln(2/3)
+                    K.N[t[1]][1] < 0 and t[i + 1] == K.ONE or p < q and t[i + 1] == K.MONE):
                 p, q, g = q, p, -g
             k = K.num(p, 0, q)
             k = K.mk((K.CALL, K.sym('ln'), k)) if q > 1 else K.fn_(K.LN, k)
