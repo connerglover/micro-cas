@@ -348,6 +348,20 @@ def test_the_steps_open_in_a_session_and_the_next_command_runs():
     assert R2.STEPS == [] and [e[1] for e in R2.HIST] == ['y=-30*e^(-2*x)-17', '2*x']
 
 
+@pytest.mark.parametrize('line', ["desolve([y'=1.2*y*(1-y),y(0)=0.1],y)", "desolve([y'=0.5*y,y(0)=2],y)"])
+def test_the_steps_open_with_decimals_typed(line, monkeypatch):
+    """Also when the solver works exactly and leaves ctx[X_APPROX] at 0: then record marks the
+    answer as a numeric fallback, and ENTER would run the line again."""
+    import printer
+    rec = printer.record
+    monkeypatch.setattr(printer, 'record', lambda v, job: (lambda r: r[:3] + (r[3] | R.F_APPROX,))(rec(v, job)))
+    C.fresh()
+    assert R.go(('eval', line))[3] & (R.F_STEPS | R.F_APPROX) == R.F_STEPS
+    monkeypatch.undo()
+    s = KS.run(line + '{enter}{snap}{enter}{snap}')
+    assert 'ENTER: steps' in s.snaps[0][1] and s.snaps[1][1].startswith('Steps 1-')
+
+
 def test_the_derivative_may_name_its_variable():
     """y'(t), as dy/dt is read, and conditions as arguments: the steps of the plain form."""
     ans = 'y=-30*e^(-2*t)-17'

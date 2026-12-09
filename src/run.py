@@ -781,6 +781,8 @@ def finish(job, rec):                                           #@L 2
                 rec = (R_MSG, M_CIRC, None, 0)
         if rec[0] == R_ANS:
             fl = rec[3] | FLAGS
+            if fl & F_STEPS and '.' in LINE:    # only desolve has steps with a decimal typed: the
+                fl &= ~F_APPROX                 # answer's decimals are not a numeric fallback
             if nm in HINTV:
                 fl |= F_PURGEHINT
             rec = (R_ANS, s, rec[2], fl)
