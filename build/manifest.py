@@ -33,7 +33,7 @@ MODULES = (
     ('node',      'CVNODE',    'R',   1300,       30),   # 28 + the giant-power hooks (6.1), gcd-first rationals
     ('nodeb',     'CVNODEB',   'R',   320,        8),
     ('alg',       'CVALG',     'R',   885,       20),   # + given, the substitution checks (CASAX)
-    ('parse',     'CVPARSE',   'R',   1425,       39),   # + odecall, bars and putin, the substitutions (CASIN)
+    ('parse',     'CVPARSE',   'R',   1425,       39),   # + desolve, bars and putin, the substitutions (CASIN)
     ('printer',   'CVPRINT',   'R',   905,       22),   # + series in powers of x-a (T1.7.md)
     ('run',       'CVRUN',     'R',   745,       27),   # + the names of other systems in start (CASIN), the loader rows of the new packs, memory-failure recovery (sweep), the steps job, the collection limit
     ('draw',      'CVDRAW',    'R',   1075,      28),   # + the MathPrint layout (MATHPRINT.md 5)
@@ -164,7 +164,7 @@ PACKS = (
     ('CASIN', ('run.start', 'parse.ti_rewrite', 'parse.expand_names', 'parse.putin',
                'parse.ti_implicit', 'parse.fnpre', 'parse.fnin', 'parse.mclose', 'parse.cutname',
                'parse.scan', 'parse.untok', 'parse.tokens', 'parse.hides', 'parse.bars',
-               'parse.odecall'), 'soft'),
+               'parse.desolve'), 'soft'),
     ('CASPR', ('printer',), 'soft'),
     # Computation helpers that never reach the loader (alg imports only node): loaded on first
     # use, and the last code to give way when a family needs memory.

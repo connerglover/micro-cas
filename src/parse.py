@@ -170,7 +170,7 @@ def iscall(v, c, ode, w, q):                                    #@L 7
         return True
     if c != C_UNK:
         return False
-    if v in CALL1 or ode and v in 'uy':
+    if v in CALL1 or ode and (v == 'u' or v == 'y'):
         return True
     if len(v) > 1 and v[1] != "'":
         return True                     # an uncut unknown name before '(' is a call
@@ -189,7 +189,7 @@ def iscall(v, c, ode, w, q):                                    #@L 7
     return False
 
 
-def odecall(v, w, q):                                           #@L 7
+def desolve(v, w, q):                                           #@L 7
     """iscall for a name on a line with desolve: None unless v is p, p' or p'', the function of an
     equation such as p'=p(1-p). Then p(t) is a call, and so is p(a) = ... at the start of an item, an
     initial condition (a number, or anything after a comma). The rest are products: p(1-p),
@@ -290,7 +290,7 @@ def lex(s):                                                     #@L 6
         t = toks[k]
         if t[0] == K_NAME and toks[k + 1][0] == K_LP:
             c = classify(t[1])
-            n = odecall(t[1], toks, k + 1) if ode and c == C_UNK else None
+            n = desolve(t[1], toks, k + 1) if ode and c == C_UNK else None
             if n or n is None and iscall(t[1], c, ode, toks, k + 1):
                 toks[k] = (K_NAME, t[1], t[2], t[3], F_CALL)
     return toks
@@ -722,7 +722,7 @@ def ti_implicit(toks, cut=1):                                   #@L 6
             e0 = t[3]
         lk = 2
         lend = xc == C_VAL or xc == C_UNK
-        lcall = odecall(x, w, q) if ode and paren and xc == C_UNK else None
+        lcall = desolve(x, w, q) if ode and paren and xc == C_UNK else None
         if dfn or lcall is None:
             lcall = dfn or iscall(x, xc, ode, w, q)
         out.append((K_NAME, x, s0, e0, F_CALL if lcall and paren else 0))

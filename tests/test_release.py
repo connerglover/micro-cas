@@ -410,7 +410,9 @@ def test_actual_entry_out_of_memory_shows_and_recovers(release_module):
         if state['armed'] and frame.f_code.co_name == app.final('run', 'need'):
             state['armed'] = False
             app.total = 0
-        elif not state['armed'] and frame.f_code.co_name == app.final('ui', 'panic'):
+        elif not state['armed'] and frame.f_code.co_name == app.final('ui', 'panic') and \
+                frame.f_code.co_filename.endswith(app.where('ui', 'panic') + '.py'):
+            # (the shrinker gives one short name to functions of several packs)
             app.total = None
 
     app.observer = observe

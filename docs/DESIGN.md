@@ -1114,7 +1114,7 @@ This is an exact port of cat §5.6.
   name of a command (`fnint`, `nderiv`, `nsolve`, ...).
 - **The `lend`/`lcall` state machine:** the call letters are `f`, `g` and `h`, plus `y`, `y'`,
   `y''` and `u` on a line containing `desolve`. There the letter with a prime is a call only as
-  `y(x)` or in a condition, and `y(1-y)` is a product (`odecall`, docs/notes/T3.md). So `y'(0)=0` is the condition `CALL(y', 0) = 0`,
+  `y(x)` or in a condition, and `y(1-y)` is a product (`parse.desolve`, docs/notes/T3.md). So `y'(0)=0` is the condition `CALL(y', 0) = 0`,
   not `y'*(0)`.
 - **`*` is the only thing inserted,** so the pass is idempotent.
 - **MicroCAS addition (D9):** the 1-letter alias `d` is FUNCTION only when it is not a stored
