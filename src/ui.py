@@ -48,6 +48,7 @@ EMODEL = None       # the LINE of the model; None: rebuild at the next emodel()
 EFLAT = True        # LINE is drawn and edited as a flat (1D) line
 PENDING = None      # (a, b): put the caret in the first empty slot of LINE[a:b] (emodel)
 ED1D = False        # LINE is 2D but over the layout caps (or out of memory): edited flat
+BOXED = False       # ( was pressed in an empty exponent box: the box is that group (edins)
 EFAIL = None        # the LINE a panic (reason 0 or 3) ran on: edited flat until it changes
 VIEWEND = -1        # the bottom history entry shown in MODE
 STATVIEW = None     # what the status row last showed (repainted only when it changes)
@@ -283,11 +284,11 @@ def tput(t):                                                   #@L 3
 def put(line, cur):                                            #@L 4
     """Every edit: the new line and caret with a typed key's side effects, unless the line would
     pass 256 characters (then only STATUS says so and False is returned)."""
-    global LINE, CUR, MODE, STATUS, HERO, DX, NOTE
+    global LINE, CUR, MODE, STATUS, HERO, DX, NOTE, BOXED
     if len(line) > 256:
         STATUS = 'Input limit: 256 characters'
         return False
-    LINE, CUR = line, cur
+    LINE, CUR, BOXED = line, cur, False
     MODE, STATUS, HERO, DX, NOTE = 0, '', not line, 0, ''
     return True
 
@@ -714,7 +715,7 @@ def edins(op, t=''):                                           #@L 3
     first), 'open' a bracket closed at the end of the slot, 'close' a closer, 'comma' (in a
     template at its largest form: to the next box in drawn order; after the order of a diff
     with its function: the next variable), and 'text' t (a text ending in '(' gets its closer)."""
-    global CUR
+    global CUR, BOXED
     s = LINE
     c = CUR
     M = EDMAP
@@ -741,8 +742,9 @@ def edins(op, t=''):                                           #@L 3
         put(s[:c] + ('^()' if p else '^(2)') + s[c:], c + (2 if p else 4))
     elif op == 'open':
         r = edslot(c)
-        if r[2] == 'W' and r[7] and r[0] == c and r[1] == c:
-            return                          # the empty exponent box is the group
+        if r[2] == 'W' and r[7] and r[0] == c and r[1] == c and not BOXED:
+            BOXED = True                    # the empty exponent box is the group; a second (
+            return                          # opens one in it: 2^((t-1)/4)
         e = r[1]
         put(s[:c] + t + s[c:e] + ')]}'['([{'.index(t)] + s[e:], c + 1)
     elif op == 'close':

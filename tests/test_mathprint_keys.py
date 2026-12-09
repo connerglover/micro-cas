@@ -27,7 +27,7 @@ STATE = (('LINE', ''), ('CUR', 0), ('XOFF', 0), ('MOD', 0), ('MODE', 0), ('SEL',
          ('HERO', True), ('DX', 0), ('ENTRYPOS', -1), ('LASTENTRY', ''), ('STATUS', ''),
          ('NOTE', ''), ('FULL', True), ('VIEW', None), ('EXOFF', 0), ('EH', 20),
          ('EDMAP', None), ('EMODEL', None), ('EFLAT', True), ('PENDING', None),
-         ('ED1D', False), ('EFAIL', None), ('VIEWEND', -1))
+         ('ED1D', False), ('EFAIL', None), ('VIEWEND', -1), ('BOXED', False))
 
 
 @pytest.fixture(autouse=True)
@@ -99,6 +99,9 @@ KEYS = [
     ('x+1|', [LP], 'x+1(|)'),
     ('|', [LP], '(|)'),
     ('x^(|)', [LP], 'x^(|)'),
+    ('x^(|)', [LP, LP], 'x^((|))'),                    # a second one is typed: 2^((t-1)/4)
+    ('x|', [POW, LP, 93, RP], 'x^(2)|'),
+    ('x|', [POW, LP, LP, 93, RP, DIV, 82, RP], 'x^((2)/4)|'),
     ('sin(|x)', [LP], 'sin((|x))'),
     ('(1)/(|2)', [LP], '(1)/((|2))'),
     ('|x', [SECOND, LP], '{|x}'),
