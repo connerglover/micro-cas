@@ -71,6 +71,7 @@ _CURRENT = [None]                   # the running test item (for keyscript.AFTER
 class _State(object):
     bundled = False
     device_dir = SRC
+    names = {}                      # bundled: source name -> device name
     levels = None
     entry_files = ()
 
@@ -186,6 +187,7 @@ def _setup_bundled():
         if entry:
             names[entry[0]] = entry[1]
             STATE.entry_files = (os.path.join(DIST, entry[1] + '.py'),)
+    STATE.names = names
     if names:
         sys.meta_path.insert(0, _DeviceAlias(names))
     lv = os.path.join(ROOT, 'dist', 'levels.json')
@@ -269,8 +271,14 @@ def _device_modules():
     return out
 
 
+def _module(name):
+    """The loaded module of a source name. With --bundled it may be loaded under its device name
+    only: test_print imports parse and printer, and CVPARSE imports CVNODE, never 'node'."""
+    return sys.modules.get(name) or sys.modules.get(STATE.names.get(name))
+
+
 def _node():
-    K = sys.modules.get('node')
+    K = _module('node')
     if K is not None and hasattr(K, 'N') and hasattr(K, 'NN'):
         return K
     return None
@@ -278,7 +286,7 @@ def _node():
 
 def _inject_hooks():
     for mod, attr, fn in HOOKS:
-        m = sys.modules.get(mod)
+        m = _module(mod)
         if m is not None and hasattr(m, attr) and getattr(m, attr) is None:
             setattr(m, attr, fn)
     K = _node()
@@ -319,7 +327,7 @@ class _GoSpy(object):
         self.orig = None
 
     def install(self):
-        m = sys.modules.get('run')
+        m = _module('run')
         go = getattr(m, 'go', None) if m is not None else None
         if go is None or not callable(go) or m not in _device_modules():
             return self
