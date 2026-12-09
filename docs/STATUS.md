@@ -43,7 +43,7 @@ Three kinds of evidence, never interchangeable:
 ## Prepared, not published: 1.3.0
 
 Branch `int/130`; not tagged. The package is
-**33 packs and CAS: 34 files**; the new packs are CASIN2D, CASINQ, CASNUM and CASVEC. Release notes and the
+**37 packs and CAS: 38 files**; the new packs are CASIN2D, CASINQ, CASNUM, CASVEC, CASODE2, CASSTE, CASSTL and CASSTO. Release notes and the
 EVO test list: [RELEASE-1.3.0.md](notes/RELEASE-1.3.0.md). What changed, by part:
 [HISTORY.md](notes/HISTORY.md).
 
@@ -111,7 +111,7 @@ Publication:
   while ASLR is on. One pass at one heap can be luck; see "How to verify".
 - **Interned names.** A session that reaches name 1,261 needs one 5,136-byte block, which a split
   heap may not have. The native gate `names` protects the margin ([STEPS.md](notes/STEPS.md)): 1.3.0
-  has 43 free names and the gate needs 8. The EVO firmware's own count is unknown.
+  has 30 free names and the gate needs 8. The EVO firmware's own count is unknown.
 - **Integrals without a primitive** come back as typed, for example `1/(x^4+2)`. This is missing
   mathematics, not memory: a memory failure always says so.
 - **Left as they are on purpose** (2026-11-15 audit): `integrate(1/x,x,-a,a)` with symbolic bounds

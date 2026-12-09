@@ -565,6 +565,16 @@ ms), about one collection or one larger pack each. In 300 random sessions of old
 imported 67.7 packs (990 KB) against 71.8 (986 KB) in f971716, with 1.2 failed imports against 4.6, and imports
 are what the EVO is slow at.
 
+### The input pack late in a session (2026-12-08)
+
+22 commands of a differential-equations worksheet, 21 with their steps, restarted the engine in 5 of 8 layouts
+at 173,360 and in 4 of 32 from 177,456 to 189,776; one of those runs also answered `Out of memory`. The failing allocation was the
+bytecode of `run.start`, one block of 3,618 bytes (3,331 before `dy/dx`): 65 KB were free, in runs of at
+most 3.6 KB. `run.start` is now three functions (`start`, `last`, `spell`), the largest 2,130 bytes. From 177,456
+up none of 32 runs restarts, and 4 of 8 still do at 173,360, each with every answer and every steps screen. 20 commands
+without steps, 15 of them `desolve`, never restart from 173,360 up, as before the change of `desolve`.
+The largest reloaded block is now `ui.redraw` (2,947 bytes, CASUX). Native runs, not hardware evidence.
+
 ### Steps (2026-11-14)
 
 Step-by-step working ([STEPS.md](STEPS.md)) adds four packs that only a steps job imports:

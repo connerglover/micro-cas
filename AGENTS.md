@@ -45,7 +45,7 @@ acceptance clearly distinguished.
 | Engine algorithms, representation, parser, UI architecture | Relevant sections of [docs/DESIGN.md](docs/DESIGN.md), then the affected module and its tests |
 | Device syntax, builtins, stack limits, TI-specific assumptions | [docs/reference/device-python.md](docs/reference/device-python.md); retain its evidence tags |
 | Loader, packs, minification, heap, bytecode, transfer formats | [docs/notes/FASTBOOT.md](docs/notes/FASTBOOT.md), [docs/notes/PACKAGING.md](docs/notes/PACKAGING.md), relevant `build/` code and the build workflow |
-| Step-by-step working (the steps job, its walks, screen and name pool) | [docs/notes/STEPS.md](docs/notes/STEPS.md), `src/sdiff.py`, `src/sint.py`, `src/sintb.py`, `src/sintc.py`, `src/salg.py`, `src/stepview.py`, `tests/test_steps.py` |
+| Step-by-step working (the steps job, its walks, screen and name pool) | [docs/notes/STEPS.md](docs/notes/STEPS.md), `src/sdiff.py`, `src/sint.py`, `src/sintb.py`, `src/sintc.py`, `src/salg.py`, `src/sexp.py`, `src/slim.py`, `src/sode.py`, `src/stepview.py`, `tests/test_steps.py`, `tests/test_odesteps.py` |
 | Calculator installation or user-reported device failure | [docs/INSTALL.md](docs/INSTALL.md) and [docs/STATUS.md](docs/STATUS.md) |
 | Website layout, copy, interaction or visual review | [PRODUCT.md](PRODUCT.md), root [DESIGN.md](DESIGN.md), and [.impeccable/surfaces/website-index-html.md](.impeccable/surfaces/website-index-html.md) |
 | Browser transfer or package migration | `website/installer.js`, `website/transport.js`, `website/tests/installer.test.js`, vendor provenance and packaging notes |
@@ -128,8 +128,8 @@ Desktop build scripts can use the modern Python version pinned in CI.
 The user download is **`dist/microcas-calculator.zip`** (CI artifact
 `microcas-calculator`; on a Release `microcas-<tag>.zip`; the release version is
 `build/manifest.py` `VERSION`, recorded in `release.json` and `archive.json`). Its format is **packs-v1**
-([docs/notes/FASTBOOT.md](docs/notes/FASTBOOT.md)): **34 compiled `.8mp2`
-packs for Archive** and the **`CAS.8xpy2` launcher for RAM**, 35 files. The
+([docs/notes/FASTBOOT.md](docs/notes/FASTBOOT.md)): **37 compiled `.8mp2`
+packs for Archive** and the **`CAS.8xpy2` launcher for RAM**, 38 files. The
 user runs CAS from the Python app (source `src/casevo.py`; `manifest.ENTRY`
 names it, and no pack may share its name). `build/manifest.py` `PACKS` defines each pack and its kind (ui, core,
 family, soft, view, aux); `PACKMAX` caps a pack's bytecode at 60,000 bytes. Read
@@ -199,6 +199,7 @@ python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke -
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 177456 --suite ui_definite
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 189776 --suite ui_steps
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 173360 --suite ui_steps_session
+python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 173360 --suite ui_ode
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 173360 --suite ui_restart
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 173360 --suite ui_long
 python build/micro_smoke.py --archive dist/archive --output dist/archive-smoke --run <v1.12-cas32> --heap 173360 --suite ui_new
@@ -219,7 +220,7 @@ runs 4,096 bytes below it, because native heap layout varies with the run's path
 and a pass at exactly the nominal heap can be luck. `ui_definite` runs eight everyday
 definite integrals back to back at 177,456, 4,096 above the lower measured heap. `ui_steps` opens and
 pages the steps of nine commands at the nominal start heap ([docs/notes/STEPS.md](docs/notes/STEPS.md)). `ui_steps_session` opens
-the steps of the five integrals of the 2026-11-21 hardware session back to back at 173,360 and 169,264. `ui_long` runs 21 mixed calculus commands in one session, `ui_new` 21
+the steps of the five integrals of the 2026-11-21 hardware session back to back at 173,360 and 169,264; `ui_ode` those of six differential equations with other commands between them. `ui_long` runs 21 mixed calculus commands in one session, `ui_new` 21
 of the 1.3.0 inputs (inequalities, `|`, number functions, vectors) with menus opened between them, and
 `ui_restart` forces 21 soft restarts. `ui_edit` types long 2D lines
 after a result. The 64-bit run uses the default `all` suite (UI, UI calculus, UI

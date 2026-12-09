@@ -13,7 +13,7 @@ version, commit, command or suite name; there is no need to read all of it.
 ## Deliveries, newest first
 
 - **1.3.0 prepared (2026-12-07; `int/130`; not tagged, not published).** Package:
-  33 packs and CAS, 34 files (new: CASIN2D, CASINQ, CASNUM, CASVEC). Every file name of 1.2.0 is still in the
+  37 packs and CAS, 38 files (new: CASIN2D, CASINQ, CASNUM, CASVEC, CASODE2, CASSTE, CASSTL, CASSTO). Every file name of 1.2.0 is still in the
   package, so the installer overwrites it and needs no new legacy record. Notes for users and the EVO
   test list: [RELEASE-1.3.0.md](RELEASE-1.3.0.md).
   1. **Memory** (b219b04, f971716): collection between nodes, compact packs without line tables, names

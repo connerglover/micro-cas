@@ -112,7 +112,7 @@ view pack. Leaving it out was measured too: `ui_steps_session` at 169,264 then p
 layouts instead of 13.
 
 The native suite `names` (a `build.yml` gate) opens a steps screen, loads every pack, interns
-every one-character string and fails unless `NAMES_LEAST` names are still free (8; 43 are). When it
+every one-character string and fails unless `NAMES_LEAST` names are still free (8; 30 are). When it
 fails, take names out: string constants of up to 10 characters, and module names the shrinker keeps
 (`dist/release.json` `names` lists the ones it changed), are names too. `build/archive.py` compiles with
 `mpy-cross -s CASALG`, not `-s CASALG.py`, which saves one name a pack (14 free became 46). An
@@ -120,7 +120,7 @@ early build did worse with it (`ui_steps_session` failed 52 runs of 221 instead 
 collections of 1.3.0 both fail 0 of 136. Crossing the line at engine
 load would cost about 7 KB in every session. The calculator's firmware holds its own set of
 built-in names, so its exact count is not known: only a measurement on the calculator can show
-that the 43 are enough there.
+that the 30 are enough there.
 
 **What a command costs** (native, measured with commands that did nothing):
 
@@ -144,7 +144,7 @@ resident pack showed what is left for code there:
 | 4,096 | 12 | 37 |
 | 8,192 | 29 | 167 |
 
-Every `build.yml` gate passes at all five. Treat 2 KB as the limit, and 35 names (43 less the
+Every `build.yml` gate passes at all five. Treat 2 KB as the limit, and 22 names (30 less the
 gate's 8).
 
 ## Walkers
