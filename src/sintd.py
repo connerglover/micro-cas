@@ -64,7 +64,8 @@ def pfrac(v, q, x, out, work):                                  #@L 3
 def g_bounds(args, out):                                        #@L 2
     """The integral after each substitution that opens the walk, with the bounds of its own
     variable: integrate(f,x,a,b)=c*integrate(q,u,u(a),u(b)). Yields the number of lines."""
-    SI, NO, S = R.MODS['sint'], R.MODS['norm'], R.STEPS
+    SI = R.MODS['sint']
+    NO, S = R.MODS['norm'], R.STEPS
     f, x, a, b = args
     c, n = K.ONE, 0
     for j in range(0, len(out) - 2, 2):

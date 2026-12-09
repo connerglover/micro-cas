@@ -24,7 +24,9 @@ def top(p, x):                                                  #@L 3
 def g_infinite(f, x, a, out):                                   #@L 2
     """limit(f, x, a) at a = oo or -oo: its lines and the check pair, or nothing. Yields True
     when there is a chain."""
-    SA, LB, S = R.MODS['salg'], R.MODS['limb'], R.STEPS
+    SA = R.MODS['salg']
+    LB = R.MODS['limb']
+    S = R.STEPS
     n0, g = len(S), f
     for turn in range(2):
         n1 = len(S)
@@ -116,7 +118,8 @@ def g_limit(args, ctx, out):                                    #@L 2
         return
     ctx[P.X_MV] = x
     R.need('lim')
-    LB, SA = R.MODS['limb'], R.MODS['salg']
+    LB = R.MODS['limb']
+    SA = R.MODS['salg']
     tail = (x, a, side) if q[1] else (x, a)
     if a == K.OO or K.isninf(a):
         if (yield g_infinite(f, x, a, out)):

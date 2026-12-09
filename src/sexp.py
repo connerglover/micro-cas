@@ -42,7 +42,8 @@ def once(e, x):                                                 #@L 4
 def g_collect(l, r, x, out):                                    #@L 2
     """l=r with x in several places, all of them in one exponential or logarithm (b, p), the
     logarithm b for p = 0: the equation a*kernel=b after its lines, or None."""
-    SA, NO = R.MODS['salg'], R.MODS['norm']
+    SA = R.MODS['salg']
+    NO = R.MODS['norm']
     b, p = SA.kernels(K.mk((K.EQ, l, r)), x)[0]
     w = K.sym('w')
     n, d = SA.frac(l)
