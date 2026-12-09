@@ -140,7 +140,7 @@ def g_solve(l, r, x, ctx, out):                                 #@L 2
     if v is None or ',' in s or '=' in s:           # (several answers)
         yield None
         return
-    z = yield P.g_eval(P.rpn(P.tokens(s, 0)), [ctx[P.X_DEG], None, 0, 1])
+    z = yield P.g_eval(P.rpn(P.lex(s)), [ctx[P.X_DEG], None, 0, 1])
     v = A.subst(v, tuple(ls[0]), tuple(ls[1]))
     if K.V[v] or K.V[z]:
         ok = A.nprobe(v, z) == A.LIKELY
