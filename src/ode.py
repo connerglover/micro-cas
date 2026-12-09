@@ -156,6 +156,16 @@ def g_desolve(args, ctx):                                       #@L 2
                 extra = K.rel_(K.EQ, y, root)
                 if check == K.ZERO and extra not in out:
                     out.append(extra)
+    slope = None
+    if conds and out is not None and len(constants) == 1:
+        R.need('ode2')
+        slope, b = yield R.MODS['ode2c'].g_slope(conds[0], eq, f, x, y, yp)
+        if slope == K.ZERO:             # a start on an equilibrium: sin(y) at pi, sqrt(1-y^2) at 1
+            b = K.rel_(K.EQ, y, b)
+            if b not in out:
+                out = tuple(out) + (b,)
+        elif slope == K.I:
+            out = ()
     more = par and len(conds) > len(constants)
     par = par[0] if more and len(par) == 1 and len(constants) == 1 else None
     results = []
@@ -171,17 +181,18 @@ def g_desolve(args, ctx):                                       #@L 2
             out = results = list(v)     # an equilibrium, for every value of the parameter
             break
         for e in v:
-            for t in () if conds else results:
+            for t in results:
                 t = K.N[t]
                 try:                    # the equilibrium that C1 = 0 already gives
-                    if t[1] == y and NO.normal(A.subst(t[2], c1, K.ZERO)) == K.N[e][2]:
+                    if t[1] == y == K.N[e][1] and NO.normal(A.subst(t[2], c1, K.ZERO)) == K.N[e][2]:
                         e = results[0]
                         break
                 except K.CasSoft:
                     pass
             if e not in results:
                 results.append(e)
-    if out is None or more and not results and par is None:
+    if out is None or not results and (more and par is None or
+                                       len(conds) == 1 and slope == K.ONE):
         out = K.mk(tuple([K.CALL, K.sym('desolve')] + list(args)))
     elif len(results) == 1:
         out = results[0]

@@ -23,8 +23,11 @@ def g_conditions(sol, conds, x, y, constants):                  #@L 2
                     ev = yield DF.g_deriv(ev, x)
                 ev = NO.normal(K.add_([A.subst(ev, x, at), K.neg_(rhs)]))
             elif order == 0:
-                ev = K.add_([A.subst(t[1], y, rhs), K.neg_(t[2])])
-                ev = NO.normal(A.subst(ev, x, at))
+                ev = A.subst(K.add_([t[1], K.neg_(t[2])]), x, at)
+                if K.free_of(ev, y):        # x^3/y^3 = ... at x = 0 holds for every y
+                    yield K.mk((K.LST,))
+                    return
+                ev = NO.normal(A.subst(ev, y, rhs))
             else:
                 yield None
                 return
@@ -170,12 +173,17 @@ def g_solution(sol, conds, x, y, constants, f, yp, ypp, par):   #@L 2
         t = K.N[v]
         es = yield R.MODS['ode2b'].g_invert(t[1], t[2], y, yp, not conds)
         for e in es or ():
-            ok = yield R.MODS['ode2c'].g_holds(e, conds, x, y)
+            ok = len(A.postorder(e)) < 23   # more nodes: the check could run out of room
+            if ok:
+                ok = yield R.MODS['ode2c'].g_holds(e, conds, x, y)
             if ok:
                 e = K.rel_(K.EQ, y, e)
                 ok = yield R.MODS['ode2c'].g_verify(e, f, x, y, yp, ypp, at)
                 if ok and e not in out:
                     out.append(e)
+                if ok is None and len(es) == 1:
+                    yield ()            # asin(y) = x^2+pi/2 has no solution past its one point
+                    return
             if not ok and not conds:
                 out = []
                 break

@@ -311,3 +311,42 @@ def test_the_branch_of_the_initial_value(g, h, values):
                 slope = (value.subs(X, at + e) - value.subs(X, at - e)) / (2 * e)
                 a = slope - rhs.subs({X: at, Y: value.subs(X, at)})
                 assert abs(complex(a.evalf(30))) < 1e-7 * (1 + abs(v)) ** 3, (eq, v, r)
+
+
+# -- the review of the explicit answers (docs/notes/T3.md) ------------------------------------------
+
+@pytest.mark.parametrize('text, want', [
+    ("[y'=y^2*sin(x),y(pi)=1/2],y", 'y=1/(cos(x)+3)'),          # was an internal error
+    ("y'=y^2*sin(x),y", 'y=1/(C1+cos(x)),y=0'),
+    # a start on an equilibrium that is no root of a polynomial
+    ("[y'=sin(y),y(0)=pi],y", 'y=pi'),
+    ("[y'=3/4*(4-y^2)/y,y(-2)=2],y", 'y=2'),
+    ("[y'=2x*sqrt(1-y^2),y(0)=1],y", 'y=1'),                    # asin(y)=x^2+pi/2 has no other point
+    ("[y'=5x^2*sqrt(1-y^2),y(0)=1],y", 'asin(y)=5*x^3/3+pi/2,y=1'),     # solved: wrong where x > 0
+    ("[y'=2y/x,y(0)=0],y", 'y=C1*x^2'),
+    ("[y'=k*x^2,y(0)=0,y(4)=0],y", 'y=0,k=0'),
+    # too large to solve for y: the relation, as before
+    ("[y'=sec(x)^2*(y^2+4)*y,y(1/2)=e],y",
+     '5*(2*ln(abs(y))-ln(abs(y^2+4)))/8=-5*tan(1/2)+5*tan(x)-5*ln(e^2+4)/8+5/4'),
+    ("dy/dy=3,y", 'desolve(y^2=3,y)'),
+    ("[y'=i*y,y(0)=1],y", 'y=e^(i*x)'),
+])
+def test_review_answers(text, want):
+    assert ans('desolve(' + text + ')') == want
+
+
+@pytest.mark.parametrize('text', [
+    "y'=sqrt(y),y(0)=-2", "y'=2x*sqrt(1-y^2),y(0)=2", "y'=ln(x),y(-1)=0",       # not real there
+    "y'=3y/x+sin(2x)*y^3,y(0)=1",       # x^6/y^2 = ... holds at x=0 for every y
+    "y'=k*y,y(0)=100,y(2)=0",
+])
+def test_no_solution(text):
+    assert R.go(('eval', 'desolve([' + text + '],y)'))[1] == 'No solution'
+
+
+@pytest.mark.parametrize('text', [
+    "y'=cos(y)^2,y(0)=pi",              # y=atan(x)+pi exists, and the integral has a pole at pi
+    "y'=k*y,y'(0)=3,y(0)=1",            # k=3
+])
+def test_unsolved_is_not_no_solution(text):
+    assert ans('desolve([' + text + '],y)').startswith('desolve(')

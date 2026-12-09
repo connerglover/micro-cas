@@ -20,18 +20,52 @@ def condition(cond, x, y):                                      #@L 3
     return order, lhs[2], ct[2]
 
 
+def g_slope(cond, eq, f, x, y, yp):                             #@L 2
+    # (y' at the first condition of f = 0, its value b): ZERO when y = b solves the equation, ONE
+    # for a real number (a solution exists), I when the equation is not real there (sqrt(y) at
+    # -1), else None
+    order, a, b = condition(cond, x, y)
+    v = None
+    try:
+        if order:
+            raise K.CasSoft()
+        if R.MODS['norm'].normal(A.subst(f, (y, yp), (b, K.ZERO))) == K.ZERO:
+            yield K.ZERO, b
+            return
+        ln = A.linear(f, yp)
+        s = R.MODS['ode2b'].mul(ln[1], ln[0], K.MONE)
+        a = A.nev(a)
+        n = 0                           # on both sides: 2x*sqrt(1-y^2) is 0 at (0,2)
+        for d in (0.001, -0.001):
+            n += type(A.nev(s, {x: a + d, y: A.nev(b)})) is complex
+        for e in A.postorder((eq, cond)):
+            t = K.N[e]
+            if t[0] == K.NUM and t[2]:
+                n = 0                   # typed with i
+        if n == 2:
+            v = K.I
+        elif type(A.nev(s, {x: a, y: A.nev(b)})) is not complex:
+            v = K.ONE
+    except K.CasSoft:
+        pass
+    yield v, b
+
+
 def g_holds(e, conds, x, y):                                    #@L 2
-    # do the conditions y(a)=b hold for y = e? None: they do, but e may have a pole between the
-    # first and the last, and then it is not one solution through both (y'=k*y^2, 1/(1-x))
+    # do the conditions y(a)=b hold for y = e? None: not certain. One is y'(a)=b, or e may have a
+    # pole between the first and the last (y'=k*y^2, 1/(1-x)): not one solution through both
     NO = R.need('norm')
     for cond in conds:
         order, at, rhs = condition(cond, x, y)
+        if order:
+            yield None
+            return
         try:
             v = NO.normal(K.add_([A.subst(e, x, at), K.neg_(rhs)]))
             v = yield R.MODS['normb'].g_iszero(v)
         except K.CasSoft:
             v = A.NO
-        if order or v == A.NO:
+        if v == A.NO:
             yield False
             return
     ok = True
@@ -100,7 +134,7 @@ def g_rebase(e, k, v):                                          #@L 2
 def g_verify(sol, f, x, y, yp, ypp, at):                        #@L 2
     # does sol solve f = 0? at: None, or the point of the initial condition. Around it a residual
     # counts that is 0 only on the solution's own interval (y' = sqrt(y), y = (x/2+1)^2): it is
-    # 0 at four points on either side.
+    # 0 at four points on either side; LIKELY needs no clear miss there. None: 0 at none of them.
     mark = K.NN
     NO = R.need('norm')
     DF = R.need('diff')
@@ -121,14 +155,17 @@ def g_verify(sol, f, x, y, yp, ypp, at):                        #@L 2
         d1 = NO.normal(f)
         ok = yield R.MODS['normb'].g_iszero(d1)
         good = ok == R.MODS['normb'].YES or ok == A.LIKELY
-        if not good and at is not None and t[1] == y:
+        if ok != R.MODS['normb'].YES and at is not None and t[1] == y:
             at = A.nev(at)
-            n = 0
+            n = s = 0
             for j in range(-4, 5):
                 d1 = {x: at + j * 0.015625}
-                if j and A.nabs(A.nev(f, d1)) < 1e-9 * (1.0 + A.nabs(A.nev(t[2], d1))):
-                    n += 1
-            good = n == 8
+                d2 = A.nabs(A.nev(f, d1))
+                d1 = 1e-9 * (1.0 + A.nabs(A.nev(t[2], d1)))
+                if j:
+                    n += d2 < d1
+                    s += d2 > 1000.0 * d1
+            good = None if s == 8 else n == 8 or good and not s
     except K.CasSoft:
         pass
     K.keep(mark, None)
