@@ -95,6 +95,7 @@ MODULES = (
     ('sintb',     'CVSINTB',   'L',   200,       10),
     ('sintc',     'CVSINTC',   'L',   200,       10),
     ('sintd',     'CVSINTD',   'L',   80,        3),   # F(b)-F(a); partial-fraction unknowns
+    ('sode',      'CVSODE',    'L',   200,       9),   # differential equations
     ('salg',      'CVSALG',    'L',   190,       7),
     ('stepview',  'CVSVIEW',   'U',   120,       4),   # the steps screen
     ('menu',      'CVMENU',    'U',   170,       7),
@@ -221,6 +222,7 @@ PACKS = (
     ('CASSTC', ('sintc',), 'family'),
     ('CASSTF', ('sintd',), 'family'),
     ('CASSTA', ('salg',), 'family'),
+    ('CASSTO', ('sode',), 'family'),
     ('CASSTV', ('stepview',), 'family'),
 )
 PACKMAX = 60000

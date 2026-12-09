@@ -117,6 +117,7 @@ DEV = {'cat': 'catalog',
  'sintb': 'sintb',
  'sintc': 'sintc',
  'sintd': 'sintd',
+ 'sode': 'sode',
  'stepv': 'stepview',
  'tangent': 'tangent',
  'sum': 'sums',
@@ -192,6 +193,7 @@ CLOSURE = {'catb': ('catb',),
  'sintb': ('sintb',),
  'sintc': ('sintc',),
  'sintd': ('sintd',),
+ 'sode': ('sode',),
  'stepv': ('stepv',),
  'sum': ('norm', 'sum')}
 COST = {}           # part key -> steady bytes; LINES: part key -> lines (the bundler's numbers)
@@ -693,13 +695,14 @@ def start(job):                                                 #@L 2
                 FLAGS |= e[4] & F_SOLN
             fl = TARGET is not None and job[0] == 'eval'    # a stored result: the line would
             for t in tk:                                    # not repeat (=> x); an inequality,
-                if t[1] == 'round' or type(t[1]) is float or t[1] != '=' and t[1] in P.RELOPS:
+                if t[1] == 'round' or type(t[1]) is float and f != 'desolve' or t[1] != '=' and t[1] in P.RELOPS:
                     fl = True           # or a decimal: the walk is exact, the answer not (x^2.5)
-            if (f == 'diff' or f == 'integrate' or f == 'solve' or f == 'limit') and not fl:
+            if (f == 'diff' or f == 'integrate' or f == 'solve' or f == 'limit' or
+                    f == 'desolve' and "'" * 2 not in LINE) and not fl:
                 FLAGS |= F_STEPS
                 if job[0] != 'eval':     # the last command gives way to its walk: '?' cannot
                     STEPS.append(f)      # be typed, and g_eval hands it the evaluated arguments
-                    CMDS['?'] = ({'diff': 'sdiff', 'integrate': 'sint'}.get(f, 'salg'), 'g_walk',
+                    CMDS['?'] = ({'diff': 'sdiff', 'integrate': 'sint', 'desolve': 'sode'}.get(f, 'salg'), 'g_walk',
                                  1, 7, P.F_NOAUTO, ())
                     code[i] = ('F', '?') + tuple(code[i][2:])
         if job[0] != 'eval' and not STEPS:
