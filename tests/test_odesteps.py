@@ -234,12 +234,12 @@ def test_the_skydiver_reads_as_the_class_writes_it():
 def test_the_logistic_equation_shows_its_partial_fractions():
     got = work("desolve([y'=y/5*(1-y/100),y(0)=3],y)", 'y=300/(97*e^(-x/5)+3)')
     assert got[:6] == [
-        ('Separate variables', 'integrate(1/(y*(1-y/100)),y)=integrate(1/5,x)'),
-        ('Set up partial fractions', '1/(y*(1-y/100))=A/y+B/(1-y/100)'),
-        ('Solve for the coefficients', 'A=1,B=1/100'),
-        ('Partial fractions', '1/(y*(1-y/100))=1/y+1/(100*(1-y/100))'),
-        ('Integrate both sides', 'ln(abs(y))-ln(abs(1-y/100))=x/5+C'),
-        ('Combine the logarithms', 'ln(abs(y/(1-y/100)))=x/5+C')]
+        ('Separate variables', 'integrate(100/(y*(100-y)),y)=integrate(1/5,x)'),
+        ('Set up partial fractions', '100/(y*(100-y))=A/y+B/(100-y)'),
+        ('Solve for the coefficients', 'A=1,B=1'),
+        ('Partial fractions', '100/(y*(100-y))=1/y+1/(100-y)'),
+        ('Integrate both sides', 'ln(abs(y))-ln(abs(100-y))=x/5+C'),
+        ('Combine the logarithms', 'ln(abs(y/(100-y)))=x/5+C')]
 
 
 def test_a_second_condition_finds_the_letter():

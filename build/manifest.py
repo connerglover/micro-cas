@@ -96,6 +96,8 @@ MODULES = (
     ('sintc',     'CVSINTC',   'L',   200,       10),
     ('sintd',     'CVSINTD',   'L',   80,        3),   # F(b)-F(a); partial-fraction unknowns
     ('sode',      'CVSODE',    'L',   200,       9),   # differential equations
+    ('sodeb',     'CVSODEB',   'L',   130,       7),
+    ('sodec',     'CVSODEC',   'L',   190,       8),
     ('salg',      'CVSALG',    'L',   190,       7),
     ('stepview',  'CVSVIEW',   'U',   120,       4),   # the steps screen
     ('menu',      'CVMENU',    'U',   170,       7),
@@ -134,6 +136,7 @@ PARTS = {
     'ode': ('ode', 'odeb', 'odec', 'oded'),
     'real': ('real', 'imag'),       # keys that are names already (notes/EVERYDAY.md)
     'sdiff': ('sdiff', 'tangent'),      # the classroom commands need no pack of their own
+    'sode': ('sode', 'sodeb', 'sodec'),
     'menu': ('menu', 'menub', 'cat'),
 }
 
@@ -222,7 +225,7 @@ PACKS = (
     ('CASSTC', ('sintc',), 'family'),
     ('CASSTF', ('sintd',), 'family'),
     ('CASSTA', ('salg',), 'family'),
-    ('CASSTO', ('sode',), 'family'),
+    ('CASSTO', ('sode', 'sodeb', 'sodec'), 'family'),
     ('CASSTV', ('stepview',), 'family'),
 )
 PACKMAX = 60000

@@ -92,7 +92,7 @@ def test_heap_gates_run_every_suite_on_the_compiled_release():
         gates = gates[3:] if bits else gates[2:]
         rows.append((suite, heap, bits))
     for suite in ('startup', 'ui', 'ui_edit', 'ui_calculus', 'ui_definite', 'ui_steps',
-                  'ui_steps_session', 'ui_long', 'ui_new', 'ui_restart', 'names', 'probe'):
+                  'ui_steps_session', 'ui_ode', 'ui_long', 'ui_new', 'ui_restart', 'names', 'probe'):
         assert any(r[0] == suite and r[2] is None for r in rows), suite
     assert ('startup', 95000, None) in rows and ('all', 500000, '64') in rows
     assert '--archive dist/archive' in text and 'micropython-cas${bits:-32}' in text
