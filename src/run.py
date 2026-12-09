@@ -690,9 +690,9 @@ def start(job):                                                 #@L 2
             if e is not None:
                 FLAGS |= e[4] & F_SOLN
             fl = TARGET is not None and job[0] == 'eval'    # a stored result: the line would
-            for t in tk:                                    # not repeat (=> x); a decimal:
-                if t[1] == 'round' or t[0] == P.K_NUM and type(t[1]) is float:
-                    fl = True           # the walk is exact, the answer is not (x^2.5)
+            for t in tk:                                    # not repeat (=> x); an inequality,
+                if t[1] == 'round' or type(t[1]) is float or t[1] != '=' and t[1] in P.RELOPS:
+                    fl = True           # or a decimal: the walk is exact, the answer not (x^2.5)
             if (f == 'diff' or f == 'integrate' or f == 'solve' or f == 'limit') and not fl:
                 FLAGS |= F_STEPS
                 if job[0] != 'eval':     # the last command gives way to its walk: '?' cannot

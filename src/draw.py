@@ -32,16 +32,16 @@ TGAP = 3
 # The argument table (QPL Q4, Q5; MATHPRINT.md 3.3, 7.5): ;name[#count]:<required><boxed><codes>;
 # required: the arguments ENTER needs (an empty box after them is optional: mshut flags it, tidy
 # drops it); boxed: the boxes a menu inserts (menub.insertion); codes: one
-# ui.ARGPH phrase per argument (A-Z a-z 0-9), * after the last one repeats it. #count: the form
+# ui.ARGPH phrase per argument (A-Z a-z 0-9 < = > ? @), * after the last one repeats it. #count: the form
 # with that many arguments. / and ^ are the fraction and exponent slots.
 ARGS = (';simplify:11C;expand:11D;factor:11EF;solve:12GH;together:11I;partfrac:11JF;diff:22KLM;'
         'integrate:24NOPQ;limit:34RFST;limit#2:22RU;taylor:23VWX;taylor#4:33VFYX;sum:44Zabc;'
         'riemann:56dFefgh;desolve:12ij;desolve#3:11ikj;grad:11lm;dot:2266;cross:2266;norm:116;div:116m;curl:116m;polararea:44nopq;'
         'paramarea:55rstbu;arclen:44vFbu;arclen#5:55rstbu;approx:11w;purge:11xy*;log:12Az;'
         'surd:2201;sqrt:110;exp:112;abs:113;sign:11A;floor:11A;ceil:11A;/:2245;^:112;'
-        'gcd:22A*;lcm:22A*;mod:22AA;nCr:22AA;nPr:22AA;min:22A*;max:22A*;round:12AA;re:11A;im:11A;'
-        'conj:11A;arg:11A;'
-        'tangent:33vFY;tangent#2:22vU;csquare:113F;quo:2245F;rem:2245F;')
+        'gcd:227*;lcm:227*;mod:2245;nCr:2289;nPr:2289;min:22<*;max:22<*;round:123=;re:11>;im:11>;'
+        'conj:11>;arg:11>;'
+        'tangent:33vF?;tangent#2:22vU;csquare:113F;quo:2245F;rem:2245F;')
 MPREC = {'=>': 1, ':=': 1, '|': 2, '=': 3, '!=': 3, '<': 3, '<=': 3, '>': 3, '>=': 3, '+': 4, '-': 4,
          '*': 5, '/': 5, '^': 7}
 # parse.FNT: the functions the engine cuts out of a longer name (ysin( is y*sin(, kln( k*ln()

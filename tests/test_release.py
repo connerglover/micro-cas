@@ -513,15 +513,29 @@ def test_tight_packs_bind_hot_builtins_and_keep_their_globals_table_off_full():
 
 
 def test_release_version_is_recorded(release_module):
-    # v1.0.0, v1.0.1, v1.0.2, v1.0.3, v1.0.4, v1.1.0, v1.1.1, v1.2.0: build/manifest.py VERSION is the release's version; release.json records it and
+    # v1.0.0, v1.0.1, v1.0.2, v1.0.3, v1.0.4, v1.1.0, v1.1.1, v1.2.0, v1.3.0: build/manifest.py VERSION is the release's version; release.json records it and
     # the About screen (src/menu.py) shows the same text; tags are v<VERSION> (docs/HOSTING.md)
     man = importlib.util.spec_from_file_location('manifest_v', ROOT / 'build/manifest.py')
     module = importlib.util.module_from_spec(man)
     man.loader.exec_module(module)
     meta = json.loads((ROOT / 'dist/release.json').read_text('ascii'))
-    assert meta['release'] == module.VERSION == '1.2.0'
+    assert meta['release'] == module.VERSION == '1.3.0'
     assert ("'MicroCAS %s / TI-84 EVO'" % module.VERSION) in (ROOT / 'src/menu.py').read_text()
     assert ('MicroCAS ' + module.VERSION) in (ROOT / 'docs/INSTALL.md').read_text('utf-8')
+
+
+def test_the_installer_knows_every_file_of_the_previous_release(release_module):
+    """The installer cleans up by name (website/installer.js cleanupPlan): a name is known when the
+    current package has it, which overwrites it, or a legacy record does. A pack that is dropped or
+    renamed needs such a record. These are the packs of v1.0.4 to v1.2.0; CAS is the launcher."""
+    old = ('CASALG CASAX CASBIG CASDEF CASFAC CASIN CASIN2 CASIN2B CASIN2C CASIN3 CASIN3B CASINT CASK1 '
+           'CASK2 CASLIM CASMNU CASODE CASPR CASSOL CASSTA CASSTB CASSTC CASSTD CASSTF CASSTI CASSTV '
+           'CASSUM CASUI CASUX CAS').split()
+    meta = json.loads((ROOT / 'dist/release.json').read_text('ascii'))
+    known = set(meta['owner'].values()) | {'CAS'}
+    for f in (ROOT / 'website').glob('legacy-*.json'):
+        known.update(x['module'] for x in json.loads(f.read_text('utf-8'))['files'])
+    assert len(old) == 30 and not set(old) - known
 
 
 def test_engine_packs_read_module_ints_as_literals_but_never_patched_tables(booted):

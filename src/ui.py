@@ -104,7 +104,9 @@ ARGPH = ('Argument|Angle|Expr. to simplify|Expr. to expand|Expr. or integer|Vari
          'Independent var.|Function|Vars, e.g. [x,y,z]|Radius r(t)|Angle variable|Start angle|'
          'End angle|x(t)|y(t)|Parameter t|End value|Curve f(x)|Expr. to evaluate|'
          'Variable to delete|More variables|Base (empty: 10)|Radicand|Root index|'
-         'Exponent|Expression|Numerator|Denominator|Vector, e.g. [1,2,3]|')
+         'Exponent|Expression|Numerator|Denominator|Vector, e.g. [1,2,3]|Integer|'
+         'Number of items n|Number chosen k|Real number|Decimals (empty: 0)|Number, e.g. 3+4i|'
+         'Point of contact a|')
 # The choice boxes: command, argument index and the values that argument takes. Its ARGPH phrase
 # numbers them; the number keys pick one and nothing else can be typed there (choices, pick).
 CHOICE = {'riemann': (5, ('left', 'right', 'mid', 'trap')), 'limit': (3, ('+', '-'))}
@@ -226,7 +228,7 @@ def arghelp(nm, j, n):                                         #@L 4
     else:
         return ''
     k = ord(c)
-    k = k + 4 if k < 58 else k - 65 if k < 91 else k - 71       # 0-9 after A-Z a-z
+    k = k + 4 if k < 58 else k + 2 if k < 65 else k - 65 if k < 91 else k - 71
     i = 0
     for q in range(k):
         i = ARGPH.find('|', i) + 1
