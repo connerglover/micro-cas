@@ -187,7 +187,7 @@ analysis, approximate answers, and every other command.
 - C is the constant of the working, C1 the solver's in a general answer (they may differ by a factor), D the constant
   factor `+-e^C`.
 - The loader keys are names that exist anyway (`desolve`, `join`, `split`), and no string constant is short: the
-  pack costs one interned name, its own. A decimal in the equation is worked as a fraction.
+  pack costs two interned names (measured: 43 free before, 41 after). A decimal in the equation is worked as a fraction.
 - No steps: second order (no hint either), Bernoulli, exact and homogeneous equations, integrals without an elementary
   form, an unevaluated answer.
 - `tests/test_odesteps.py` gives each line the true solution, which SymPy checks, and compares both sides. The
