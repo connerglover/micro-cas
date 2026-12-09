@@ -541,29 +541,7 @@ def start(job):                                                 #@L 2
             if s.count('ans()') > MAXANS:
                 raise K.CasError(M_MANYANS)
             s = s.replace('ans()', '(' + ANS + ')')
-        # other spellings of the inverse functions (arcsin, arcsinx, arsinh); with a '|', the
-        # TI-Nspire's 'and' between the conditions
-        a = 'arc and the like'           # slices of a long string: no interned names
-        for f in P.INV if a[:2] in s else ():
-            if f[-1] == 'c' or f == 'cot':     # arcsecx: the paper notation has no asecx
-                s = s.replace(a[:3] + f + '(', ' ' + P.INV[f] + '(')    # xarcsec(2)
-                if a[:3] + f in s:
-                    raise K.CasError('Missing (')
-            s = s.replace(a[:3] + f, P.INV[f])
-            if f[-1] == 'h':
-                s = s.replace(a[:2] + f, P.INV[f])
-        if '|' in s:
-            s = s.replace(a[3:8], '|')
-        a = 'desolve( d./d. (d.)/(d.) diff(.,.)'.split()
-        if a[0] in s or 'd' + a[0][2:] in s:     # dy/dx, also as a fraction or diff(y,x): y'(x)
-            for f in a[1:]:
-                i = f.find('.')
-                for j in range(len(s) - len(f), -1, -1):
-                    t = s[j:j + len(f)]
-                    y = t[i]
-                    x = t[-1] if t[-1] != ')' else t[-2]
-                    if y.isalpha() and x.isalpha() and x != y and t == f.replace('.', y, 1).replace('.', x):
-                        s = s[:j] + y + "'" + '(' + x + ')' + s[j + len(f):]
+        s = spell(s)
         tk = P.lex(s)                    # stage 3
         n = len(tk)
         if job[0] != 'eval' and n and tk[0][1] == 'purge':
@@ -678,72 +656,113 @@ def start(job):                                                 #@L 2
             if u:
                 code.append(('s', u, code[-1][2]))
                 code.append(('F', 'solve', 2, code[-1][2]))
-        FLAGS = F_DEG if SET['deg'] else 0
-        if job[0] != 'eval':
-            FLAGS = HIST[FORMINDEX][4] & F_DEG
-        if call and ALIAS.get(t0[1], t0[1]) == 'integrate':      # rule 6: + C
-            d = 0
-            cm = 0
-            for i in range(1, n):
-                k = tk[i][0]
-                if k == P.K_LP or k == P.K_LB:
-                    d += 1
-                elif k == P.K_RP or k == P.K_RB:
-                    d -= 1
-                    if not d:
-                        break
-                elif d == 1 and k == P.K_COMMA:
-                    cm += 1
-            # + C when the line is still an antiderivative: the call alone, or with terms and
-            # factors after it (integrate(sin(x),x)+1). Not as an operand of ^ or !, nor in a
-            # relation or a list: integrate(x,x)=3 showed its roots + C.
-            if cm <= 1 and (i == n - 1 or (tk[i + 1][0] == P.K_OP and tk[i + 1][1] in '+-*/')):
-                for j in range(i + 1, n):
-                    k = tk[j][0]
-                    d += (k == P.K_LP or k == P.K_LB) - (k == P.K_RP or k == P.K_RB)
-                    if not d and (k == P.K_COMMA or (k == P.K_OP and tk[j][1] in P.RELOPS)):
-                        cm = 9
-                if cm <= 1:
-                    FLAGS |= F_PLUSC
-        i = len(code) - 1
-        while i >= 0 and code[i][0] == 'P':
-            i -= 1
-        if i >= 0 and code[i][0] == 'F':
-            f = ALIAS.get(code[i][1], code[i][1])
-            e = CMDS.get(f)
-            if e is not None:
-                FLAGS |= e[4] & F_SOLN
-            fl = TARGET is not None and job[0] == 'eval'    # a stored result: the line would
-            for t in tk:                                    # not repeat (=> x); an inequality,
-                if t[1] == 'round' or type(t[1]) is float and f not in ('solve', 'limit', 'desolve') or (
-                        t[1] != '=' and t[1] in P.RELOPS):
-                    fl = True           # or a decimal: the walk is exact, the answer not (x^2.5)
-            if (f == 'diff' or f == 'integrate' or f == 'solve' or f == 'limit' or
-                    f == 'desolve' and "'" * 2 not in LINE) and not fl:
-                FLAGS |= F_STEPS
-                if job[0] != 'eval':     # the last command gives way to its walk: '?' cannot
-                    STEPS.append(f)      # be typed, and g_eval hands it the evaluated arguments
-                    CMDS['?'] = ({'diff': 'sdiff', 'integrate': 'sint', 'desolve': f}.get(f, 'salg'), 'g_walk',
-                                 1, 7, P.F_NOAUTO, ())
-                    code[i] = ('F', '?') + tuple(code[i][2:])
-        if job[0] != 'eval' and not STEPS:
-            raise K.CasError(M_NOSTEPS)
-        ctx = [1 if FLAGS & F_DEG else 0, None, 0, 0]
-        for it in code:                  # the commands of the line
-            if it[0] == 'F':
-                f = ALIAS.get(it[1], it[1])
-                e = CMDS.get(f)
-                if len(f) > 1 and f[1] != "'" and P.classify(f) == P.C_UNK:
-                    raise K.CasError('Unknown function: ' + f[:13])
-                if e is not None:
-                    definite = f == 'integrate' and it[2] == 4 and e[1] == 'g_integrate'
-                    if e[0] not in ks:
-                        ks.append(e[0])
-                    for r in (() if definite else e[5]):
-                        if r not in rs:
-                            rs.append(r)
+        ctx = last(job, code, tk, ks, rs)
     CTX = code
     return code, ctx, ks, rs
+
+
+# start in three functions: each is one block of the pack, and late in a long session no run of 3.6 KB
+# is left (docs/notes/FASTBOOT.md)
+def spell(s):                                                   #@L 3
+    """The line with other spellings of a name or a derivative written as the engine's own."""
+    # other spellings of the inverse functions (arcsin, arcsinx, arsinh); with a '|', the
+    # TI-Nspire's 'and' between the conditions
+    a = 'arc and the like'           # slices of a long string: no interned names
+    for f in P.INV if a[:2] in s else ():
+        if f[-1] == 'c' or f == 'cot':     # arcsecx: the paper notation has no asecx
+            s = s.replace(a[:3] + f + '(', ' ' + P.INV[f] + '(')    # xarcsec(2)
+            if a[:3] + f in s:
+                raise K.CasError('Missing (')
+        s = s.replace(a[:3] + f, P.INV[f])
+        if f[-1] == 'h':
+            s = s.replace(a[:2] + f, P.INV[f])
+    if '|' in s:
+        s = s.replace(a[3:8], '|')
+    a = 'desolve( d./d. (d.)/(d.) diff(.,.)'.split()
+    if a[0] in s or 'd' + a[0][2:] in s:     # dy/dx, also as a fraction or diff(y,x): y'(x)
+        for f in a[1:]:
+            i = f.find('.')
+            for j in range(len(s) - len(f), -1, -1):
+                t = s[j:j + len(f)]
+                y = t[i]
+                x = t[-1] if t[-1] != ')' else t[-2]
+                if y.isalpha() and x.isalpha() and x != y and t == f.replace('.', y, 1).replace('.', x):
+                    s = s[:j] + y + "'" + '(' + x + ')' + s[j + len(f):]
+    return s
+
+
+def last(job, code, tk, ks, rs):                                #@L 3
+    """The flags, the families and the rule sets of the line; its last command has steps, or in
+    a steps job gives way to its walk. Returns ctx."""
+    global FLAGS
+    n = len(tk)
+    t0 = tk[0] if n else (0, '', 0, 0, 0)
+    call = t0[0] == P.K_NAME and t0[4] & P.F_CALL and n > 1
+    FLAGS = F_DEG if SET['deg'] else 0
+    if job[0] != 'eval':
+        FLAGS = HIST[FORMINDEX][4] & F_DEG
+    if call and ALIAS.get(t0[1], t0[1]) == 'integrate':      # rule 6: + C
+        d = 0
+        cm = 0
+        for i in range(1, n):
+            k = tk[i][0]
+            if k == P.K_LP or k == P.K_LB:
+                d += 1
+            elif k == P.K_RP or k == P.K_RB:
+                d -= 1
+                if not d:
+                    break
+            elif d == 1 and k == P.K_COMMA:
+                cm += 1
+        # + C when the line is still an antiderivative: the call alone, or with terms and
+        # factors after it (integrate(sin(x),x)+1). Not as an operand of ^ or !, nor in a
+        # relation or a list: integrate(x,x)=3 showed its roots + C.
+        if cm <= 1 and (i == n - 1 or (tk[i + 1][0] == P.K_OP and tk[i + 1][1] in '+-*/')):
+            for j in range(i + 1, n):
+                k = tk[j][0]
+                d += (k == P.K_LP or k == P.K_LB) - (k == P.K_RP or k == P.K_RB)
+                if not d and (k == P.K_COMMA or (k == P.K_OP and tk[j][1] in P.RELOPS)):
+                    cm = 9
+            if cm <= 1:
+                FLAGS |= F_PLUSC
+    i = len(code) - 1
+    while i >= 0 and code[i][0] == 'P':
+        i -= 1
+    if i >= 0 and code[i][0] == 'F':
+        f = ALIAS.get(code[i][1], code[i][1])
+        e = CMDS.get(f)
+        if e is not None:
+            FLAGS |= e[4] & F_SOLN
+        fl = TARGET is not None and job[0] == 'eval'    # a stored result: the line would
+        for t in tk:                                    # not repeat (=> x); an inequality,
+            if t[1] == 'round' or type(t[1]) is float and f not in ('solve', 'limit', 'desolve') or (
+                    t[1] != '=' and t[1] in P.RELOPS):
+                fl = True           # or a decimal: the walk is exact, the answer not (x^2.5)
+        if (f == 'diff' or f == 'integrate' or f == 'solve' or f == 'limit' or
+                f == 'desolve' and "'" * 2 not in LINE) and not fl:
+            FLAGS |= F_STEPS
+            if job[0] != 'eval':     # the last command gives way to its walk: '?' cannot
+                STEPS.append(f)      # be typed, and g_eval hands it the evaluated arguments
+                CMDS['?'] = ({'diff': 'sdiff', 'integrate': 'sint', 'desolve': f}.get(f, 'salg'), 'g_walk',
+                             1, 7, P.F_NOAUTO, ())
+                code[i] = ('F', '?') + tuple(code[i][2:])
+    if job[0] != 'eval' and not STEPS:
+        raise K.CasError(M_NOSTEPS)
+    ctx = [1 if FLAGS & F_DEG else 0, None, 0, 0]
+    for it in code:                  # the commands of the line
+        if it[0] == 'F':
+            f = ALIAS.get(it[1], it[1])
+            e = CMDS.get(f)
+            if len(f) > 1 and f[1] != "'" and P.classify(f) == P.C_UNK:
+                raise K.CasError('Unknown function: ' + f[:13])
+            if e is not None:
+                definite = f == 'integrate' and it[2] == 4 and e[1] == 'g_integrate'
+                if e[0] not in ks:
+                    ks.append(e[0])
+                for r in (() if definite else e[5]):
+                    if r not in rs:
+                        rs.append(r)
+    return ctx
 
 
 def finish(job, rec):                                           #@L 2

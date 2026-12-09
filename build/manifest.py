@@ -168,7 +168,7 @@ PACKS = (
     ('CASK2', ('parse', 'run'), 'core'),
     # Soft packs stay cached but give way when a computation needs memory (one reload later).
     # Their largest functions come first: each is one block, and free memory is least cut up then.
-    ('CASIN', ('run.start', 'parse.ti_rewrite', 'parse.expand_names', 'parse.putin',
+    ('CASIN', ('run.start', 'run.last', 'run.spell', 'parse.ti_rewrite', 'parse.expand_names', 'parse.putin',
                'parse.ti_implicit', 'parse.fnpre', 'parse.fnin', 'parse.mclose', 'parse.cutname',
                'parse.scan', 'parse.untok', 'parse.tokens', 'parse.hides', 'parse.bars',
                'parse.desolve'), 'soft'),
