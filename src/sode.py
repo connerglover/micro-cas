@@ -99,13 +99,34 @@ def ln(v):                                                      #@L 4
             K.fn_(K.LN, v if K.csign(v) > 0 else K.fn_(K.ABS, v)))
 
 
+def letter(j, g, x, y, conds):                                  #@L 3
+    # a constant of the working: A, B, C or D (j: 0 to 3), or a later letter when the equation
+    # has that one (dC/dt=-k*C)
+    for j in range(j, 16, 4):
+        s = K.sym('ABCDPQRSUVWXKLMN'[j])
+        if K.free_of(K.mk((K.LST, g, x, y) + tuple(conds)), s):
+            return s
+    stop()
+
+
 def left(k, u):                                                 #@L 3
     return mul(k, K.fn_(K.LN, K.fn_(K.ABS, u)))
 
 
+def real(e):                                                    #@L 3
+    # no steps for a value with i in it: ln(abs(y)) is for real ones
+    for n in A.postorder(e):
+        n = K.N[n]
+        if n[0] == K.NUM and n[2]:
+            stop()
+
+
 def g_sign(e):                                                  #@L 2
-    # 1 or -1; 0: a value with a letter in it
-    v = 0 if K.V[e] else A.nev(e)
+    # 1 or -1; 0: a value with a letter in it. A complex value stops, and one past the floats
+    try:
+        v = 0 if K.V[e] else A.nev(e)
+    except K.Undefined:
+        stop()
     if type(v) is complex:
         stop()
     yield (v > 0) - (v < 0)
@@ -143,6 +164,9 @@ def g_walk(args, ctx):                                          #@L 2
     if y:
         eq = A.subst(eq, (K.mk((K.CALL, yp, x)), K.mk((K.CALL, y, x))), (yp, y))
         y = None
+    for n in conds:
+        real(n)
+    real(eq)
     for n in A.postorder(eq):
         t = K.N[n]
         if t[0] == K.SYM and t[1][-1] == "'":
@@ -178,8 +202,9 @@ def g_walk(args, ctx):                                          #@L 2
             stop()
         g = NO.normal(K.neg_(mul(t[1], t[0], K.MONE)))
         add(out, 'Solve for the derivative', yp, g)
-    n = K.N[y][1] + '='                         # 1: an explicit answer; -1: more than one
-    n = -1 if ',' + n in s else 1 if s.startswith(n) else 0
+    n = K.N[y][1] + '='                         # 1: an explicit answer; -1: more than one, the
+    t = s.split(',' + n)                        # last a constant (not the two signs of a root)
+    n = 0 if t[1:] and 'C1' in t[-1] else -1 if t[1:] else 1 if s.startswith(n) else 0
     R.need('int')
     t = yield R.MODS['split'].g_first(g, x, y, yp, cs, out, n)
     if t is None:

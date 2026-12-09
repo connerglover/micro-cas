@@ -280,6 +280,45 @@ def test_the_hint_is_for_first_order_only():
     assert not R.HIST[0][4] & R.F_STEPS
 
 
+@pytest.mark.parametrize('text,ans,lines', [
+    ("desolve([y'=C*y,y(0)=5],y)", 'y=5*e^(C*x)',
+     [('Integrate both sides', 'ln(abs(y))=C*x+R'), ('Solve for R', 'R=ln(5)')]),
+    ("desolve([y'=k*y,y(0)=C],y)", 'y=C*e^(k*x)', [('Put R back in', 'ln(abs(y))=k*x+ln(abs(C))')]),
+    ("desolve([y'=C*y+x,y(0)=1],y)", 'y=1', [('Solve for R', 'R=(C^2+1)/C^2')]),
+    ("desolve([y'=C*x,y(0)=1],y)", 'y=1', [('Put R back in', 'y=1')]),
+    ("desolve([y'=A*y*(B-y),y(0)=1],y)", 'y=1',
+     [('Set up partial fractions', '1/(y*(y-B))=Q/(y-B)+P/y')]),
+    ("desolve(y'=D*y+2,y)", 'y=C1*e^(D*x)-2/D', [('Write S for the constant', 'D*y+2=S*e^(D*x)')])])
+def test_a_constant_of_the_working_is_not_a_letter_of_the_equation(text, ans, lines):
+    got = work(text, ans)
+    for t in lines:
+        assert t in got, got
+
+
+def test_the_two_signs_of_a_root_are_not_constant_solutions():
+    got = work("desolve(y'=x/y,y)", 'y=sqrt(x^2+C1),y=-sqrt(x^2+C1)')
+    assert [t for t, _ in got] == ['Separate variables', 'Integrate both sides', 'Answer, C1: any constant']
+    got = work("desolve(y'=y^2,y)", 'y=-1/(x+C1),y=0')
+    assert ('Constant solutions', 'y^2=0') in got
+
+
+def test_the_second_condition_goes_into_the_line_before_it():
+    got = work("desolve([y'=k*x/y,y(0)=-2,y(1)=-5],y)", 'y=-sqrt(21*x^2+4),k=21')
+    assert got[-4:] == [
+        ('Isolate the y term', 'y^2=k*x^2+4'), ('Use the other condition', '(-5)^2=1^2*k+4'),
+        ('Solve for k', 'k=21'), ('Put k back in', 'y=-sqrt(21*x^2+4),k=21')]
+
+
+@pytest.mark.parametrize('text,ans', [
+    ("desolve([y'=i*y,y(0)=1],y)", 'y=e^(i*x)'),
+    ("desolve([y'=sqrt(y),y(0)=-4],y)", '2*sqrt(y)=x+4*i'),
+    ("desolve([y'=y/sqrt(x),y(-1)=2],y)", 'y=2*e^(2*sqrt(x)-2*i)'),
+    ("desolve([y'=ln(x),y(-1)=2],y)", 'y=-x+x*ln(x)+i*pi+1'),
+    ("desolve([y'=y,y(0)=e^1000],y)", 'y=e^(x+1000)')])         # past the floats: TypeError
+def test_no_steps_without_a_real_value(text, ans):
+    assert work(text, ans) == NONE
+
+
 # -- the screen ------------------------------------------------------------------------------
 
 @pytest.mark.parametrize('case', CASES, ids=lambda c: '%s %s' % (c[0], c[1]))

@@ -78,7 +78,7 @@ def factors(h, y):                                              #@L 3
 def g_first(g, x, y, yp, conds, out, ex):                       #@L 2
     """y'=g. Yields the title of the answer step."""
     NO, SQ = R.MODS['norm'], R.MODS['desolve']
-    C = K.sym('C')
+    C = SQ.letter(2, g, x, y, conds)
     a, b = conds[:2] if conds else (None, None)
     s = yield g_split(g, x, y)
     if not s:                                   # y'=r*y+q: the integrating factor
@@ -100,8 +100,9 @@ def g_first(g, x, y, yp, conds, out, ex):                       #@L 2
         SQ.add(out, 'Use the initial condition', A.subst(u, (x, y), (SQ.typed(a), SQ.typed(b))),
             K.add_([A.subst(G, x, SQ.typed(a)), C]))
         c = NO.normal(A.subst(SQ.sub(u, G), (x, y), (a, b)))
-        SQ.add(out, 'Solve for C', C, c)
-        SQ.add(out, 'Put C back in', u, K.add_([G, c]))
+        SQ.real(c)
+        SQ.add(out, 'Solve for %s' % K.N[C][1], C, c)
+        SQ.add(out, 'Put %s back in' % K.N[C][1], u, K.add_([G, c]))
         yield 'Divide by the factor'
         return
     c, h, f = s
@@ -158,7 +159,7 @@ def g_first(g, x, y, yp, conds, out, ex):                       #@L 2
         if t == K.ZERO:
             SQ.stop()
         k = SQ.mul(d, t, K.MONE)
-        A1, B1 = K.sym('A'), K.sym('B')
+        A1, B1 = SQ.letter(0, g, x, y, conds), SQ.letter(1, g, x, y, conds)
         a0, b0 = SQ.mul(a1, k), K.neg_(SQ.mul(a2, k))
         SQ.add(out, 'Set up partial fractions', i, K.add_([SQ.mul(A1, P1, K.MONE), SQ.mul(B1, Q1, K.MONE)]))
         SQ.add(out, 'Solve for the coefficients', K.UNDEF,
@@ -187,7 +188,8 @@ def g_first(g, x, y, yp, conds, out, ex):                       #@L 2
             SQ.add(out, 'Exponentiate', K.fn_(K.ABS, V), SQ.mul(
                 K.mul_(K.ONE, [(K.E, SQ.mul(C, k, K.MONE))]), SQ.expo(G, 1)))
             if u != y:
-                SQ.add(out, 'Write D for the constant', V if w else u, SQ.mul(K.sym('D'), SQ.expo(G, 0)))
+                D = SQ.letter(3, g, x, y, conds)
+                SQ.add(out, 'Write %s for the constant' % K.N[D][1], V if w else u, SQ.mul(D, SQ.expo(G, 0)))
         if ex < 0:
             SQ.add(out, 'Constant solutions', h, K.ZERO)
         yield 'Answer, C1: any constant'
