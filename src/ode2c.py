@@ -88,8 +88,8 @@ def g_holds(e, conds, x, y):                                    #@L 2
     yield ok
 
 
-def g_rebase(e, k, v):                                          #@L 2
-    # e with the parameter k = v; where v = g*ln(b), b > 1 rational, e^(k*p) becomes b^(g*p)
+def single(v):                                                  #@L 3
+    # (g, b): v = g*ln(b) with b and g > 0 rational, or None
     t = K.N[v]
     ps = ()
     if t[0] == K.LN:
@@ -99,18 +99,34 @@ def g_rebase(e, k, v):                                          #@L 2
     elif t[0] == K.ADD and t[1] == K.ZERO:
         ps = t[2:]
     g = R.MODS['ode2b'].content(ps)
-    old = [k]
-    new = [v]
     b = K.ONE
     for j in range(0, len(ps), 2):
         t = K.N[ps[j]]
         if g is None or t[0] != K.LN or K.N[t[1]][0] != K.NUM:
-            g = None
-            break
+            return None
         b = R.MODS['ode2b'].mul(b, t[1], R.MODS['ode2b'].mul(ps[j + 1], K.mk(g), K.MONE))
-    t = K.N[b]
-    if g is not None and t[0] == K.NUM:
-        g = K.mk(g)
+    return (K.mk(g), b) if g is not None and K.N[b][0] == K.NUM else None
+
+
+def onelog(e, v):                                               #@L 3
+    # e: k = ln(3)/4-ln(2)/4 as k = ln(3/2)/4, the form of the steps, when v = single(its value)
+    # is a quotient; as in solvee.onelog a call named ln, for the answer's text only
+    if v is None:
+        return e
+    t = K.N[v[1]]
+    if t[1] == 1 or t[3] == 1 or max(t[1], t[3]) > 99999:
+        return e
+    return K.rel_(K.EQ, K.N[e][1], R.MODS['ode2b'].mul(v[0], K.mk((K.CALL, K.sym('ln'), v[1]))))
+
+
+def g_rebase(e, k, v):                                          #@L 2
+    # e with the parameter k = v; where v = g*ln(b), b > 1 rational, e^(k*p) becomes b^(g*p)
+    old = [k]
+    new = [v]
+    g = single(v)
+    if g is not None:
+        g, b = g
+        t = K.N[b]
         if t[1] < t[3]:
             b = R.MODS['ode2b'].mul(K.ONE, b, K.MONE)
             g = K.neg_(g)

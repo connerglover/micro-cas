@@ -214,4 +214,7 @@ def g_desolve(args, ctx):                                       #@L 2
                 new.append(K.num(int(z[1])))
         if old:
             out = A.subst(out, tuple(old), tuple(new))
+    elif par is not None and len(results) == 2 and R.CTX and R.CTX[-1][:2] == ('F', 'desolve'):
+        v = R.MODS['ode2c'].single(K.N[results[1]][2])
+        out = K.mk((K.LST, results[0], R.MODS['ode2c'].onelog(results[1], v)))
     yield out

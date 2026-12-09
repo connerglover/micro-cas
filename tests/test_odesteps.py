@@ -253,6 +253,46 @@ def test_a_second_condition_finds_the_letter():
         ('Put k back in', 'y=600-400*2^(-x)')]
 
 
+@pytest.mark.parametrize('text,ans,tail', [
+    # the steps end at the solver's own answer, with the same k
+    ("desolve([dp/dt=k(600-p),p(0)=200,p(2)=500],p)", 'p=600-400*2^(-t),k=ln(2)',
+     [('Solve for k', 'k=-ln(1/4)/2'), ('Simplify', 'k=ln(2)')]),
+    ("desolve([y'=k*y,y(1)=2,y(5)=3],y)", 'y=2*(3/2)^((x-1)/4),k=ln(3/2)/4',
+     [('Take logarithms', '4*k=ln(3/2)'), ('Solve for k', 'k=ln(3/2)/4')]),
+    ("desolve([dT/dt=k(T-70),T(0)=200,T(10)=150],T)", 'T=130*(13/8)^(-t/10)+70,k=ln(8/13)/10',
+     [('Solve for k', 'k=ln(8/13)/10')]),
+    ("desolve([y'=k*y,y(0)=80,y(3)=20.5],y)", None,
+     [('Solve for k', 'k=ln(41/160)/3'), ('Approximate', 'k=-0.45386724950984')]),
+    ("desolve(dy/dt=k*y,y(0)=1,y(1)=6,y)", 'y=6^t,k=ln(6)', [('Solve for k', 'k=ln(6)')]),
+    # conditions without a list, t inferred, other letters, decimals
+    ("desolve(dv/dt=-2(v+17),v(0)=-47)", 'v=-30*e^(-2*t)-17', [('Sign from the condition: -', 'v+17=-30*e^(-2*t)')]),
+    ("desolve([y'=y/5*(1-t/10),y(0)=3],y)", 'y=3*e^(t/5-t^2/100)', [('Exponentiate', 'abs(y)=3*e^(t/5-t^2/100)')]),
+    ("desolve(dy/dt=1.2y(1-y),y(0)=0.1,y)", 'y=1/(9*e^(-1.2*t)+1)',
+     [('Multiply by the denominator', 'y=e^(6*t/5)/9-y*e^(6*t/5)/9')]),
+    # a relation; a start on an equilibrium
+    ("desolve([y'=x*y/(y+1),y(0)=1],y)", 'y+ln(abs(y))=x^2/2+1', [('Put C back in', 'y+ln(abs(y))=x^2/2+1')]),
+    ("desolve([y'=y/5*(1-y/100),y(0)=100],y)", 'y=100', [('Rate at the condition', '-100*(100-100)/500=0')]),
+    ("desolve([y'=sin(y),y(0)=pi],y)", 'y=pi', [('Rate at the condition', "y'=0")])])
+def test_the_steps_end_at_the_answer_of_the_solver(text, ans, tail):
+    C.fresh()
+    del R.STEPS[:]
+    rec = R.go(('eval', text))
+    assert rec[0] == 'ans' and rec[3] & (R.F_STEPS | R.F_APPROX) == R.F_STEPS
+    assert ans is None or rec[1] == ans
+    assert R.go(('steps', 0))[0] == 'ans'
+    got = R.STEPS[1:]
+    del R.STEPS[:]
+    assert got[-1][1] == rec[1] and got[-1 - len(tail):-1] == tail, got
+
+
+def test_no_steps_where_the_start_leaves_more_than_one_solution():
+    for text in ("desolve([y'=sqrt(y),y(0)=0],y)", "desolve([y'=2x*sqrt(1-y^2),y(0)=1],y)",
+                 "desolve([y'=y^(2/3),y(0)=0],y)"):
+        C.fresh()
+        del R.STEPS[:]
+        assert R.go(('eval', text))[0] == 'ans' and R.go(('steps', 0))[1] == NONE
+
+
 def test_a_constant_solution():
     assert work("desolve([y'=y*(1-y),y(0)=1],y)", 'y=1') == [
         ('Rate at the condition', '-1*(1-1)=0'), ('The rate is 0: y is constant', 'y=1')]

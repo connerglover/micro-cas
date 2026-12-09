@@ -330,16 +330,18 @@ SESSION_CASES = (
     ('2+3', '5', 0),
 )
 
-# Differential equations with their steps (docs/notes/STEPS.md), another command between them. An
-# answer of None is not compared: its form belongs to the solver's own tests.
+# Differential equations with their steps (docs/notes/STEPS.md), other commands between them.
 ODE_CASES = (
     ("desolve([y'=-2(y+17),y(0)=-47],y)", 'y=-30*e^(-2*x)-17', 8),
     ('diff(x^2*sin(x),x)', 'x^2*cos(x)+2*x*sin(x)', 4),
-    ("desolve([y'=y/5*(1-y/100),y(0)=3],y)", None, 13),
+    ("desolve([y'=y/5*(1-y/100),y(0)=3],y)", 'y=100/(97*e^(-x/5)/3+1)', 13),
+    ('limit(100/(1+97/3*e^(-x/5)),x,inf)', '100', 3),
     ("desolve([y'=2y-4x,y(0)=-1],y)", 'y=2*x-2*e^(2*x)+1', 8),
     ('integrate(x*e^x,x)', 'x*e^x-e^x', 5),
-    ("desolve([y'=k(600-y),y(0)=200],y)", 'y=600-400*e^(-k*x)', 9),
-    ("desolve([y'=x/y,y(0)=-3],y)", None, 7),
+    ('desolve([dp/dt=k(600-p),p(0)=200,p(2)=500],p)', 'p=600-400*2^(-t),k=ln(2)', 15),
+    ('solve(600-400e^(-2k)=500,k)', 'k=ln(2)', 5),
+    ('desolve([dy/dt=1.2y(1-y),y(0)=0.1],y)', 'y=1/(9*e^(-1.2*t)+1)', 13),
+    ("desolve([y'=x/y,y(0)=-3],y)", 'y=-sqrt(x^2+9)', 7),
     ('2+3', '5', 0),
 )
 
@@ -381,7 +383,7 @@ history=getattr(CAS.R,{hist})
 expected={expected}
 assert len(history)==len(expected),history
 for row,want in zip(history,expected):
- assert row[2]=='ans' and want in (None,row[1]),row
+ assert row[2]=='ans' and row[1]==want,row
 least={least}
 assert len(SEEN)==len(least),SEEN
 for got,want in zip(SEEN,least):

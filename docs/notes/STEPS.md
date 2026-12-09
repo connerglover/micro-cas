@@ -210,9 +210,11 @@ analysis, approximate answers, and every other command.
   walk adds its own `Solve for y` line where it can.
 - **Signs.** `abs(u)` loses its bars with the sign that u has at the condition; u keeps it, since a solution
   cannot cross a zero of the right side. `abs(x)` from `ln(abs(x))` is handled the same way. A condition on an
-  equilibrium has two lines (the rate is 0 there), and only for a polynomial in y, where the solution is unique.
+  equilibrium has two lines (the rate is 0 there), and only where the right side has a finite derivative in y: the
+  solution is unique there. `y'=sqrt(y), y(0)=0` has no steps.
 - **A second condition** gives the value of the only letter left, when the equation is linear in it after
-  logarithms; both conditions must lie on one branch. Otherwise there are no steps.
+  logarithms; both conditions must lie on one branch. Otherwise there are no steps. When the answer writes the value
+  in another way (`k=ln(2)` after `k=-ln(1/4)/2`, a decimal), one more line says so: `Simplify` or `Approximate`.
 - **Lines as written by hand.** The constructors turn `1/(600-y)` into `-1/(y-600)`, `ln(400)` into `2*ln(20)` and
   `2*0+C` into `C`. Those parts are symbols whose name is the wanted text, so the node table stays
   canonical. They occur in displayed lines only, never in a node that is computed with.

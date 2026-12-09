@@ -145,9 +145,12 @@ def g_first(g, x, y, yp, conds, out, ex):                       #@L 2
         SQ.add(out, 'Undo the derivative', y, SQ.call('integrate', (c, x)))
     else:
         if conds and NO.normal(A.subst(h, y, b)) == K.ZERO:     # a constant solution
-            if A.degree(h, y) < 1 or len(conds) > 2:
+            if len(conds) > 2 or ex < 1:
                 SQ.stop()
-            SQ.add(out, 'Rate at the condition', A.subst(g, y, SQ.typed(b)), K.ZERO)
+            if A.degree(h, y) < 1:              # sin(y) at pi: the only solution, h' is finite there
+                NO.normal(A.subst((yield R.MODS['diff'].g_deriv(h, y)), y, b))
+            t = A.subst(g, y, SQ.typed(b))      # (sin(pi) is 0 already)
+            SQ.add(out, 'Rate at the condition', yp if K.N[t][0] in (K.SYM, K.NUM) else t, K.ZERO)
             yield 'The rate is 0: y is constant'
             return
         SQ.add(out, 'Separate variables', SQ.call('integrate', (i, y)), SQ.call('integrate', (c, x)))

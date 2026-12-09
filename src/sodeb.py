@@ -116,4 +116,8 @@ def g_end(x, y, conds, out, ex, g, h, F, G, k, u, V, w):       #@L 2
         name = K.N[j][1]
         SQ.add(out, 'Solve for %s' % name, j, K.neg_(SQ.mul(n[1], n[0], K.MONE)))
         v = 'Put %s back in' % name
+        t = R.HIST[R.FORMINDEX]                 # k as the answer has it: ln(2) for -ln(1/4)/2
+        t = (t[5][0][1] if t[5] else t[1]).split(',' + name + '=')
+        if t[1:]:                               # (printer.steps leaves out the same line again)
+            SQ.add(out, 'Approximate' if '.' in t[1] else 'Simplify', j, K.sym(t[1]))
     yield v
