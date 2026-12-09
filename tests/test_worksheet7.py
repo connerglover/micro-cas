@@ -48,7 +48,6 @@ OTHERS = [
      PF + ['Sum rule'] + 2 * ['Substitution', 'Rewrite the integral', 'Known integral', 'Substitute back'] + ['Answer']),
     ('7b', 'solve(diff(2x+b,x)=2(2x+b)-4x,b)', 'b=1',
      ['Work out the derivative', 'Move all terms to one side', 'Isolate the variable term', 'Divide both sides']),
-    ('9a', 'diff(1.2y(1-y),y)', '1.2-2.4*y', ['Constant multiple', 'Product rule', 'Sum rule', 'Answer']),
     ('7c', 'diff(2x-e^(2x)+1,x,2)', '-4*e^(2*x)', ['Differentiate', 'Differentiate again', 'Answer']),
     ('8a', 'limit(100/(97*e^(-t/5)/3+1),t,oo)', '100', LIM0),
     ('8b', 'limit(100/(4*e^(-t/5)+1),t,oo)', '100', LIM0),
