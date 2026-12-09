@@ -25,8 +25,8 @@ def lin(c, x, d):                                               #@L 4
 
 def quartic(den, rem, m, x):                                    #@L 3
     """den: the denominator's integer coefficients, x^0 first; the fraction is rem/(m*den).
-    [(A*x+B, x^2+s*x+r, 1), (C*x+D, x^2-s*x+r, 1)], or None for any other quartic."""
-    d0, d1, d2, d3, d4 = den
+    [(A*x+B, x^2+s*x+r, 1), (C*x+D, x^2-s*x+r, 1)], or None for any other factor."""
+    d0, d1, d2, d3, d4 = den if len(den) == 5 else (0,) * 5         # not x^3+2, x^5-x-1
     ev = rem[0] or len(rem) > 2 and rem[2]          # an odd numerator: u = x^2 is nicer
     if d1 or d3 or not ev or d0 * d4 <= 0 or d2 * d2 >= 4 * d0 * d4:
         return None

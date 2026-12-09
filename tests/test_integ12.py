@@ -41,3 +41,12 @@ def test_degree_mode():
     result = C.answer('integrate(cos(x),x)')
     assert 'integrate(' not in result
     assert '180' in result and 'pi' in result
+
+
+@pytest.mark.parametrize('s', [
+    'integrate(1/(x^3+2),x)', 'integrate(1/(x^3-x-1),x)', 'integrate(1/(x^5-x-1),x)',
+    'partfrac(1/(x^3-x-1),x)',
+])
+def test_irreducible_denominator_of_odd_degree(s):
+    r = R.go(('eval', s))
+    assert 'Internal' not in r[1], r

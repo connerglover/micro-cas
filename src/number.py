@@ -79,6 +79,8 @@ def g_fun(f, a, ctx):                                           #@L 2
             raise K.CasError(f + M_GAP)
         x = K.fn_(K.FLOOR, x) if q is None else K.num(q)
         r = K.add_([r, K.neg_(M.mul(b[1], x))])
+        if q is not None and abs(q) > 10 ** 6 and N[r][0] != K.NUM and not K.V[r]:
+            raise K.CasError(f + M_GAP)     # 10^12-318309886183*pi: 5 digits of its decimal hold
     elif k < 5:
         x = b[1]
         q = N[x]

@@ -376,3 +376,13 @@ def test_every_bit_of_an_incomplete_list_refuses(monkeypatch):
         monkeypatch.setattr(S, 'g_roots', roots)
         want = 'x<-2 or x>2' if bit in (0, 16) else 'Cannot solve'
         assert R.go(('eval', 'solve(x^2>4,x)'))[1] == want, bit
+
+
+def test_values_past_the_floats():
+    # e^1000 overflows and e^x-1/10^400 underflows: neither is 'likely 0'
+    for s in ('ln(x)>1000', 'ln(x)<1000', 'e^x<1/10^400'):
+        assert msg('solve(%s,x)' % s) == CANT, s
+    assert ans('solve(ln(x)>700,x)') == 'x>e^700'
+    assert ans('solve(abs(x)-x<=0,x)') == 'x>=0'
+    assert ans('solve(x/e^1000=1,x)') == 'x=e^1000'
+    assert ans('solve(x^2/e^1000=2,x)') == 'x=-sqrt(2)*e^500,x=sqrt(2)*e^500'

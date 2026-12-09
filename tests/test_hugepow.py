@@ -330,7 +330,7 @@ def test_zero_test_is_exact():
     assert iszero('2^100001-2*2^100000') == NB.YES
     with pytest.raises(K.CasError, match='Number too large'):
         iszero('(2^100000+1)^2-2^200000-2^100001-1')
-    assert iszero('2^100000+1') == A.LIKELY
+    assert iszero('2^100000+1') == A.NO         # a sum of positive terms (K.csign)
     assert iszero('2^(200001/2)-1') == A.LIKELY
 
 
