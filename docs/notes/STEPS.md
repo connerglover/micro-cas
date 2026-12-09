@@ -172,7 +172,8 @@ A check pair goes through `P.approx` first, as the entry's answer did.
 **Logarithms in one piece.** `fn_` splits `ln(3/2)` into `ln(3)-ln(2)`. A line of `sexp` and an answer
 of `solve` (`solvee.onelog`, only for the line's own last command and an exact input) show the
 single logarithm as a *call* named `ln`, which prints the same and which nothing evaluates: a LN node
-on 3/2 would break the node invariants. Read back, the text splits again. `solveb.g_fac` takes
+on 3/2 would break the node invariants. Read back, the text splits again, so F5 back to the exact form
+restores the stored text (`run.finish`). `solveb.g_fac` takes
 `P(b^(g*u))=0` in the kernel `b^(g*u)`, so `2*e^(4*k)=3` gives `ln(3/2)/4`, not the logarithm of a
 fourth root, `e^(4*k)=a` has one root and `e^(5730*k)=1/2` no list of 5,731 coefficients.
 

@@ -739,11 +739,12 @@ def finish(job, rec):                                           #@L 2
         if e[5] is None:
             e[5] = [('exact', e[1])]
         if rec is not None and rec[0] == R_ANS:
-            if FORMNAME == 'exact':
+            e[1] = rec[1]
+            if FORMNAME == 'exact':     # its own text: ln(3/2) read again prints ln(3)-ln(2)
                 e[5] = e[5][:1]
+                e[1] = e[5][0][1]
             elif (FORMNAME, rec[1]) not in e[5]:
                 e[5].append((FORMNAME, rec[1]))
-            e[1] = rec[1]
         else:
             if rec is not None and rec[1] is M_OOM:
                 FORMWAS = (e[5], e[1])
