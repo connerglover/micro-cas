@@ -735,7 +735,7 @@ def last(job, code, tk, ks, rs):                                #@L 3
             FLAGS |= e[4] & F_SOLN
         fl = TARGET is not None and job[0] == 'eval'    # a stored result: the line would
         for t in tk:                                    # not repeat (=> x); an inequality,
-            if t[1] == 'round' or type(t[1]) is float and f not in ('solve', 'limit', 'desolve') or (
+            if t[1] == 'round' or type(t[1]) is float and f not in ('solve', 'limit', 'desolve', 'diff') or (
                     t[1] != '=' and t[1] in P.RELOPS):
                 fl = True           # or a decimal: the walk is exact, the answer not (x^2.5)
         if (f == 'diff' or f == 'integrate' or f == 'solve' or f == 'limit' or

@@ -61,7 +61,10 @@ EQ = [('solve(2*e^(4k)=3,k)', 'ln(3/2)/4', ['Divide both sides', 'Take ln of bot
       ('solve(1000*1.05^t=2000,t)', None, None), ('solve(3*e^(2x)=5*e^(2x)-4,x)', 'ln(2)/2', None),
       ('solve(10^x=7,x)', 'log(7)', None), ('solve(5*e^(2k)=3,k)', 'ln(3/5)/2', None),
       ('solve(4=100/(1+24*e^(-x/3)),x)', '0', None), ('solve(1.5*x+2=5,x)', '2.0', None),
-      ('solve(diff(1.2y(1-y),y)=0,y)', '0.5', ['Isolate the variable term', 'Divide both sides'])]
+      ('solve(diff(1.2y(1-y),y)=0,y)', '0.5',
+       ['Work out the derivative', 'Isolate the variable term', 'Divide both sides']),
+      ('solve(diff(e^(2x)-4x,x)=0,x)', 'ln(2)/2',
+       ['Work out the derivative', 'Add to both sides', 'Divide both sides', 'Take ln of both sides', 'Divide both sides'])]
 
 
 @pytest.mark.parametrize('text,ans,want', EQ)

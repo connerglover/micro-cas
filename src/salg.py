@@ -127,6 +127,8 @@ def g_solve(args, ctx, out):                                    #@L 2
         v = R.MODS['diff'].variables(f)
         x = v[0] if len(v) == 1 else K.sym('x')
     ctx[P.X_MV] = x
+    if 'diff(' in R.HIST[R.FORMINDEX][0] and t[0] == K.EQ:      # solve(diff(f,x)=0,x): what it solves
+        add(out, 'Work out the derivative', t[1], t[2])
     if kernels(f, x):                   # one exponential or logarithm: inverse operations
         t = yield R.need('exp').g_solve(t[1] if t[0] == K.EQ else e, t[2] if t[0] == K.EQ else K.ZERO, x, ctx, out)
         yield t
