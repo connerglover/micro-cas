@@ -1,10 +1,10 @@
 # Delivery status
 
-Last reviewed: 2026-12-08. Use [AGENTS.md](../AGENTS.md) for operating instructions. This file is
+Last reviewed: 2026-12-10. Use [AGENTS.md](../AGENTS.md) for operating instructions. This file is
 a dated snapshot: check remote heads, build results and hosting again before you report them as
 current.
 
-The dated evidence of every delivery and test (v1 to 1.3.0) is in
+The dated evidence of every delivery and test (v1 to 1.3.1) is in
 [notes/HISTORY.md](notes/HISTORY.md); grep it for a version, commit or suite. **Keep this file
 under about 12 KB:** when an entry here is superseded, move it unchanged to the top of
 "Deliveries" in HISTORY.md.
@@ -16,33 +16,20 @@ Three kinds of evidence, never interchangeable:
   (`cas32`) or 64-bit (`cas64`), with a `ti_draw` stub. It is not an EVO emulator.
 - **Host**: desktop Python tests, Node tests and a browser without a calculator.
 
-## Last verified delivery: v1.2.0
+## Prepared, not published: 1.3.1
 
-- **Published 2026-11-22** from tag `v1.2.0` (3f2ff33) by Forgejo run 17; both jobs passed. The
-  package is 29 compiled packs and the launcher CAS: 30 files, 232,741 B.
-- **Checked 2026-12-07** (downloads only, no calculator): <https://cas.connerglover.com> serves
-  this package over HTTPS with the isolation headers. Its ZIP and the Forgejo Release asset
-  `microcas-v1.2.0.zip` are the same 166,633 bytes, SHA-256
-  `3e1487fa1fef8c5cf62c4749b0bd879f9822c279a7b6e1057dfb07636e46d592`. `pages` is at 6bba7b1 and
-  names source commit 3f2ff33. `origin/main` is 45acf1c, which adds only the publication record.
-- **Host evidence** (ff85d4f, the program of the release): Windows not-slow suite 4,676 passed, 6
-  skipped; archive tests 86 passed; installer tests 29 passed; `check_pages.py` 32 files.
-- **Native evidence** (ff85d4f): every heap gate that `build.yml` had then, probe 55/55 on cas32
-  (212,000 B) and cas64 (500,000 B), startup at 95,000 B with 27,120 B free. One
-  `ui_steps_session` run at 169,264 B failed and then passed 8 of 8 reruns (heap-layout noise).
-- **Hardware evidence** (user, 2026-11-21 and 2026-11-22, builds shortly before the tag):
-  - bb64b1c, installed from a local server: five integrals and their steps back to back, 5/5.
-  - 36f2a5c: the same five 5/5; a 21-command mixed session without Out of memory; the messages
-    pass. Two steps screens ran out of memory: the steps of `integrate(1/(2+cos(x)),x,0,2*pi)`
-    right after `integrate(x^2,x,0,3)`, and those of `integrate(1/(x^4+1),x)`.
-  - 4b4b6ba: the first of these passes. The steps of `1/(x^4+1)` still report Out of memory.
-  - 5098c75: About shows 40,224 to 40,240 B free after a collection.
-- **Earlier hardware acceptance**: v1.0.0 (2026-10-22) and v1.0.3 (2026-11-05), both reported by
-  the user without timings or transcripts.
+Branch `int/131` (2026-12-10). Not tagged, not pushed. Same 37 packs and CAS as 1.3.0 (38 files); the
+new part `sdiffb` is in CASSTD. Notes and the EVO test list: [RELEASE-1.3.1.md](notes/RELEASE-1.3.1.md).
 
-## Released: 1.3.0
+- **What changed:** a comma after the function of a d/dx template adds a variable (`diff(f,x,y)`:
+  mixed partial; `diff(eq,x,y)`: dy/dx) (w131/comma, 7e41c47); implicit derivatives of order 2 or more
+  use the original equation, `diff(x^2+y^2=25,x,y,2)` = `-25/y^3` (w131/implicit, 2ff4ff1).
+- **Hardware evidence: none.** No EVO run of 1.3.1 is recorded.
+@@EVIDENCE@@
 
-Tagged v1.3.0. The package is **37 packs and CAS: 38 files**; the new packs are CASIN2D, CASINQ, CASNUM,
+## Last verified delivery: v1.3.0
+
+Released 2026-12-08 as tag v1.3.0 (190e276). The package is **37 packs and CAS: 38 files**; the new packs are CASIN2D, CASINQ, CASNUM,
 CASVEC, CASODE2, CASSTE, CASSTL and CASSTO. Release notes and the EVO test list: [RELEASE-1.3.0.md](notes/RELEASE-1.3.0.md). What changed, by part:
 [HISTORY.md](notes/HISTORY.md).
 
@@ -83,8 +70,8 @@ Known limits, all deliberate:
 
 On the calculator:
 
-1. Run the test list of [RELEASE-1.3.0.md](notes/RELEASE-1.3.0.md) with a build of 1.3.0. No EVO run
-   of the *published* v1.2.0 is recorded either: the runs used builds made shortly before the tag.
+1. Run the test list of [RELEASE-1.3.1.md](notes/RELEASE-1.3.1.md) with a build of 1.3.1, above all
+   the two comma key paths. 1.3.0 passed its list on 2026-12-08.
 2. Measure the import time of a pack, the free heap and the TI list functions with
    `probe/PROBE8.py` ([probe/README.md](../probe/README.md)), **while 1.2.0 is installed**: it holds
    the pack sizes of 1.2.0. The import time decides whether packs

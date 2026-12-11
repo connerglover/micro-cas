@@ -461,7 +461,7 @@ def test_implicit_derivative_session():
     s = KS.run(script('diff') + 'x{right}x^2+y^2=25,y{enter}')
     assert s.hist[0][:2] == ['diff(x^2+y^2=25,x,y)', '-x/y']
     s = KS.run(script('diff') + 'x{right}x^2+y^2=25,y,2{enter}')
-    assert s.hist[0][:2] == ['diff(x^2+y^2=25,x,y,2)', '-(x^2+y^2)/y^3']
+    assert s.hist[0][:2] == ['diff(x^2+y^2=25,x,y,2)', '-25/y^3']     # with the equation (sdiffb)
     assert not s.overdraw and not s.offscreen
 
 
