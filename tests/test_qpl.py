@@ -129,7 +129,9 @@ def test_help_shows_the_name_explanation_and_example(engine):
     TS.load([45])
     engine.need('menu').open('help', '', 0, 'diff')
     screen = TD.screen_text()
-    assert 'Derivative' in screen and 'diff(x^3,x,2)' in screen and 'Differentiate' in screen
+    assert 'Derivative' in screen and 'diff(x^3,x,2)' in screen
+    assert 'Comma after f adds a variable:' in screen               # 1.3.1: the comma rule
+    assert 'diff(f,x,y) is a mixed partial;' in screen and 'diff(eq,x,y) is dy/dx.' in screen
     assert menu('help', [105], 'diff')[0] == 'diff(x^3,x,2)'
     assert menu('help', [105], 'd')[0] == 'diff(x^3,x,2)'                # the alias
     assert menu('help', [105], 'pi')[0] == 'pi'
