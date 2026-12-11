@@ -184,7 +184,10 @@ def g_diff(args, ctx):                                          #@L 2
     if K.N[e][0] == K.EQ:
         y, n = dep(args, x, xs)
         ctx[P.X_MV] = x
-        yield (yield g_imp(e, x, y, n))
+        d = yield g_imp(e, x, y, n)
+        if n > 1:                       # with the equation, as a class (sdiffb.g_tidy)
+            d = yield R.scoped(R.need('replace').g_tidy(e, x, y, n, d))
+        yield d
         return
     vs = orders(args, x)
     ctx[P.X_MV] = x

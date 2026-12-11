@@ -31,15 +31,52 @@ def expr(text):
     return S.sympify(text.replace('^', '**'), locals=NAMES)
 
 
+A, B = S.symbols('a b')
+NAMES.update({'a': A, 'b': B})
+
+
+def oncurve(got, want, g):
+    """got = want on the curve g = 0: equal, or a polynomial g whose numerator of got-want
+    divides to 0 (the answer used the equation)."""
+    if S.simplify(got - want) == 0:
+        return True
+    num = S.numer(S.together(got - want))
+    return g.is_polynomial(X, Y) and S.reduced(S.expand(num), [S.expand(S.numer(S.together(g)))],
+                                                X, Y)[1] == 0
+
+
+@pytest.mark.oracle
 @pytest.mark.parametrize('eq, order', [
-    ('2*y+6*x=0', 1), ('x^2+y^2=25', 1), ('x^2+y^2=25', 2), ('x^3+y^3=6*x*y', 1),
-    ('sin(x*y)=x', 1), ('e^y=x', 2), ('x*y=1', 3), ('y=x^2', 1), ('y^2=x^3+x', 2),
-    ('x^2+y^2=r^2', 1), ('cos(y)+x*y=x^2', 1)])
+    ('2*y+6*x=0', 1), ('2*y+6*x=0', 2), ('x^2+y^2=25', 1), ('x^2+y^2=25', 2), ('x^2+y^2=25', 3),
+    ('x^2+y^2=25', 4), ('x^2-y^2=1', 2), ('x^3+y^3=6*x*y', 1), ('x^3+y^3=6*x*y', 2),
+    ('x^3+y^3=6*x*y', 3), ('sin(x*y)=x', 1), ('sin(x*y)=x', 2), ('e^y=x', 2), ('x*y=1', 2),
+    ('x*y=1', 3), ('y=x^2', 1), ('y^2=x^3+x', 2), ('x^2/4+y^2/9=1', 2), ('x^2+y^2=r^2', 1),
+    ('x^2+y^2=r^2', 2), ('x^2/a^2+y^2/b^2=1', 2), ('x^2+x*y+y^2=7', 2),
+    ('cos(y)+x*y=x^2', 1), ('cos(y)+x*y=x^2', 2)])
 def test_matches_the_implicit_derivative(eq, order):
     left, right = eq.split('=')
-    want = S.idiff(expr(left) - expr(right), Y, X, order)
-    got = expr(ans('diff(' + eq + ',x' + (',%d' % order if order > 1 else '') + ')'))
-    assert S.simplify(got - want) == 0, (eq, order, got, want)
+    g = expr(left) - expr(right)
+    want = S.idiff(g, Y, X, order)
+    got = expr(ans('diff(' + eq + ',x,y' + (',%d' % order if order > 1 else '') + ')'))
+    assert oncurve(got, want, g), (eq, order, got, want)
+
+
+@pytest.mark.parametrize('eq, order, want', [
+    ('x^2+y^2=25', 2, '-25/y^3'), ('x^2+y^2=25', 3, '-75*x/y^5'), ('x^2-y^2=1', 2, '-1/y^3'),
+    ('x^3+y^3=6*x*y', 2, '16*x*y/(2*x-y^2)^3'), ('x^2/4+y^2/9=1', 2, '-81/(4*y^3)'),
+    ('x^2+y^2=r^2', 2, '-r^2/y^3'), ('x^2/a^2+y^2/b^2=1', 2, '-b^4/(a^2*y^3)'),
+    ('y^2=x^3+x', 2, '(3*x^4+6*x^2-1)/(4*y^3)'), ('x^2+x*y+y^2=7', 2, '-42/(x+2*y)^3'),
+    # not smaller with the equation, or no polynomial: as before
+    ('x*y=1', 2, '2*y/x^2'), ('e^y=x', 2, '-e^(-2*y)'),
+    ('sin(x*y)=x', 2, 'sin(x*y)/(x*cos(x*y)^3)+2*y/x^2-2/(x^2*cos(x*y))'),
+    ('x^3+y^3=6*x*y', 1, '-3*(2*y-x^2)/(6*x-3*y^2)')])
+def test_the_original_equation_as_a_class(eq, order, want):
+    assert ans('diff(%s,x,y,%d)' % (eq, order)) == want
+
+
+def test_no_equation_is_a_mixed_partial():
+    assert ans('diff(x^2*y^3,x,y)') == '6*x*y^2'
+    assert ans('diff(x^2+y^2-25,x,y,2)') == '0'
 
 
 def test_the_users_example():
@@ -90,7 +127,17 @@ def test_steps_differentiate_both_sides_and_solve():
         ('Solve for the derivative', 'diff(y,x)=-x/y'),
         ('Answer', 'diff(y,x)=-x/y')]
     got = steps('diff(x^2+y^2=25,x,2)')
-    assert [s[0] for s in got] == ['Differentiate both sides', 'Chain rule: y depends on x',
-                                   'Solve for the derivative', 'Differentiate again', 'Answer']
-    assert got[-1][1] == 'diff(diff(y,x),x)=-(x^2+y^2)/y^3'
+    assert got[3:] == [('Differentiate again', 'diff(diff(y,x),x)=-(x^2+y^2)/y^3'),
+                       ('Use the original equation', 'x^2+y^2=25'),
+                       ('Answer', 'diff(diff(y,x),x)=-25/y^3')]
+    got = steps('diff(x^3+y^3=6*x*y,x,y,2)')
+    assert [s[0] for s in got[-2:]] == ['Use the original equation', 'Answer']
+    assert got[-1][1] == 'diff(diff(y,x),x)=16*x*y/(2*x-y^2)^3'
+    got = steps('diff(x^2+y^2=25,x,3)')
+    assert [s[0] for s in got[3:]] == ['Differentiate again', 'Differentiate again',
+                                       'Use the original equation', 'Answer']
+    for eq in ('sin(x*y)=x', 'x*y=1'):     # the equation gives nothing simpler: no such step
+        got = steps('diff(%s,x,2)' % eq)
+        assert [s[0] for s in got[-2:]] == ['Differentiate again', 'Answer']
+        assert got[-1][1] == got[-2][1]
     assert steps('diff(x^2+t^2=r^2,x,t)')[1][0] == 'Chain rule: t depends on x'

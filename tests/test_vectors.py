@@ -140,7 +140,7 @@ def test_numeric_arithmetic_loads_the_vector_pack_only():
     ('diff(x^4,x,2)', '12*x^2'),
     ('diff(x^4,x,0)', 'x^4'),
     ('diff(g(x,y),x,y)', 'diff(diff(g(x,y),x),y)'),
-    ('diff(x^2+y^2=1,x,y,2)', '-(x^2+y^2)/y^3'),
+    ('diff(x^2+y^2=1,x,y,2)', '-1/y^3'),            # implicit, with the equation (sdiff.g_tidy)
     ('diff(y=x^2*z,x,y)', '2*x*z'),
 ])
 def test_mixed_partials(line, want):

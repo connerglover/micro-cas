@@ -62,10 +62,14 @@ def g_walk(args, ctx):                                          #@L 2
         for j in range(n):
             d = yield DF.g_imp(e, x, y, j + 1)
             s = yield R.MODS['norm'].g_autosimp(d)
+            d = d if s is None else s
             if j:
                 dy = call('diff', (dy, x))
-            add(out, 'Differentiate again' if j else 'Solve for the derivative', dy,
-                d if s is None else s)
+            add(out, 'Differentiate again' if j else 'Solve for the derivative', dy, d)
+        if n > 1:
+            s = yield R.scoped(R.MODS['replace'].g_tidy(e, x, y, n, d))
+            if s != d:                  # as diff does (diff.g_diff, sdiffb)
+                add(out, 'Use the original equation', K.UNDEF, e)
         yield done(out, 'Answer', dy, ctx)
         return
     vs = DF.orders(args, x)
