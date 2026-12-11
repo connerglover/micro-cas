@@ -25,7 +25,20 @@ new part `sdiffb` is in CASSTD. Notes and the EVO test list: [RELEASE-1.3.1.md](
   mixed partial; `diff(eq,x,y)`: dy/dx) (w131/comma, 7e41c47); implicit derivatives of order 2 or more
   use the original equation, `diff(x^2+y^2=25,x,y,2)` = `-25/y^3` (w131/implicit, 2ff4ff1).
 - **Hardware evidence: none.** No EVO run of 1.3.1 is recorded.
-@@EVIDENCE@@
+- **Package** (ecff02d): `microcas-calculator.zip`, 191,448 B, SHA-256
+  `8b293326ea49251aadfc898a1d85f61e836a8dc42b6e4cfdab220e07dd95442b`; 272,866 B as 38 transfer objects,
+  268,853 B of bytecode and launcher source. Built twice from clean clones with the same bytes.
+- **Host evidence** (ecff02d, 2026-12-10; clean clone, the steps of `build.yml` in order, WSL Ubuntu,
+  Python 3.14.4, `--strict-depth`, pytest-xdist): lint and framelint clean; source not-slow suite 5,984
+  passed, 184 skipped (they need the package); slow tests 65 passed; `check_release.py` 8/8; bundled suite
+  6,082 passed, 86 skipped; archive tests 86 passed; `check_pages.py` 32 files; installer tests 30 passed
+  with the `pages` history (26 and 4 skipped in the clone without it).
+- **Native evidence** (ecff02d): every gate of `build.yml` passed as the workflow runs it; startup at
+  95,000 B leaves 30,528 B free; 29 names are free. In the 8-layout sweep (ASLR off) every gate passed
+  8/8 except `ui_ode` at 173,360 B, 7/8: in layout 2 the engine restarted at the last command (`2+3`)
+  after all ten steps screens, and the gate counts a restart as a failure. Neither lane showed it alone
+  (7e41c47, 2ff4ff1: 8/8); heap at boot is 160 B lower. Grid against 45acf1c: failing runs `ui_long`
+  85 to 1, `ui_quartic` 67 to 4, the other suites 0; wrong or missing answers and steps 0.
 
 ## Last verified delivery: v1.3.0
 

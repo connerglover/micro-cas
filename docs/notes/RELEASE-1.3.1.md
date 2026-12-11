@@ -1,6 +1,6 @@
 # MicroCAS 1.3.1
 
-**State:** prepared on branch `int/131` (2026-12-10). Not tagged, not published, not yet run on a
+**State:** prepared on branch `int/131` (2026-12-10), accepted at ecff02d. Not tagged, not published, not yet run on a
 TI-84 EVO. Host and native evidence: [STATUS.md](../STATUS.md).
 
 ## Release notes
