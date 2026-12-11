@@ -254,6 +254,18 @@ COMMAS = [
     ('diff(x*y,x,2|)', 'diff(x*y,x,2,|)'),              # a mixed partial: the next variable
     ('diff(x*y,x|,2)', 'diff(x*y,x,|2)'),
     ('diff(x*y,x,|)', 'diff(|x*y,x,)'),
+    # 1.3.1: after the function, its variable there, one more variable at the end of the call
+    ('diff(x*y|,x)', 'diff(x*y,x,|)'),                  # was diff(x*y,|x)
+    ('diff(x*y|,x,)', 'diff(x*y,x,|)'),                 # the empty order box is that box
+    ('diff(x*y|,x,2)', 'diff(x*y,x,2,|)'),              # was diff(x*y,x,2)|
+    ('diff(x^(2|),x)', 'diff(x^(2),x,|)'),              # out of the exponent first
+    ('diff(x^(2)+y^(2)=25|,x)', 'diff(x^(2)+y^(2)=25,x,|)'),
+    ('2+diff(x|,t)*3', '2+diff(x,t,|)*3'),
+    ('diff(x*y|,)', 'diff(x*y,|)'),                     # the variable empty: as before
+    ('diff(x*y|,,2)', 'diff(x*y,,2)|'),
+    ('diff(|,x)', 'diff(,|x)'),                         # no function yet: as before
+    ('diff(x*y|,x,y)', 'diff(x*y,|x,y)'),               # diff(f,x,y) is a plain call: text
+    ('diff(x*y,x,y|)', 'diff(x*y,x,y,|)'),
     ('sum(,k|,,)', 'sum(,k,|,)'),
     ('limit(,x,0|,)', 'limit(,x,0,|)'),
     ('limit(,x,0,+|)', 'limit(|,x,0,+)'),
@@ -282,6 +294,9 @@ DELS = [
     ('diff(,|,)', '|'),
     ('diff(,,|)', '|'),
     ('diff(,x,|)', 'diff(,x|,)'),                       # a later slot: like left
+    ('diff(x*y,x,|)', 'diff(x*y,x|)'),                  # the box a comma added (1.3.1)
+    ('diff(x*y,x,y,|)', 'diff(x*y,x,y|)'),
+    ('diff(x*y,x,2,|)', 'diff(x*y,x,2|)'),
     ('diff(,,)|', '|'),
     ('sum(,|,,)', '|'),
     ('sum(,,,)|', '|'),
@@ -427,6 +442,52 @@ def test_nth_derivative_session():
     s = KS.run(script('nth') + '{right}2{right}x^3{enter}')      # the variable is required
     assert line(s) == ('diff(x^(3),,2)', 11) and not s.hist
     assert s.mods['ui'].STATUS == 'Fill in the empty box' and 'run' not in s.mods
+
+
+def test_mixed_partial_session():
+    # 1.3.1 on real keys: a comma after the function adds a variable, drawn as a plain call
+    s = KS.run(script('diff') + 'x{right}x^2*y^3,y,2{enter}')
+    assert s.hist[0][:2] == ['diff(x^2*y^3,x,y,2)', '12*x*y']
+    s = KS.run(script('diff') + 'x{right}x^2*y^3,y{enter}')
+    assert s.hist[0][:2] == ['diff(x^2*y^3,x,y)', '6*x*y^2']
+    s = KS.run(script('diff') + 'x{right}x^2*y^3,y,2')
+    assert line(s) == ('diff(x^(2)*y^(3),x,y,2)', 22)
+    assert not s.overdraw and not s.offscreen
+    M = D.mlayout('diff(x^(2)*y^(3),x,y,2)', 2)
+    assert 'T' not in [c[3] for c in M[11]] and 'C' in [c[3] for c in M[11]]
+
+
+def test_implicit_derivative_session():
+    s = KS.run(script('diff') + 'x{right}x^2+y^2=25,y{enter}')
+    assert s.hist[0][:2] == ['diff(x^2+y^2=25,x,y)', '-x/y']
+    s = KS.run(script('diff') + 'x{right}x^2+y^2=25,y,2{enter}')
+    assert s.hist[0][:2] == ['diff(x^2+y^2=25,x,y,2)', '-(x^2+y^2)/y^3']
+    assert not s.overdraw and not s.offscreen
+
+
+def test_added_variable_box_del_and_enter():
+    s = KS.run(script('diff') + 'x{right}x^2*y^3,')
+    assert line(s) == ('diff(x^(2)*y^(3),x,)', 19)    # the order box, now the next variable
+    s = KS.run(script('diff') + 'x{right}x^2*y^3,{del}')
+    assert line(s) == ('diff(x^(2)*y^(3),x)', 18)     # DEL takes the box and its comma
+    s = KS.run(script('diff') + 'x{right}x^2*y^3,y,{del}')
+    assert line(s) == ('diff(x^(2)*y^(3),x,y)', 20)
+    # ENTER drops an empty added box: optional, as the order box (draw.ARGS diff:22KLM*)
+    s = KS.run(script('diff') + 'x{right}x^3,{enter}')
+    assert s.hist[0][:2] == ['diff(x^3,x)', '3*x^2']
+    s = KS.run(script('diff') + 'x{right}x^2*y^3,y,{enter}')
+    assert s.hist[0][:2] == ['diff(x^2*y^3,x,y)', '6*x*y^2']
+    assert U.tidy('diff(x^(2)*y^(3),x,y,)') == 'diff(x^2*y^3,x,y)'
+    assert U.arghelp('diff', 3, 4) == 'Order or variable (empty: 1)'
+
+
+def test_mixed_partial_recall_round_trips():
+    s = KS.run(script('diff') + 'x{right}x^2*y^3,y,2{enter}{2nd,enter}')
+    assert s.mods['ui'].LINE == 'diff(x^(2)*y^(3),x,y,2)'
+    s = KS.run(script('diff') + 'x{right}x^2*y^3,y,2{enter}{2nd,enter}{enter}')
+    assert s.hist[1][:2] == ['diff(x^2*y^3,x,y,2)', '12*x*y']
+    s = KS.run(script('diff') + 'x{right}x^2+y^2=25,y{enter}{up}{left}{enter}{enter}')
+    assert s.hist[1][:2] == ['diff(x^2+y^2=25,x,y)', '-x/y']
 
 
 def test_derivative_with_an_empty_variable_box():

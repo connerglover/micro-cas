@@ -313,6 +313,25 @@ of a full template added an argument and broke the template; it now moves on (C9
 the order box of a `diff` that has its function is the exception: `diff(f,x,2` `,` `y` is a mixed
 partial, and moving on had put the `y` into `f`.
 
+**1.3.1: a comma after the function adds a variable (2026-12-10).** On the EVO the user could
+not find how to type a mixed partial: the only way was to go back left into the order box after
+filling the function. Approved rule: in a `diff` template, `,` at the **end of a non-empty
+function box whose variable box is filled** puts one more argument at the end of the call and
+the caret in it: `diff(f|,x)` → `diff(f,x,|)`, `diff(f|,x,2)` → `diff(f,x,2,|)`; an empty order
+box is that box (`diff(f|,x,)` → `diff(f,x,|)`). The next box shows as the template's order box
+while it is empty; a letter in it makes the line the plain call `diff(f,x,y)` (`mlayout`: a name
+in the third box is no order), and from there commas are plain text (`diff(f,x,y|)` →
+`diff(f,x,y,|)`). The user chose plain text over a partial-derivative notation. With the
+variable box empty, or the function box empty, the comma does what it did (`diff(f|,)` →
+`diff(f,|)`, `diff(f|,,2)` → `diff(f,,2)|`, `diff(|,x)` → `diff(,|x)`). So on real keys the picker's
+d/d□, `x`, →, `x^2*y^3` `,y,2` ENTER gives `12*x*y`, and `x^2+y^2=25` `,y` ENTER gives `dy/dx` =
+`-x/y` (`,y,2`: the second derivative). DEL in an empty box the comma added removes it with its
+comma (`diff(f,x,|)` → `diff(f,x|)`, rule 2f′ of §4.3; in a plain call rule 5 already did).
+ENTER drops an empty added box: `draw.ARGS` `diff:22KLM*` makes every trailing empty box after
+the variable optional, like the order box (`diff(f,x,y,)` → `diff(f,x,y)`), and its hint row
+reads `Order or variable (empty: 1)`. The catalog row and the F5 help of `diff` say
+`Comma after f adds a variable: diff(f,x,y) is a mixed partial; diff(eq,x,y) is dy/dx.`
+
 Decisions: the nth-derivative order is typed in the denominator box (the numerator shows a
 copy of it, so one value cannot disagree with itself; the Nspire's own choice is not known);
 a recalled `integrate(f,x)` is shown as the one template with empty bounds
@@ -690,7 +709,7 @@ MathPrint tables.
 | 71 log, 81 ln, 52–54 sin cos tan, 2nd 52–54 asin… | `log(|)`, `ln(|)`, `sin(|)` and so on. The closer goes in at once. `log(` stays a plain call; log base b comes from the picker. | |
 | 63 `(`, 2nd 63 `{`, 2nd 75 `[` | In an empty hidden exponent (`x^(|)`): no-op, because the box is the group; a second `(` right after it is typed, so `2^((t-1)/4)` can be typed as it is printed (1.3.0). Otherwise insert the opener at CUR and its closer at the **end of the current slot** (§4.1; for a flat line, the innermost unmatched bracket pair, else the end of the line). | `|x+1` → `(|x+1)`; `1/|4` → `1/(|4)`; at the end: `(|)` |
 | 64 `)`, 2nd 64 `}`, 2nd 85 `]` | First match: (1) `LINE[CUR]` is the same closer, hidden or visible: step over it; at a hidden numerator closer this lands on the denominator start. (2) CUR is inside a visible group or a plain call (the innermost bracket pair around CUR that lies inside the current slot) whose opener is the same bracket type and whose closer is further right: **move** that closer to CUR. This undoes the autoclose of key 63 when the user closes earlier. Not when a top-level comma of that pair lies between CUR and the closer (it would take the later arguments out of the call): then (4) (§0.5). (3) The current slot is the root: insert the closer literally (the layout draws it as text; the engine reports it). (2′) The innermost bracket is a visible opener of the same type with no closer: insert the closer (`(x+1|` → `(x+1)|`; §0.5). (4) Otherwise (inside a hidden or template slot, with nothing to close): no-op. | `x^(2|)` → `x^(2)|`; `sin(x|)` → `sin(x)|`; `2(3|x+1)` → `2(3)|x+1`; `sin(a|+b)` → `sin(a)|+b`; `x+1|` → `x+1)|`; `integrate(f|,x)` → unchanged; `f(a|,b)` → unchanged |
-| 62 `,` | Leave rule. Then (**C9**, §0.10), in a template slot of a template at its largest form (`len(args) == TPL[name][-1]`, fresh map only): move to the stop after the slot's end in `ORD`, which is the next box in drawn order or, after the last box, the template's end; it never inserts. Otherwise, if `LINE[CUR] == ','`, step over it; else insert `,` (so typing `integrate(f,x,a,b)` as text still works). | `surd(,3|)` → `surd(|,3)`; `integrate(,,0|,)` → `integrate(,,0,|)`; `integrate(x,x|,0,1)` → `integrate(x,x,0,1)|`; `diff(,x|)` → `diff(,x,|)` (the nth derivative); `integrate(x^(2|),x)` → `integrate(x^(2),|x)` |
+| 62 `,` | Leave rule. Then (1.3.1, §0.10), at the end of a non-empty function box of a `diff` template whose variable box is filled (fresh map only): append one argument at the end of the call (an empty order box is that argument) and put the caret in it; the caret goes to the call's end and the last two rules below add the comma. Else (**C9**, §0.10), in a template slot of a template at its largest form (`len(args) == TPL[name][-1]`, fresh map only): move to the stop after the slot's end in `ORD`, which is the next box in drawn order or, after the last box, the template's end; it never inserts. Otherwise, if `LINE[CUR] == ','`, step over it; else insert `,` (so typing `integrate(f,x,a,b)` as text still works). | `diff(f|,x)` → `diff(f,x,|)`; `diff(f|,x,2)` → `diff(f,x,2,|)`; `surd(,3|)` → `surd(|,3)`; `integrate(,,0|,)` → `integrate(,,0,|)`; `integrate(x,x|,0,1)` → `integrate(x,x,0,1)|`; `diff(,x|)` → `diff(,x,|)` (the nth derivative); `integrate(x^(2|),x)` → `integrate(x^(2),|x)` |
 | ← → (24/26), with or without 2nd | MODE (§0.12): with the input selected → selects the answer (`DX = 0`); with the answer selected → is `DX + 24` and ← is `DX - 24`, or selects the input when `DX = 0`. Empty LINE: `DX ± 24` (the newest answer). Otherwise move to the previous/next stop in drawn order (§4.2; 2nd: home / end). No layout. | |
 | ↑ (25) | MODE: as today (2nd ↑ moves 5; the column stays). Empty LINE: enter history (as today, if any). 2nd ↑ with a non-empty LINE: enter history directly, as today. Otherwise `edvert(-1)` (§4.4). If that returns False and history exists: `MODE, SEL, SELC = 1, len(hist)-1, 1` (the newest answer). | `x^(|)` ↑ → history |
 | ↓ (34) | MODE: as today (2nd ↓ moves 5; past the newest leaves MODE). Otherwise `edvert(+1)` (2nd ↓ too); nothing if False. | `(a|)/(b)` ↓ → `(a)/(b|)` |
@@ -979,6 +998,7 @@ the whole line; a top-level comma ends it too, as on a 2D line (`ui.edslot`, §0
 | 2d | fraction, numerator start | denominator empty: unwrap as in 2c, caret at its start; else `CUR = os` | `(|a)/()` → `|a`; `(|a)/(b)` → `|(a)/(b)` |
 | 2e | template or call, first slot in drawn order, all other slots empty | unwrap the content U. **Keep-`(U)` test:** keep the parens if U has a top-level `+ - * / ^ = < > ,`, `=>`, `:=` or relation, or a leading sign (`* / ^` added in milestone B, §0.5), **unless** the construct is alone in its slot: the char before its start is the line start, `(` (visible or hidden) or `,`, **and** the char at `oe` is the line end, `)` or `,`. (Any other neighbour, including `*`, `/`, `^`, `-` and `+`, keeps the parens: `a-sqrt(x+1)` must not become `a-x+1`.) | `2sqrt(|x+1)` → `2(|x+1)`; `a-sqrt(|x+1)` → `a-(|x+1)`; `sqrt(|x+1)` → `|x+1`; `sqrt(|x)` → `|x`; `sin(|x)` → `|x`; `sin(|)` → `|` |
 | 2e′ | template or call, first slot in drawn order, some other slot non-empty | act like ← (to the construct's outer start); nothing is deleted | `f(|a,b)` → `|f(a,b)`; `surd(8,|3)` → `|surd(8,3)`; `integrate(f,x,|0,1)` → `|integrate(f,x,0,1)` |
+| 2f′ | the empty order box of a `diff` template with its function (the box a comma after the function adds, §0.10, 1.3.1) | delete the box with its comma | `diff(f,x,|)` → `diff(f,x|)`; `diff(,x,|)` is 2f |
 | 2f | template, any other slot start (a call's commas are visible: rule 5 deletes them, `f(a,|b)` → `f(a|b)`; §0.5) | act like ← | `integrate(f,x,0,|1)` → `integrate(f,x,0|,1)`; `integrate(f,x,|0,1)` is 2e′ (a is drawn first) |
 | 2g | visible group start | remove both brackets if matched; an unmatched opener falls through to rule 5 (deleted alone) | `(|a+b)` → `|a+b` |
 | 3 | the previous stop p and CUR lie in one visible leaf | delete `LINE[p:CUR]` | `x+pi|` → `x+|`; `12|` → `1|` |
