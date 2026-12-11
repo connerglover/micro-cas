@@ -71,7 +71,7 @@ KEYS = {
     'def': 'defint', 'defb': 'defintb', 'defc': 'defintc', 'defd': 'defintd', 'sum': 'sums', 'sumb': 'sumsb', 'sumc': 'sumsc',
     'form': 'forms', 'cat': 'catalog', 'catb': 'catalogb',
     'stepv': 'stepview', 'range': 'ineqb', 'real': 'number', 'imag': 'numberb', 'exp': 'sexp', 'inf': 'slim',
-    'desolve': 'sode', 'join': 'sodeb', 'split': 'sodec',
+    'desolve': 'sode', 'join': 'sodeb', 'split': 'sodec', 'replace': 'sdiffb',
 }
 
 DYN = 'dynamic module'      # a local bound to a module chosen at run time

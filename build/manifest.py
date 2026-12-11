@@ -93,6 +93,7 @@ MODULES = (
     ('numberb',   'CVNUMB',    'L',   130,       5),
     ('sdiff',     'CVSDIFF',   'L',   155,       6),   # step-by-step working (notes/STEPS.md)
     ('tangent',   'CVTAN',     'L',   195,       7),   # tangent, csquare, quo, rem (notes/T2.md)
+    ('sdiffb',    'CVSDIFFB',  'L',   80,        3),   # an implicit derivative with the equation
     ('sint',      'CVSINT',    'L',   200,       10),   # + a numeric value (one test)
     ('sintb',     'CVSINTB',   'L',   200,       10),
     ('sintc',     'CVSINTC',   'L',   200,       10),
@@ -120,7 +121,7 @@ KEYS = {
     'def': 'defint', 'defb': 'defintb', 'defc': 'defintc', 'defd': 'defintd', 'sum': 'sums', 'sumb': 'sumsb', 'sumc': 'sumsc',
     'form': 'forms', 'cat': 'catalog', 'catb': 'catalogb',
     'stepv': 'stepview', 'range': 'ineqb', 'real': 'number', 'imag': 'numberb', 'exp': 'sexp', 'inf': 'slim',
-    'desolve': 'sode', 'join': 'sodeb', 'split': 'sodec',
+    'desolve': 'sode', 'join': 'sodeb', 'split': 'sodec', 'replace': 'sdiffb',
 }
 
 # Families of parts (runtime keys; DESIGN 4.3, 15.1, docs/notes/FASTBOOT.md). need() loads and
@@ -141,7 +142,7 @@ PARTS = {
     'ode': ('ode', 'odeb', 'odec'),
     'ode2': ('ode2', 'ode2b', 'ode2c'),     # after the integration: conditions, the explicit form
     'real': ('real', 'imag'),       # keys that are names already (notes/EVERYDAY.md)
-    'sdiff': ('sdiff', 'tangent'),      # the classroom commands need no pack of their own
+    'sdiff': ('sdiff', 'tangent', 'replace'),   # the classroom commands need no pack of their own
     'desolve': ('desolve', 'join', 'split'),    # keys that are names already
     'menu': ('menu', 'menub', 'cat'),
 }
@@ -227,7 +228,7 @@ PACKS = (
     # equations and limits), loaded only by a steps job, which loads the explained command's
     # own families through run.need; and the steps screen. Small packs, so that a walk holds
     # no code but its own beside the command's.
-    ('CASSTD', ('sdiff', 'tangent'), 'family'),
+    ('CASSTD', ('sdiff', 'tangent', 'sdiffb'), 'family'),
     ('CASSTI', ('sint',), 'family'),
     ('CASSTB', ('sintb',), 'family'),
     ('CASSTC', ('sintc',), 'family'),

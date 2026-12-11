@@ -193,6 +193,7 @@ NEW_CASES = (
     ('integrate(a*x^2,x,0,1)|a=3', '1', '{2nd,f5}{clear}'),
     ('solve(e^(2*x)-3*e^x+2>0,x)', 'x<0 or x>ln(2)'),
     ('integrate([1,2]*x,x,0,1)', '[1/2,1]'),
+    ('diff(x^3+y^3=6*x*y,x,y,2)', '16*x*y/(2*x-y^2)^3'),     # implicit, with the equation (CASSTD)
     ('2+3', '5', '{f2}{clear}'),
 )
 
