@@ -1,7 +1,7 @@
-"""The release workflow (.forgejo/workflows/build.yml, docs/HOSTING.md): it runs only for pushed
-v* tags (and by hand) on the Forgejo runner; one job builds and tests, and one, for tags only,
-attaches microcas-<tag>.zip to the tag's Release on Forgejo and its GitHub mirror
-(tools/publish-release.sh) and publishes and deploys the website.
+"""The release workflow (.github/workflows/build.yml, docs/HOSTING.md): it runs only for pushed
+v* tags (and by hand) on GitHub Actions; one job builds and tests, and one, for tags only,
+attaches microcas-<tag>.zip to the tag's GitHub Release (tools/publish-release.sh) and publishes
+and deploys the website.
 Text checks: the suite has no YAML parser."""
 from pathlib import Path
 
@@ -9,7 +9,7 @@ import pytest
 
 pytestmark = [pytest.mark.no_depth, pytest.mark.no_invariants]
 
-WORKFLOW = (Path(__file__).resolve().parents[1] / '.forgejo/workflows/build.yml').read_text()
+WORKFLOW = (Path(__file__).resolve().parents[1] / '.github/workflows/build.yml').read_text()
 
 
 def block(name, indent=2):
@@ -47,20 +47,20 @@ def test_only_the_publish_job_may_write_and_only_for_tags():
 
 
 def test_publish_job_creates_or_reuses_the_release_and_uploads_the_zip():
-    # tools/publish-release.sh finds or creates the tag's Release on both forges and replaces
-    # an asset of the same name.
+    # tools/publish-release.sh finds or creates the tag's GitHub Release with the built-in
+    # token (no extra secret) and replaces an asset of the same name.
     text = block('publish')
     assert 'tools/publish-release.sh' in text and '"$RUNNER_TEMP/microcas-$TAG.zip"' in text
-    assert 'FORGEJO_TOKEN: ${{ github.token }}' in text
-    assert 'FORGEJO_REPO: ${{ github.repository }}' in text
-    assert 'GH_TOKEN: ${{ secrets.GH_RELEASE_TOKEN }}' in text
+    assert 'GH_TOKEN: ${{ github.token }}' in text
+    assert 'GH_REPO: ${{ github.repository }}' in text
+    assert 'secrets.GH_RELEASE_TOKEN' not in WORKFLOW
     assert 'name: microcas-calculator' in text and 'name: microcas-web-installer' in text
 
 
-def test_publish_script_replaces_assets_on_both_forges():
+def test_publish_script_replaces_assets_on_github():
     script = (Path(__file__).resolve().parents[1] / 'tools/publish-release.sh').read_text()
-    assert 'FORGEJO_TOKEN' in script and 'GH_TOKEN' in script
-    assert script.count('-X DELETE') >= 2  # a same-named asset is replaced on each forge
+    assert 'GH_TOKEN' in script and 'FORGEJO' not in script
+    assert '/releases/assets/$old' in script  # a same-named asset is replaced
 
 
 def test_publish_job_checks_the_tag():

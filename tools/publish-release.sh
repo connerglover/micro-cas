@@ -1,19 +1,15 @@
 #!/usr/bin/env bash
-# Publish release assets to BOTH Forgejo (the main repo) and its GitHub mirror.
+# Publish release assets to the GitHub repository's Release for a tag.
 #
 #   tools/publish-release.sh [--draft] [--notes-file FILE] <tag> <file>...
 #
-# For each forge it finds the release for <tag> (creating it if missing, so the
-# Forgejo and GitHub halves of a build can finish in either order) and uploads
-# every file, replacing an existing asset of the same name. Runs unchanged on
-# Forgejo's Linux runner and GitHub's Windows/macOS runners (bash, curl, jq).
+# Finds the release for <tag> (creating it if missing, and folding away a duplicate if two runs
+# for one tag race) and uploads every file, replacing an existing asset of the same name. Runs
+# on GitHub's Linux, Windows and macOS runners (bash, curl, jq).
 #
-# Environment (a forge is skipped when its token is empty):
-#   FORGEJO_TOKEN  token with write access to the Forgejo repo
-#   FORGEJO_URL    default https://git.connerglover.com
-#   FORGEJO_REPO   owner/name on Forgejo, default conner/<repo name>
-#   GH_TOKEN       token with Contents: write on the GitHub repo
-#   GH_REPO        owner/name on GitHub, default connerglover/<repo name>
+# Environment:
+#   GH_TOKEN  token with Contents: write on the repository (the workflow's github.token)
+#   GH_REPO   owner/name, default connerglover/<repo name>
 set -euo pipefail
 
 draft=false notes=""
@@ -29,31 +25,8 @@ tag=${1:?usage: publish-release.sh [--draft] <tag> <file>...}; shift
 for f in "$@"; do [ -s "$f" ] || { echo "missing or empty: $f" >&2; exit 2; }; done
 
 name=$(basename "$(git rev-parse --show-toplevel 2>/dev/null || pwd)")
-FORGEJO_URL=${FORGEJO_URL:-https://git.connerglover.com}
-FORGEJO_REPO=${FORGEJO_REPO:-conner/$name}
 GH_REPO=${GH_REPO:-connerglover/$name}
 body=$(jq -n --arg t "$tag" --argjson d "$draft" --arg n "$notes" '{tag_name:$t,name:$t,draft:$d,body:$n}')
-
-# --- Forgejo -----------------------------------------------------------------
-forgejo() {
-  local api="$FORGEJO_URL/api/v1/repos/$FORGEJO_REPO" auth="Authorization: token $FORGEJO_TOKEN" id
-  # Drafts are not found by tag, so search the newest releases (drafts included).
-  find_id() { curl -fsS -H "$auth" "$api/releases?limit=50" | jq -r --arg t "$tag" '[.[]|select(.tag_name==$t)|.id]|sort|.[0] // empty'; }
-  id=$(find_id)
-  for _ in 1 2 3; do [ -n "$id" ] && break; sleep 3; id=$(find_id); done
-  if [ -z "$id" ]; then
-    id=$(curl -fsS -X POST -H "$auth" -H 'Content-Type: application/json' -d "$body" "$api/releases" | jq -r .id)
-    echo "Forgejo: created release $tag (#$id)"
-  fi
-  for f in "$@"; do
-    local base; base=$(basename "$f")
-    for old in $(curl -fsS -H "$auth" "$api/releases/$id/assets" | jq -r --arg n "$base" '.[]|select(.name==$n)|.id'); do
-      curl -fsS -X DELETE -H "$auth" "$api/releases/$id/assets/$old" >/dev/null
-    done
-    curl -fsS -X POST -H "$auth" -F "attachment=@$f" "$api/releases/$id/assets?name=$(jq -rn --arg n "$base" '$n|@uri')" >/dev/null
-    echo "Forgejo: uploaded $base"
-  done
-}
 
 # --- GitHub ------------------------------------------------------------------
 github() {
@@ -84,7 +57,5 @@ github() {
   done
 }
 
-done_any=false
-if [ -n "${FORGEJO_TOKEN:-}" ]; then forgejo "$@"; done_any=true; fi
-if [ -n "${GH_TOKEN:-}" ]; then github "$@"; done_any=true; fi
-$done_any || { echo "no FORGEJO_TOKEN or GH_TOKEN set: nothing published" >&2; exit 1; }
+[ -n "${GH_TOKEN:-}" ] || { echo "GH_TOKEN is not set: nothing published" >&2; exit 1; }
+github "$@"

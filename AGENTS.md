@@ -49,7 +49,7 @@ acceptance clearly distinguished.
 | Calculator installation or user-reported device failure | [docs/INSTALL.md](docs/INSTALL.md) and [docs/STATUS.md](docs/STATUS.md) |
 | Website layout, copy, interaction or visual review | [PRODUCT.md](PRODUCT.md), root [DESIGN.md](DESIGN.md), and [.impeccable/surfaces/website-index-html.md](.impeccable/surfaces/website-index-html.md) |
 | Browser transfer or package migration | `website/installer.js`, `website/transport.js`, `website/tests/installer.test.js`, vendor provenance and packaging notes |
-| Forgejo/GitHub, branch publication, Cloudflare or domains | [docs/HOSTING.md](docs/HOSTING.md), `.forgejo/workflows/build.yml`, `tools/publish-release.sh`, `build/publish_site.py` and `build/cloudflare/` |
+| GitHub, branch publication, Cloudflare or domains | [docs/HOSTING.md](docs/HOSTING.md), `.github/workflows/build.yml`, `tools/publish-release.sh`, `build/publish_site.py` and `build/cloudflare/` |
 
 Root `DESIGN.md` describes the website design system; `docs/DESIGN.md` describes
 the calculator engine. Earlier architecture estimates and milestone plans do not
@@ -174,7 +174,7 @@ Use the repository virtual environment and `requirements-dev.txt`. Locally on
 Windows its interpreter is `.venv/Scripts/python`; on Linux it is
 `.venv/bin/python`. The following commands assume the intended environment is
 active. Python/compiler/runtime versions and Linux build commands in
-`.forgejo/workflows/build.yml` are the reproducible reference.
+`.github/workflows/build.yml` are the reproducible reference.
 
 ```text
 python -m pip install -r requirements-dev.txt
@@ -277,10 +277,10 @@ Artifact-dependent skips before packaging do not establish artifact acceptance.
 
 ## Branches, commits and Cloudflare
 
-`main` owns source. The build workflow runs on Forgejo, only for pushed `v*` tags and manual
+`main` owns source. The build workflow runs on GitHub Actions, only for pushed `v*` tags and manual
 dispatch, not for ordinary pushes, pull requests or Releases created in the UI, so
 run the local acceptance commands before committing. A successful tag run
-attaches `microcas-<tag>.zip` to the tag's Release on Forgejo and GitHub (creating it if
+attaches `microcas-<tag>.zip` to the tag's GitHub Release (creating it if
 missing), updates `pages` with the exact `microcas-web-installer` artifact and deploys it to the
 Cloudflare Worker; only that `publish` job gets contents-write permission from the built-in token.
 The publisher requires the tag to still name the built commit and never replaces a newer release on pages.
@@ -293,8 +293,8 @@ deployment history; use normal pushes.
 Cloudflare is a **Worker that serves the `pages` branch**. The workflow deploys it with Wrangler;
 the dashboard's GitHub build and the previous Pages Direct Upload setup are no longer used.
 Use [docs/HOSTING.md](docs/HOSTING.md) for dashboard settings, custom-domain setup and verification. Keep the repository private.
-Routine publication uses Forgejo's built-in token and the Forgejo secrets `CLOUDFLARE_API_TOKEN`
-and `CLOUDFLARE_ACCOUNT_ID`; `GH_RELEASE_TOKEN` is for the GitHub mirror's Release.
+Routine publication uses the workflow's built-in `GITHUB_TOKEN` and the repository secrets
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
 User-managed dashboard connection, DNS/TLS and physical USB success must be verified separately.
 
 Write concise intent-based commit messages. Preserve the established footer:

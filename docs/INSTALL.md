@@ -47,7 +47,7 @@ Python source program so it appears in the Python app.
 ## Install by hand
 
 1. Get the ZIP from **Download ZIP** on <https://cas.connerglover.com> or from the
-   [latest Release](https://git.connerglover.com/conner/micro-cas/releases), and
+   [latest Release](https://github.com/connerglover/micro-cas/releases), and
    extract it into a new folder. Do not mix files from different packages.
 2. Remove an earlier version first; see
    [Remove an earlier version](#remove-an-earlier-version).
@@ -96,7 +96,7 @@ For developers. After a local build (`README.md`, "Building", then
 `dist/microcas-calculator.zip`. `dist/microcas-packs.zip` is an internal build input,
 not the calculator download.
 
-The release workflow runs on Forgejo for a pushed `v*` tag: it tests and packages,
+The release workflow runs on GitHub Actions for a pushed `v*` tag: it tests and packages,
 attaches the ZIP to the tag's Release and updates the website. Started by hand on a
 branch it only builds, and its run page keeps two artifacts for 14 days:
 `microcas-calculator` (the ZIP) and `microcas-web-installer`. Extract the second one, run

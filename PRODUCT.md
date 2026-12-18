@@ -12,7 +12,7 @@ Implementation choice under the user's standing instruction to work autonomously
 static HTML, CSS and JavaScript, with the EVO transport from WebTILP. No account,
 application server or upload of calculator contents is needed. The user requested
 Cloudflare Worker hosting connected to GitHub on their existing connerglover.com
-domain; since 2026-11-14 the Forgejo release workflow deploys that Worker. Main
+domain; the GitHub Actions release workflow deploys that Worker. Main
 contains source; a successful release build publishes the generated pages branch.
 The site is cas.connerglover.com; local use remains available. See
 docs/HOSTING.md and docs/STATUS.md for deployment status.

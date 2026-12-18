@@ -38,7 +38,7 @@ open it in desktop Chrome or Edge, connect your EVO with a USB data cable and ch
 To install by hand:
 
 1. Download the ZIP from [cas.connerglover.com](https://cas.connerglover.com), or `microcas-<tag>.zip`
-   from the [latest Release](https://git.connerglover.com/conner/micro-cas/releases), and extract it.
+   from the [latest Release](https://github.com/connerglover/micro-cas/releases), and extract it.
 2. With [WebTILP](https://adriweb.github.io/tilibs/), send every `.8mp2` file to **Archive** and `CAS.8xpy2` to **RAM**.
 3. Open the **Python** app and run **CAS**.
 
@@ -72,7 +72,7 @@ node build/package_archive.mjs
 python build/archive_zip.py        # dist/microcas-calculator.zip
 ```
 
-Pushing a `v*` tag runs the [build workflow](.forgejo/workflows/build.yml) on Forgejo, which tests the
+Pushing a `v*` tag runs the [build workflow](.github/workflows/build.yml) on GitHub Actions, which tests the
 compiled packs on native MicroPython, attaches `microcas-<tag>.zip` to the tag's Release and
 publishes the installer to [cas.connerglover.com](https://cas.connerglover.com).
 

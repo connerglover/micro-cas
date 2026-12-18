@@ -103,11 +103,12 @@ maps pack lines to source; [PACKAGING.md](notes/PACKAGING.md) says which builds 
 
 Publication:
 
-1. **The GitHub mirror has no Release after v1.0.3** (checked 2026-12-07).
-   `tools/publish-release.sh` publishes there only when the Forgejo secret `GH_RELEASE_TOKEN` is
-   set ([HOSTING.md](HOSTING.md)). Until then, point users to cas.connerglover.com or the Forgejo
-   Release.
-2. **Both repositories can be read without an account** (checked 2026-12-07), while AGENTS.md and
+1. **The release workflow moved to GitHub Actions on 2026-12-17** and has not yet run a `v*` tag
+   there. Forgejo (git.connerglover.com) is retired; GitHub is the only repository. Its Releases
+   v1.0.4 to v1.3.0 were copied from Forgejo with their ZIPs (same byte sizes). A tag run needs
+   the repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`
+   ([HOSTING.md](HOSTING.md)); until a tag run passes, the GitHub publish job is unverified.
+2. **The repository can be read without an account** (checked 2026-12-07), while AGENTS.md and
    PRODUCT.md say that the repository is private. The user has to decide which is right.
 
 ## Unresolved risks
@@ -151,15 +152,15 @@ Do not go back to these. The details are in [HISTORY.md](notes/HISTORY.md#supers
 - **`CASEVO` and `CVTEST` in RAM**: the launcher is `CAS`, and the diagnostic is a CI-only build.
 - **Reading files back before an installer cleanup**: the installer now goes by the names in one
   directory listing (user decision, 2026-10-22).
-- **GitHub Actions, Cloudflare Pages Direct Upload, and a Worker that builds from GitHub**: the
-  Forgejo workflow now releases, updates `pages` and deploys the Worker with Wrangler
-  ([HOSTING.md](HOSTING.md)). The Cloudflare secrets belong on Forgejo.
+- **Cloudflare Pages Direct Upload, a Worker that builds from GitHub, and the Forgejo runner**:
+  the GitHub Actions workflow now releases, updates `pages` and deploys the Worker with Wrangler
+  ([HOSTING.md](HOSTING.md)). The Cloudflare secrets belong on the GitHub repository.
 
 ## How to verify
 
 - The commands, and which of them a change needs, are in AGENTS.md, "Development and validation".
   The authoritative list of native suites and heaps is the `GATES` table in
-  `.forgejo/workflows/build.yml`.
+  `.github/workflows/build.yml`.
 - A publication is checked as in "Last verified delivery": `deployment.json` on `pages`, the live
   package, the Release asset and its SHA-256.
 - The workflow's build steps make the pinned `mpy-cross`, cas32 and cas64. The development machine
