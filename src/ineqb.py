@@ -126,11 +126,9 @@ def g_typed(x, deg, cs):                                        #@L 2
         yield w
         return
     for i, j, o in (fs[0] if fs else ()):
-        if o in P.RELOPS:
+        if o in P.RELOPS or o == '|' and x is None:
             continue
         if o == '|':                        # its domain is not in terms of x
-            if x is None:
-                continue
             raise K.CasSoft(R.MODS['solve'].M_CANT)
         e = yield P.g_eval(c[i:j], [deg, None, 0, 1])
         if e is None:

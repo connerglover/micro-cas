@@ -54,11 +54,11 @@ MODULES = (
     ('factord',   'CVFACTD',   'L',   148,       4),
     ('solve',     'CVSOLVE',   'L',   172,       6),   # + one logarithm in an answer (solvee.onelog), the typed domain (g_dom)
     ('solveb',    'CVSOLVEB',  'L',   200,       6),   # + several logarithms or angles (integ2d.combine), Sturm's count
-    ('solved',    'CVSOLVED',  'L',   185,       5),   # + the wide numeric search (nsolve far), its window alone
+    ('solved',    'CVSOLVED',  'L',   190,       5),   # + the wide numeric search (nsolve far), its window alone
     ('solvee',    'CVSOLVEE',  'L',   184,       7),   # + onelog, nopole
     ('solvec',    'CVSOLVEC',  'L',   151,       5),
     ('ineq',      'CVINEQ',    'L',   175,       5),   # inequalities
-    ('ineqb',     'CVINEQB',   'L',   129,       4),   # + the typed domain of an equation too
+    ('ineqb',     'CVINEQB',   'L',   127,       4),   # + the typed domain of an equation too
     ('forms',     'CVFORM',    'L',   75,        3),   # + the primality proof (isprime)
     ('diff',      'CVDIFF',    'L',   165,       6),   # + implicit differentiation (dep, g_imp)
     ('grad',      'CVGRAD',    'L',   150,       5),   # vectors: list arithmetic, dot, cross, norm, grad, div, curl
@@ -97,7 +97,7 @@ MODULES = (
     ('sintb',     'CVSINTB',   'L',   200,       10),
     ('sintc',     'CVSINTC',   'L',   200,       10),
     ('sintd',     'CVSINTD',   'L',   130,       5),   # F(b)-F(a); partial-fraction unknowns; changed bounds, a numeric value
-    ('salg',      'CVSALG',    'L',   190,       7),   # + decimal input
+    ('salg',      'CVSALG',    'L',   196,       8),   # + decimal input, the roots not allowed
     ('sexp',      'CVSEXP',    'L',   150,       6),   # equations with exponentials and logarithms
     ('slim',      'CVSLIM',    'L',   190,       8),   # limits
     ('sode',      'CVSODE',    'L',   200,       9),   # differential equations

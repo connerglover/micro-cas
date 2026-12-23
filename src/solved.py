@@ -146,8 +146,8 @@ def nsolve(g, x, lo, hi, far=0):                                #@L 3
     # propagated tolerance (A.ntol), which drops the poles of tan and 1/u. A soft failure
     # when g has no numeric value (an unknown function f(x)) or vanishes on an interval.
     # far: NT more samples on each side, geometrically out to FAR*lo and FAR*hi (x*ln(x) = 100
-    # has its root at 29.5); far 2 (g had poles, so it may have a root in every period) takes them
-    # only when the window has no root. A root where g only touches zero (no sign change) is sought
+    # has its root at 29.5); far 3 (g had poles, so it may have a root in every period): the
+    # window first, -100..100 too if it has fewer than two (tan(x/10) = x), the tails if none. A root where g only touches zero (no sign change) is sought
     # where a sample is nearer zero than both neighbours, by parabola vertices on a shrinking
     # step; the tolerance test below decides, as for every root.
     SEARCH[0] |= 33 if far else 1
@@ -223,9 +223,15 @@ def nsolve(g, x, lo, hi, far=0):                                #@L 3
             top = hi
             fa = f2 = None
             out = []
-        elif far > 1 and i > NS and not out:
-            far = i = 0
-            nt = NT
-            top = hi * FAR
+        elif far > 1 and i > NS and len(out) < far - 1:
+            far -= 1
+            if far > 1:
+                lo *= 10.0
+                hi *= 10.0
+            else:
+                far = 0
+                nt = NT
+            top = hi * FAR if nt else hi
+            i = 0
             fa = f2 = None
     return out

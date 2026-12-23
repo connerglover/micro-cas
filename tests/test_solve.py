@@ -841,7 +841,7 @@ def test_parts_fit_lazymax():
 
 
 def test_parts_size_is_bounded():
-    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 891     # + the typed domain, nopole, the range note, Sturm's count (T1.12.md), one logarithm (onelog)
+    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 897     # + the typed domain, nopole, the range note, Sturm's count (T1.12.md), one logarithm (onelog)
 
 
 # -- several logarithms or angles (integ2d.combine) ------------------------------------------
@@ -960,6 +960,8 @@ def test_a_root_outside_the_typed_domain_is_dropped(s, want):
 @pytest.mark.parametrize('s,want', [
     ('5x^2-x+5=tan(x)', (-7.85709178702, -4.7206434989, -1.6213472437, 1.5033152488, 4.7033725144, 7.8507063639)),
     ('solve(tan(x)=x,x)', (-7.7252518369, -4.4934094579, 0, 4.4934094579, 7.7252518369)),
+    ('solve(tan(x/10)=x,x)', (-78.4122922280, -46.9107513355, -15.0442331186, 0, 15.0442331186,
+                              46.9107513355, 78.4122922280)),
     ('solve(cot(x)=x,x)', (-9.5293344054, -6.4372981792, -3.4256184595, -0.8603335890, 0.8603335890,
                            3.4256184595, 6.4372981792, 9.5293344054)),
     ('solve(1.5*sin(x)=x,x)', (-1.4957815682, 0, 1.4957815682))])

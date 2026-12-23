@@ -2414,10 +2414,10 @@ here.
        original, so an exact root is always derived and never a rounded decimal.
   8. Otherwise numeric, labelled ≈: sign changes over samples of -10..10 and, more thinly, out to ±1e6
      (`nsolve`). tan, sec, cot and csc are multiplied by their cos or sin first, so a root beside a
-     pole is a sign change too; those search past -10..10 only when it holds no root. With more
-     than 24 roots, only those in -10..10 are given. Samples can step over a root (`tan(x)=x` has
-     one in every period): `SEARCH` bit 32 becomes record flag 256 and the hint row says
-     `May miss roots`.
+     pole is a sign change too; those search -10..10, then
+     -100..100 if it holds fewer than two roots, then the rest if that holds none. With more than
+     24 roots, only those in -10..10 are given. Samples can step over a root (`tan(x)=x` has one in
+     every period): `SEARCH` bit 32 becomes record flag 256 and the hint row says `May miss roots`.
 
   Every root is checked: `g_iszero(subst(expr))` must not be NO, and the denominators must not be
   0. The constructors cancel before `solve` is called, so where a divisor, a power or a function

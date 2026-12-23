@@ -328,6 +328,16 @@ def test_macros_explain_their_integral():
     assert got[-1][1].startswith('integrate(sqrt(4*x^2+1),x,0,1)=')
 
 
+@pytest.mark.parametrize('line,no', [
+    ('solve((x-3)*x^2/x=0,x)', ['x=0']), ('solve(sqrt(x)^2*x=2,x)', ['x=-sqrt(2)']),
+    ('solve((x-3)*(x^2-2)^2/(x^2-2)=0,x)', ['x=-sqrt(2)', 'x=sqrt(2)']),
+    ('solve(1.5*(x-0.5)*x^2/x=0,x)', ['x=0']), ('solve((x-a)*x^2/x=0,x)', ['x=0']),
+    ('solve((x-1)^2*(x-2)=0,x)', []), ('solve((x-1)*(x^2+1)=0,x)', []), ('solve(x^2=2.3,x)', []),
+    ('solve(x^2-2*x-1=0,x)', []), ('solve((x-1)*(x^2-x-1)=0,x)', []), ('solve((x^3-x-1)*x=0,x)', [])])
+def test_solve_steps_say_which_root_is_not_allowed(line, no):
+    assert [b for a, b in steps(line) if a == 'Not allowed in the equation'] == no
+
+
 def test_solve_factor_quadratic_and_linear():
     assert steps('solve(x^2-5*x+6=0,x)') == [
         ('Factor', 'x^2-5*x+6=(x-2)*(x-3)'), ('A factor is zero', 'x-3=0'),

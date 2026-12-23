@@ -112,6 +112,35 @@ def root(a, b, d, s):                                           #@L 3
                           (K.mul_(K.TWO, [(a, K.ONE)]), K.MONE)])
 
 
+def g_dropped(bs, x, ctx, out):                                 #@L 2
+    """A line for each root of the factors bs that the entry's answer lacks: the equation is not
+    defined there (solve.g_dom)."""
+    # shortcut: linear and quadratic factors; silent when the count of roots does not add up
+    e = R.HIST[R.FORMINDEX]
+    e = yield P.g_eval(P.rpn(P.tokens(e[5][0][1] if e[5] else e[1], 0)), [ctx[P.X_DEG], None, 0, 1])
+    if e is None:
+        return
+    rs = K.N[e][1:] if K.N[e][0] == K.LST else (e,)
+    n = 0
+    no = []
+    for b in bs:
+        t = A.linear(b, x)
+        q = None if t else A.quadratic(b, x)
+        d = disc(*q) if q else 0
+        for s in (K.ONE,) if t else (K.MONE, K.ONE) if d and K.csign(d) > 0 else ():
+            c = K.neg_(mul(t[1], K.mul_(K.ONE, [(t[0], K.MONE)]))) if t else root(q[0], q[1], d, s)
+            n += 1
+            for r in rs:
+                r = R.MODS['norm'].normal(K.add_([c, K.neg_(K.N[r][2])]))
+                if r == K.ZERO or ctx[P.X_APPROX] and abs(K.N[P.approx(r)][1]) < 1e-6:
+                    break
+            else:
+                no.append(c)
+    for c in no if n == len(rs) + len(no) else ():
+        add(out, 'Not allowed in the equation', x, c)
+    yield 1
+
+
 def g_solve(args, ctx, out):                                    #@L 2
     """solve(eq, [x]) for one polynomial equation. Yields the title of the answer step, or
     None for no steps (systems, inequalities, other equations)."""
@@ -187,6 +216,7 @@ def g_solve(args, ctx, out):                                    #@L 2
         add(out, 'Factor', n, fa)
         for b in bases[:6]:
             add(out, 'A factor is zero', b, K.ZERO)
+        yield g_dropped(bases, x, ctx, out)
         yield 'Solve each equation'
         return
     q = A.quadratic(n, x) if d == 2 else None
@@ -205,4 +235,5 @@ def g_solve(args, ctx, out):                                    #@L 2
     add(out, 'Discriminant', t, d)
     add(out, 'With these numbers', x, root(a, b, d, K.ONE))
     add(out, 'And with the other sign', x, root(a, b, d, K.MONE))
+    yield g_dropped([n], x, ctx, out)
     yield 'Simplify'
