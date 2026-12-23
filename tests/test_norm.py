@@ -565,6 +565,7 @@ def test_near_guards_with_the_real_normal(monkeypatch):
         NEARZ=(('size',), 'sin(U)', 'cos(U)', '(1+sqrt(2))^2=3+2*sqrt(2)'),
         NEARLE=(('size',), 'sin(U)', 'cos(U)', '(sqrt(2)+sqrt(3))^2<=5+2*sqrt(6)'),
         NEARNZ=(('size',), 'sin(U)', 'cos(U)', 'e^(pi*sqrt(163))=640320^3+744'))
+    sets.SETS = {'nearz': sets.NEARZ, 'nearle': sets.NEARLE, 'nearnz': sets.NEARNZ}
     monkeypatch.setitem(R.MODS, 'tst', sets)
     w = dict(RU.WHERE)
     w.update({'nearz': 'tst', 'nearle': 'tst', 'nearnz': 'tst'})

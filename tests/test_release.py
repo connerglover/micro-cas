@@ -15,6 +15,9 @@ from pathlib import Path
 
 import pytest
 import cascheck as C
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'build'))
+import shrink                                               # noqa: E402
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -503,15 +506,22 @@ def test_tight_packs_bind_hot_builtins_and_keep_their_globals_table_off_full():
             elif isinstance(stmt, ast.Assign):
                 names.update(n.id for t in stmt.targets for n in ast.walk(t)
                              if isinstance(n, ast.Name))
-        read = set(n.id for n in ast.walk(tree) if isinstance(n, ast.Name) and
-                   isinstance(n.ctx, ast.Load))
+        read = [n.id for fn in tree.body if isinstance(fn, ast.FunctionDef) for n in ast.walk(fn)
+                if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load)]
+        least = 1 if kinds[pack] in ('core', 'ui') else man.HOTUSES
         for b in man.HOTBUILTINS:
-            assert b not in read or b in names, (pack, b)
+            assert read.count(b) < least or b in names, (pack, b)
         entries = len(names) + 2
         size = min(s for s in MAP_SIZES if s >= entries)
         assert entries < size, (pack, entries, size)
         if kinds[pack] == 'view':
             assert entries <= 0.85 * size, (pack, entries, size)
+        if size > shrink.GCSTACK:           # a dropped module costs a pass over the heap
+            table = shrink.Table(entries)
+            for name in sorted(shrink._globals(tree)):
+                table.add(name)
+            for name in shrink._module_imports(tree, kinds):
+                assert all(s.index(name) < shrink.EARLY for s in table.slots), (pack, name)
 
 
 def test_release_version_is_recorded(release_module):

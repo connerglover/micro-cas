@@ -109,9 +109,9 @@ def text(s, x, top, c=None, clip=SCREEN):                       #@L 5
         k = (clip[0] - x + CW - 1) // CW
         s = s[k:]
         x += k * CW
-    n = (clip[2] - x + 1) // CW
-    if n < len(s):
-        s = s[:max(0, n)]
+    k = (clip[2] - x + 1) // CW
+    if k < len(s):
+        s = s[:k if k > 0 else 0]
     if s:
         TD.draw_text(x, top + TY, s)
 
@@ -119,7 +119,11 @@ def text(s, x, top, c=None, clip=SCREEN):                       #@L 5
 def line(x1, y1, x2, y2, c=None):                               #@L 5
     if c is not None:
         color(c)
-    clipped_line(x1, y1, x2, y2, SCREEN)
+    # Nearly every line is a rule on the screen, drawn left to right or down: no clipping then.
+    if 0 <= x1 <= x2 < W and 0 <= y1 <= y2 < H:
+        TD.draw_line(x1, y1, x2, y2)
+    else:
+        clipped_line(x1, y1, x2, y2, SCREEN)
 
 
 def clipped_line(x1,y1,x2,y2,clip):                             #@L 6

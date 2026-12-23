@@ -17,6 +17,7 @@ loader; the exact zero test of the NEAR protocol (norm.normal, T1.10) is a SymPy
 import importlib
 import os
 import random
+import re
 import sys
 import types
 import warnings
@@ -175,8 +176,21 @@ def stub_normal(d):
     return K.ZERO if sympy.simplify(sympy.expand(to_sympy(d))) == 0 else d
 
 
+class Named:
+    """A SETS table that finds the tuple NAME of an object, for the sets the program never uses."""
+    def __init__(self, holder):
+        self.holder = holder
+
+    def __getitem__(self, name):
+        if not hasattr(self.holder, name.upper()):
+            raise KeyError(name)
+        return getattr(self.holder, name.upper())
+
+
+TESTSETS.SETS = Named(TESTSETS)
+REAL_SETS = ID.SETS
 STUB = types.SimpleNamespace(
-    MODS={'rules': RU, 'rulesb': RB, 'ident': ID, 'itab': types.SimpleNamespace(ITAB=DITAB),
+    MODS={'rules': RU, 'rulesb': RB, 'ident': ID, 'itab': types.SimpleNamespace(SETS={'itab': DITAB}),
           'test': TESTSETS, 'norm': types.SimpleNamespace(normal=stub_normal)},
     TICK=TICK)
 
@@ -185,6 +199,7 @@ STUB = types.SimpleNamespace(
 def stub_run(monkeypatch):
     monkeypatch.setattr(RU, 'R', STUB)
     monkeypatch.setattr(RB, 'R', STUB)
+    monkeypatch.setattr(ID, 'SETS', Named(ID))
     w = dict(RU.WHERE)
     for k in TESTKEYS:
         w[k] = 'test'
@@ -963,12 +978,23 @@ def test_rset_patterns_survive_keep_and_still_match():
 
 
 def test_rset_of_an_unknown_set_is_a_hard_error():
-    with pytest.raises(AttributeError):
+    with pytest.raises(KeyError):
         RU.rset('nosuchset')
 
 
+def test_the_sets_table_names_every_set_the_program_uses():
+    assert all(REAL_SETS[name] is getattr(ID, name.upper()) for name in REAL_SETS)
+    used = set()
+    for name in os.listdir(SRC):
+        if name.endswith('.py'):
+            with open(os.path.join(SRC, name), encoding='utf-8') as f:
+                used.update(re.findall(r"g_rewrite\(\w+, '(\w+)'", f.read()))
+    import normb
+    assert used | set(filter(None, normb.RS)) == set(REAL_SETS)
+
+
 def test_rset_reads_the_module_named_in_where():
-    rs = RU.rset('itab')                            # WHERE['itab'] -> MODS['itab'].ITAB
+    rs = RU.rset('itab')                            # WHERE['itab'] -> MODS['itab'].SETS
     assert len(rs[RU.VIEW]) == 7        # L^N, L^(-1), e^L, K^L, sec^2, sec*tan, Q^(-1)
     assert len(rs[K.SEC]) == 8 and len(rs[K.SIN]) == 8 and rs[K.SIN][4][1] == '-cos(L)/A'
 

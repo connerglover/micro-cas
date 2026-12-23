@@ -280,6 +280,7 @@ class Plan(object):
         self.soft = set(p for p in self.kind if self.kind[p] in ('soft', 'view', 'aux'))
         self.tight = set(getattr(man, 'TIGHT', ()))     # see tighten()
         self.hot = tuple(getattr(man, 'HOTBUILTINS', ()))
+        self.hotuses = getattr(man, 'HOTUSES', 1)
         for pack in self.tight:
             if pack not in self.kind:
                 raise PackError('TIGHT names unknown pack %s' % pack)
@@ -301,7 +302,7 @@ class Plan(object):
             for n in ast.walk(ast.parse(text)):
                 if isinstance(n, ast.Constant) and type(n.value) is str and n.value.isidentifier():
                     self.strings.add(n.value)
-                    self.strings.add(n.value.upper())   # rules.rset: getattr(m, name.upper())
+                    self.strings.add(n.value.upper())   # a computed getattr(m, name.upper())
         self.modules = {}
         for d in self.owner:
             self.modules[d] = Module(d, sources[d], self.owner[d])
@@ -1277,8 +1278,15 @@ def merge(sources, man, clients=()):
             bound = set(n.id for s in body if isinstance(s, ast.Assign)
                         for tg in s.targets for n in ast.walk(tg) if isinstance(n, ast.Name))
             bound.update(s.name for s in body if isinstance(s, ast.FunctionDef))
+            uses = {}
+            for s in body:
+                if isinstance(s, ast.FunctionDef):
+                    for n in ast.walk(s):
+                        if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Load):
+                            uses[n.id] = uses.get(n.id, 0) + 1
+            least = 1 if plan.kind[pack] in ('core', 'ui') else plan.hotuses
             for name in plan.hot:
-                if name in taken and name not in bound:
+                if uses.get(name, 0) >= least and name not in bound:
                     head.append(ast.Assign(targets=[ast.Name(id=name, ctx=ast.Store())],
                                            value=ast.Name(id=name, ctx=ast.Load())))
         if getattr(man, 'SHAREFLOATS', 0):

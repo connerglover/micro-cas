@@ -1,7 +1,7 @@
 #@L 3
 # CVIDENT: identity rule sets (strings, DESIGN 9.1-9.2), one-level denesting (6.2, alg 2.2) and
 # the ln split of the zero-test basis (8.6). A set is (measure, lhs, rhs, guard, lhs, rhs,
-# guard, ...); rules.rset('name') compiles the tuple NAME. The measure strictly decreases at
+# guard, ...); rules.rset(name) compiles SETS[name]. The measure strictly decreases at
 # every fire (tests/test_rules.py); the device never reads it. Every rewrite is an identity
 # under the branch policy of 8.3. Rule strings write every '*'. A guard is one relation or a
 # comma list of relations that must all hold; a leading '~' lets a symbolic difference pass
@@ -59,6 +59,9 @@ LNEXPAND = (
 EXPMERGE = (
     ('size',),
     'M^W*N^W*R', '(M*N)^W*R', 'M>0,N>0')
+# The sets that the program rewrites with, by the name it uses (normb.RS, integ2, sintc)
+SETS = {'trigsin': TRIGSIN, 'trigcos': TRIGCOS, 'zbasis': ZBASIS, 'tlin': TLIN,
+        'lncollect': LNCOLLECT, 'expmerge': EXPMERGE}
 
 
 def isq(n):                                                     #@L 7

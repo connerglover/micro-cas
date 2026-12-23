@@ -312,6 +312,120 @@ def test_explicit_seed_marks_a_session_injected_from_outside(monkeypatch):
     assert getattr(parser, names['parse_answer'])() == 42
 
 
+def test_packs_imported_by_name_and_the_module_table_are_recognised(monkeypatch):
+    # __import__('PACK').f, M = R.MODS then M['k'].f, a tuple of modules and CLIENT.R.f.
+    inputs = {
+        'shsoft': 'def long_answer():\n return 42\n',
+        'shrun': 'import shsoft\nMODS={"soft":shsoft}\ndef long_run():\n return 1\n'
+                 'def need(key):\n return MODS[key]\n',
+        'shview': 'import shrun as R\n',
+        'shuser': 'import shrun as R\nimport shview as V\n'
+                  'def by_import():\n return __import__("shsoft").long_answer()\n'
+                  'def by_table():\n M=R.MODS\n S,T=M["soft"],R.need("soft")\n'
+                  ' return S.long_answer()+T.long_answer()\n'
+                  'def by_client():\n return V.R.long_run()\n'}
+    outputs, names = shrink.shrink_sources(inputs, reserved=('MODS', 'need'))
+    assert {'long_answer', 'long_run'} <= names.keys()
+    user = load(outputs, monkeypatch)['shuser']
+    assert [getattr(user, names[n])() for n in ('by_import', 'by_table', 'by_client')] == [42, 84, 1]
+
+
+@pytest.mark.parametrize('bind', (
+    'M=__import__("outside")', 'M=__import__(name)', 'M,q=name', 'M=T["core"]\n T=name',
+    'M=R.need("core")\n for M in name: pass', 'M=R.need("core")\n with name as M: pass',
+    'M=R.need("core")\n M,q=name'))
+def test_values_that_may_be_no_module_reserve_their_attributes(bind):
+    inputs = {'shcore': 'def long_method():\n return 1\n',
+              'shrun': 'MODS={}\ndef need(key):\n return MODS[key]\n',
+              'shuser': 'import shrun as R\ndef use(name):\n T=R.MODS\n ' + bind +
+                        '\n return M.long_method()\n'}
+    assert 'long_method' not in shrink.make_mapping(inputs)
+
+
+def test_an_attribute_that_is_not_always_a_module_is_not_followed():
+    inputs = {'shcore': 'def long_method():\n return 1\n', 'shone': 'import shcore as R\n',
+              'shtwo': 'R=3\n',
+              'shuser': 'import shone as V\ndef use():\n return V.R.long_method()\n'}
+    assert 'long_method' not in shrink.make_mapping(inputs)
+
+
+def test_name_hashes_and_tables_match_micropython():
+    # qstr_compute_hash and mp_map_lookup of MicroPython 1.12, worked by hand for 'a' and 'aa'.
+    assert shrink.name_hashes('a') == ((5381 * 33 ^ 97) & 0xffff, (5381 * 33 ^ 97) & 0xff)
+    table = shrink.Table(5)
+    assert [len(s) for s in table.slots] == [6, 6] and len(shrink.Table(6).slots[0]) == 6
+    assert table.steps((1, 1)) == 0
+    table.slots[0][1] = table.slots[0][2] = 'x'
+    assert table.steps((1, 1)) == 2 and table.steps((7, 5)) == 2       # 7 % 6 is slot 1 again
+    table.slots[0][5] = table.slots[0][0] = 'x'
+    assert table.steps((5, 5)) == 4                                    # past the end to slot 3
+
+
+def test_spread_spellings_keep_behaviour_and_shorten_the_lookups(monkeypatch):
+    inputs = {'shone': ''.join('long_name_%d=%d\n' % (i, i) for i in range(80)) +
+              'def total():\n return ' + '+'.join('long_name_%d' % i for i in range(80)) + '\n',
+              'shtwo': 'import shone as A\nother_value=5\ndef use():\n return A.total()+other_value\n'}
+
+    def probes(names):
+        table = shrink.Table(83)
+        for n in ['__name__', '__file__'] + sorted(names[k] for k in names
+                                                   if k == 'total' or k.startswith('long_')):
+            table.add(n)
+        return [sum((s.index(names['long_name_%d' % i]) - h) % len(s) for i in range(80)
+                    for h in [shrink.name_hashes(names['long_name_%d' % i])[w]])
+                for w, s in enumerate(table.slots)]
+    _, plain = shrink.shrink_sources(inputs, reuse=True)
+    outputs, names = shrink.shrink_sources(inputs, reuse=True, spread=True)
+    assert shrink.shrink_sources(dict(reversed(list(inputs.items()))), reuse=True,
+                                 spread=True) == (outputs, names)
+    assert sum(probes(names)) < 20 and sum(probes(names)) < sum(probes(plain)) / 4
+    modules = load(outputs, monkeypatch)
+    assert getattr(modules['shtwo'], names['use'])() == sum(range(80)) + 5
+
+
+def test_letter_parameters_swaps_and_keeps_globals_defaults_and_lines():
+    text = source('''
+        limit = 5
+        a = 9
+        def scale(value, b, extra=limit):
+            a = value + b
+            return a * extra
+        def reads_global(value):
+            return a + value
+        def default_name(p, r=a):
+            a = r
+            return a + p
+        def by_keyword(size):
+            return size
+        def inner(value):
+            return [value for _ in range(2)]
+        def catches(value, other):
+            try:
+                return value[other]
+            except KeyError as a:
+                return str(a)
+        def star(*value):
+            return value
+        def writes(value):
+            global a
+            a = value
+            return a
+        ''')
+    out = shrink.letter_parameters(text, {'size'})
+    assert out.count('\n') == text.count('\n')
+    ns = {}
+    exec(out, ns)
+    args = dict((n, ns[n].__code__.co_varnames[:ns[n].__code__.co_argcount]) for n in ns
+                if hasattr(ns[n], '__code__'))
+    assert args['scale'] == ('a', 'b', 'c') and args['reads_global'] == ('b',)
+    assert args['default_name'] == ('a', 'b') and args['by_keyword'] == ('size',)
+    assert args['inner'] == ('value',) and args['catches'] == ('value', 'other')
+    assert args['writes'] == ('b',)
+    assert ns['scale'](1, 2) == 15 and ns['reads_global'](1) == 10
+    assert ns['default_name'](1) == 10 and ns['inner'](3) == [3, 3]
+    assert ns['catches']({}, 4) == '4' and ns['writes'](7) == 7 and ns['a'] == 7
+
+
 def test_alias_shadowing_reserves_affected_attribute():
     inputs = {'shcore': 'def long_method():\n return 1\n',
               'shshadow': 'import shcore as M\ndef use(M):\n return M.long_method()\n'}
@@ -346,3 +460,51 @@ def test_clearing_every_attribute_from_dir_constrains_no_spelling():
     assert 'long_value' in mapping and 'long_method' in mapping
     computed = dict(inputs, shrun=inputs['shrun'].replace('setattr(m, k, None)', 'setattr(m, k, 1)'))
     assert 'long_method' not in shrink.make_mapping(computed)   # any other value: reflection
+
+
+def test_a_local_setattr_may_only_clear_every_name():
+    base = 'import shcore as M\ndef unload(m):\n put = setattr\n for k in dir(m):\n  put(m, k, %s)\n' \
+           'def use():\n return M.long_method()\n'
+    core = 'def long_method():\n return 1\n'
+    assert 'long_method' in shrink.make_mapping({'shcore': core, 'shrun': base % 'None'})
+    for bad in (base % '1', (base % 'None').replace('def use', 'def leak():\n return getattr\ndef use'),
+                (base % 'None').replace(' put = setattr', ' put = getattr')):
+        assert 'long_method' not in shrink.make_mapping({'shcore': core, 'shrun': bad})
+    own = 'getattr = getattr\n' + base % 'None'             # manifest HOTBUILTINS
+    assert 'long_method' in shrink.make_mapping({'shcore': core, 'shrun': own})
+
+
+def test_modules_and_containers_take_the_slots_the_collector_follows(monkeypatch):
+    """A table of more than 64 slots overflows MicroPython's mark stack; a module or container
+    dropped there costs a whole extra pass over the heap (FASTBOOT.md, "Globals tables")."""
+    many = ''.join('def method_number_%d():\n return %d\n' % (i, i) for i in range(90))
+    inputs = {'shcore': 'long_table = [1,2]\n' + many,
+              'shbig': 'import shcore\nmy_container = {}\nmy_number = 3\nother_list = [4]\n' +
+                       many.replace('method_', 'thing_') +
+                       'def use():\n return shcore.method_number_7()+len(shcore.long_table)+my_number\n',
+              'shsmall': 'import shcore\ndef small():\n return shcore.method_number_2()\n'}
+    outputs, names = shrink.shrink_sources(inputs, reuse=True, spread=True)
+    assert outputs == shrink.shrink_sources(inputs, reuse=True, spread=True)[0]
+    assert 'import shcore as ' in outputs['shbig'] and 'import shcore\n' in outputs['shsmall']
+    for module, wanted in (('shbig', ['my_container', 'other_list']), ('shcore', ['long_table'])):
+        tree = ast.parse(outputs[module])
+        table = shrink.Table(len(shrink._globals(tree)))
+        for name in sorted(shrink._globals(tree)):
+            table.add(name)
+        early = [names[n] for n in wanted] + list(shrink._module_imports(tree, inputs))
+        for slots in table.slots:
+            assert len(slots) > shrink.GCSTACK
+            assert all(slots.index(n) < shrink.EARLY for n in early), (module, early)
+    modules = load(outputs, monkeypatch)
+    assert getattr(modules['shbig'], names['use'])() == 12
+    assert getattr(modules['shsmall'], names['small'])() == 2
+
+
+def test_a_module_binding_read_from_outside_keeps_its_name():
+    many = ''.join('v%d_name = [%d]\n' % (i, i) for i in range(90))
+    inputs = {'shcore': 'long_value = 1\n', 'shbig': 'import shcore as CORE\n' + many,
+              'shuser': 'import shbig\ndef use():\n return shbig.CORE.long_value\n'}
+    outputs, _ = shrink.shrink_sources(inputs, reuse=True, spread=True)
+    assert 'import shcore as CORE\n' in outputs['shbig']
+    with pytest.raises(shrink.ShrinkError, match='shadowed'):
+        shrink.alias_imports('import shcore\ndef f(shcore):\n return shcore\n', {'shcore': 'xy'})

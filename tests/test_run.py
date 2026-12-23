@@ -403,15 +403,10 @@ def test_registry_shape(monkeypatch):
     monkeypatch.setattr(P, 'SESS', R)
     flags = P.F_NOAUTO | P.F_ALWAYSAUTO | P.F_SOLN
     for name in sorted(R.CMDS):
-        fam, g, lo, hi, fl, rs = R.CMDS[name]
+        fam, g, lo, hi, fl = R.CMDS[name]
         assert R.FAMILY.get(fam, fam) in R.CLOSURE, name
         assert g.startswith('g_') and 0 <= lo <= hi and fl & ~flags == 0, name
         assert P.classify(name) == P.C_FN or name == 'd'
-        if rs:                                          # a rule set needs the rules part
-            parts = []
-            for f in R.CLOSURE[R.FAMILY.get(fam, fam)]:
-                parts.extend(R.PARTS.get(f, (f,)))
-            assert 'rules' in parts, name
         assert D.ARGS.find(';' + name + ':') >= 0, name   # its boxes and argument help
     for a in R.ALIAS:
         assert R.ALIAS[a] in R.CMDS
@@ -842,13 +837,10 @@ def test_plus_c(env):
         assert not ev(s)[3] & R.F_PLUSC, s
 
 
-def test_preload_and_rule_sets(env):
+def test_preload_without_rule_sets(env):
     ev('simplify(x)')
-    names = [e[1] for e in env.log if e[0] == 'rset']
-    assert names == ['trigsin', 'trigcos', 'tlin', 'lncollect']
-    i = env.log.index(('rset', 'lncollect'))
+    assert not [e for e in env.log if e[0] == 'rset']      # compiled by the first rewrite
     j = [k for k in range(len(env.log)) if env.log[k][0] == 'simplify'][0]
-    assert i < j                                   # compiled at start, before the trampoline
     pinned = env.log[j][3]
     assert pinned == ['norm']                      # poly, rules and ident are parts of norm
     assert R.LOADED == ['norm']
@@ -859,7 +851,6 @@ def test_preload_and_rule_sets(env):
     assert 'def' not in pinned and 'int' not in pinned and primitive is None
     events = [e[0] if e[0] != 'import' else e[1] for e in env.log]
     assert events.index('prim') < events.index('def') < events.index('integrate')
-    assert ('rset', 'itab') not in env.log       # compiled during the soft integration phase
 
 
 def test_no_preload_for_plain_expressions(env):
@@ -966,9 +957,9 @@ def heap(env, monkeypatch):
     monkeypatch.setattr(R, 'PEAKB', 0)
     monkeypatch.setattr(R, 'FRAG', 0)
     monkeypatch.setattr(R, 'KEEPFREE', 0)
-    R.CMDS['xint'] = ('xint', 'g_xint', 1, 1, NOAUTO, ())
-    R.CMDS['xd'] = ('xd', 'g_outer', 1, 1, NOAUTO, ())
-    R.CMDS['xphase'] = ('xd', 'g_phase', 1, 1, NOAUTO, ())
+    R.CMDS['xint'] = ('xint', 'g_xint', 1, 1, NOAUTO)
+    R.CMDS['xd'] = ('xd', 'g_outer', 1, 1, NOAUTO)
+    R.CMDS['xphase'] = ('xd', 'g_phase', 1, 1, NOAUTO)
     h = types.SimpleNamespace(total=1 << 20)
 
     def memfree():
@@ -1132,7 +1123,7 @@ def test_trim_between_commands(heap, env, monkeypatch):
 
 def test_evict_all_after_a_cut_import(heap, env):
     env.src['fk_lpb'] = 'raise MemoryError()\n'
-    R.CMDS['tlp'] = ('lp', 'g_x', 1, 1, NOAUTO, ())
+    R.CMDS['tlp'] = ('lp', 'g_x', 1, 1, NOAUTO)
     assert ev('tlp(1)') == ('msg', 'Out of memory: restart CAS', None, 0)
     assert R.MODS == {} and R.LOADED == [] and 'fk_lp' not in sys.modules
     clean()

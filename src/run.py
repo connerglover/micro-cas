@@ -15,32 +15,33 @@ import parse as P
 import printer as PR
 
 # -- the command registry (DESIGN 15.1) ------------------------------------------------------------
-# name: (family key, generator, min args, max args, flags, rule sets compiled at start).
+# name: (family key, generator, min args, max args, flags). A rule set compiles on first use
+# (rules.rset), so diff(x^2,x) never compiles the trigonometric ones.
 # approx/evalf are builtins of g_eval (docs/notes/T1.5.md), not commands.
 CMDS = {
-    'simplify': ('norm', 'g_simplify', 1, 1, 0, ('trigsin', 'trigcos', 'tlin', 'lncollect')),
-    'expand': ('norm', 'g_expand', 1, 1, P.F_NOAUTO, ()),
-    'factor': ('fact', 'g_factor', 1, 2, P.F_NOAUTO, ()),
-    'together': ('norm', 'g_together', 1, 1, P.F_NOAUTO, ()),
-    'solve': ('solve', 'g_solve', 1, 2, P.F_SOLN, ()),
-    'diff': ('diff', 'g_diff', 1, 7, P.F_ALWAYSAUTO, ('trigsin', 'trigcos')),
-    'integrate': ('int', 'g_integrate', 1, 4, 0, ('itab',)),
-    'limit': ('lim', 'g_limit', 2, 4, 0, ()),
-    'taylor': ('ser', 'g_taylor', 1, 4, P.F_NOAUTO, ()),
-    'partfrac': ('int2b', 'g_partfrac', 1, 2, P.F_NOAUTO, ()),
-    'sum': ('sum', 'g_sum', 2, 4, 0, ()),
-    'riemann': ('sum', 'g_riemann', 5, 6, 0, ()),
-    'desolve': ('ode', 'g_desolve', 1, 4, P.F_NOAUTO, ()),
-    'grad': ('grad', 'g_grad', 1, 2, 0, ()),
-    'dot': ('grad', 'g_dot', 2, 2, 0, ()),
-    'cross': ('grad', 'g_cross', 2, 2, 0, ()),
-    'norm': ('grad', 'g_norm', 1, 1, 0, ()),
-    'div': ('grad', 'g_div', 1, 2, 0, ()),
-    'curl': ('grad', 'g_curl', 1, 2, 0, ()),
-    'tangent': ('tangent', 'g_diff', 2, 3, P.F_NOAUTO, ()),
-    'csquare': ('tangent', 'g_form', 1, 2, P.F_NOAUTO, ()),
-    'quo': ('tangent', 'g_ratio', 2, 3, P.F_NOAUTO, ()),
-    'rem': ('tangent', 'g_piece', 2, 3, P.F_NOAUTO, ()),
+    'simplify': ('norm', 'g_simplify', 1, 1, 0),
+    'expand': ('norm', 'g_expand', 1, 1, P.F_NOAUTO),
+    'factor': ('fact', 'g_factor', 1, 2, P.F_NOAUTO),
+    'together': ('norm', 'g_together', 1, 1, P.F_NOAUTO),
+    'solve': ('solve', 'g_solve', 1, 2, P.F_SOLN),
+    'diff': ('diff', 'g_diff', 1, 7, P.F_ALWAYSAUTO),
+    'integrate': ('int', 'g_integrate', 1, 4, 0),
+    'limit': ('lim', 'g_limit', 2, 4, 0),
+    'taylor': ('ser', 'g_taylor', 1, 4, P.F_NOAUTO),
+    'partfrac': ('int2b', 'g_partfrac', 1, 2, P.F_NOAUTO),
+    'sum': ('sum', 'g_sum', 2, 4, 0),
+    'riemann': ('sum', 'g_riemann', 5, 6, 0),
+    'desolve': ('ode', 'g_desolve', 1, 4, P.F_NOAUTO),
+    'grad': ('grad', 'g_grad', 1, 2, 0),
+    'dot': ('grad', 'g_dot', 2, 2, 0),
+    'cross': ('grad', 'g_cross', 2, 2, 0),
+    'norm': ('grad', 'g_norm', 1, 1, 0),
+    'div': ('grad', 'g_div', 1, 2, 0),
+    'curl': ('grad', 'g_curl', 1, 2, 0),
+    'tangent': ('tangent', 'g_diff', 2, 3, P.F_NOAUTO),
+    'csquare': ('tangent', 'g_form', 1, 2, P.F_NOAUTO),
+    'quo': ('tangent', 'g_ratio', 2, 3, P.F_NOAUTO),
+    'rem': ('tangent', 'g_piece', 2, 3, P.F_NOAUTO),
 }
 ALIAS = {'int': 'integrate', 'd': 'diff', 'deriv': 'diff', 'lim': 'limit', 'series': 'taylor',
          'ratnormal': 'together', 'dsolve': 'desolve', 'gradient': 'grad'}
@@ -352,7 +353,7 @@ def go(job):                                                    #@L 1
                 for t, z in ((K.N, None), (K.H, 0), (K.NX, 0), (K.V, 0)):
                     t.extend([z] * (256 - len(t)))       # 1/(x^4+1) needs 222
             room('input')
-            code, ctx, ks, rs = start(job)
+            code, ctx, ks = start(job)
             # parsed: the input code is idle until the next line. A command without families
             # (arithmetic) keeps the layout pack, which would otherwise reload to show it.
             while MEMFREE is not None and (attempt or ks and MEMFREE() < SHEDAT) and shed():
@@ -362,10 +363,7 @@ def go(job):                                                    #@L 1
                 for c in CLOSURE.get(FAMILY.get(k, k), (k,)):
                     if c not in PINNED:
                         PINNED.append(c)
-            for r in rs:
-                if r not in K.RULECACHE:
-                    MODS['rules'].rset(r)
-            ks = rs = None
+            ks = None
             if code is None:                 # purge or a definition: ctx is the message
                 rec = (R_MSG, ctx, None, 0)
             else:
@@ -503,8 +501,7 @@ def start(job):                                                 #@L 2
     """The text passes and the runner's input rules (7.1, 7.9), then the preload (18.4).
     Returns (code, ctx), or (None, message) for purge and definitions."""
     global LINE, CTX, FLAGS, TARGET, FORMINDEX
-    ks = []                              # the families to preload, and the rule sets
-    rs = []
+    ks = []                              # the families to preload
     if job[0] == 'form':                 # F5 forms: the entry's original answer text, inert (14)
         FORMINDEX = job[1]
         e = HIST[job[1]]
@@ -560,7 +557,7 @@ def start(job):                                                 #@L 2
                     del VARS[v]
                 if v in FUNCS:
                     del FUNCS[v]
-            return None, ', '.join(out) + ' deleted', (), ()
+            return None, ', '.join(out) + ' deleted', ()
         tk = P.ti_implicit(P.ti_rewrite(tk))     # stages 4-5: the line as typed, before stage 6
         n = len(tk)
         c = P.mclose(tk, 1) + 1
@@ -609,7 +606,7 @@ def start(job):                                                 #@L 2
             FUNCS[f] = (tuple(ps), P.untok(body))
             if f in VARS:
                 del VARS[f]
-            return None, f + '(' + ','.join(ps) + ') defined', (), ()
+            return None, f + '(' + ','.join(ps) + ') defined', ()
         d = 0
         j = -1
         cm = 0
@@ -656,9 +653,9 @@ def start(job):                                                 #@L 2
             if u:
                 code.append(('s', u, code[-1][2]))
                 code.append(('F', 'solve', 2, code[-1][2]))
-        ctx = last(job, code, tk, ks, rs)
+        ctx = last(job, code, tk, ks)
     CTX = code
-    return code, ctx, ks, rs
+    return code, ctx, ks
 
 
 # start in three functions: each is one block of the pack, and late in a long session no run of 3.6 KB
@@ -691,8 +688,8 @@ def spell(s):                                                   #@L 3
     return s
 
 
-def last(job, code, tk, ks, rs):                                #@L 3
-    """The flags, the families and the rule sets of the line; its last command has steps, or in
+def last(job, code, tk, ks):                                    #@L 3
+    """The flags and the families of the line; its last command has steps, or in
     a steps job gives way to its walk. Returns ctx."""
     global FLAGS
     n = len(tk)
@@ -744,7 +741,7 @@ def last(job, code, tk, ks, rs):                                #@L 3
             if job[0] != 'eval':     # the last command gives way to its walk: '?' cannot
                 STEPS.append(f)      # be typed, and g_eval hands it the evaluated arguments
                 CMDS['?'] = ({'diff': 'sdiff', 'integrate': 'sint', 'desolve': f}.get(f, 'salg'), 'g_walk',
-                             1, 7, P.F_NOAUTO, ())
+                             1, 7, P.F_NOAUTO)
                 code[i] = ('F', '?') + tuple(code[i][2:])
     if job[0] != 'eval' and not STEPS:
         raise K.CasError(M_NOSTEPS)
@@ -756,12 +753,8 @@ def last(job, code, tk, ks, rs):                                #@L 3
             if len(f) > 1 and f[1] != "'" and P.classify(f) == P.C_UNK:
                 raise K.CasError('Unknown function: ' + f[:13])
             if e is not None:
-                definite = f == 'integrate' and it[2] == 4 and e[1] == 'g_integrate'
                 if e[0] not in ks:
                     ks.append(e[0])
-                for r in (() if definite else e[5]):
-                    if r not in rs:
-                        rs.append(r)
     return ctx
 
 
@@ -959,10 +952,11 @@ def unload(n):                                                  #@L 5
     m = sys.modules[n]
     del sys.modules[n]
     if EVDICT:
-        try:                    # dir() allocates: on a full heap the module just leaves
-            for k in dir(m):    # sys.modules (the Out-of-memory cleanup must not raise)
-                if not k.startswith('__'):
-                    setattr(m, k, None)
+        put = setattr           # read once: a builtin misses this pack's whole globals table, and
+        try:                    # it cannot be a pack global, which this loop would clear.
+            for k in dir(m):    # dir() allocates: on a full heap the module just leaves
+                if not k.startswith('__'):          # sys.modules (the cleanup must not raise)
+                    put(m, k, None)         #@calls 6
         except MemoryError:
             pass
 

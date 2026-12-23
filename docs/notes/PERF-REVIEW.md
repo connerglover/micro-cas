@@ -1,8 +1,11 @@
 # Performance review of 1.3.0 (2026-12-23)
 
 Every possible improvement found, from most worth it to least worth it. **Changes 1, 2 and 3 are
-done** (2026-12-23): together 13.5% less time, 4.0 KB smaller, 96.0 -> 89.2 pack loads
-([FASTBOOT.md](FASTBOOT.md)). The rest is not applied. Numbers come from
+done** (2026-12-23): together 13.5% less time, 4.0 KB smaller, 96.0 -> 89.2 pack loads.
+**Changes 5, 6, 7, 8 and 10 are done too** (same day): with them 20.2% less time than 1.3.0 and
+8.5 KB smaller. **Changes 4 and 9 were tried or measured and left out**; "Outcome" says why. Details:
+[FASTBOOT.md](FASTBOOT.md). The rest is not applied. Numbers in the list are the estimates from
+before the work and come from
 the native MicroPython 1.12 build in WSL, **not from a calculator**.
 
 - *Time*: seven scripted sessions, best of 12 runs, 173,360-byte heap, against unchanged 1.3.0.
@@ -37,6 +40,18 @@ Two combined copies were built. Neither changed any answer in the 960 random-ses
 |---|---|---|---|
 | 1, 2, 3, 5, 7, 8 | 15.9% less | 4.6 KB smaller | 96.0 -> 88.7 |
 | the same plus 4 | 17.5% less | 6.0 KB smaller | 96.0 -> 87.3 |
+
+## Outcome of 4 to 10
+
+| # | Done | What happened |
+|---|---|---|
+| 4 | no | Merged and measured: 1.3 KB smaller, sessions equal, **typing 14% slower** (more garbage-collector work). The estimate above was wrong: it did not time typing alone |
+| 5 | yes | Rule sets compile at their first use |
+| 6 | yes | Most of the 404 skipped names are short; 234 permanent names are free instead of 24. New here: the build also picks spellings that MicroPython finds in one or two steps and that keep its collector from rescanning memory, which is most of the speed gained |
+| 7 | yes | Parameters are a, b, c... in every function |
+| 8 | yes | Lines on the screen skip the clipping |
+| 9 | no | Only 10 of 753 layouts while typing commands could use it safely: nearly all typing is inside a command's brackets |
+| 10 | yes | The slot found for the hint row is reused by the next key |
 
 ## Details
 

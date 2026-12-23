@@ -63,8 +63,12 @@ def _shrunk(pack_sources, clients, entry, seeds=None):
     sources[entry] = bundle.minify(clients[entry]).text
     probe = bundle.minify(clients['CVTEST']).text
     out, mapping = shrink.shrink_sources(sources, reserved=RESERVED, reuse=True,
-                                         local_names=True, extra_sources=(probe,), seeds=seeds)
-    return out, mapping, shrink.transform(probe, mapping, allow_reuse=True)
+                                         local_names=True, extra_sources=(probe,), seeds=seeds,
+                                         spread=True)
+    probe = shrink.transform(probe, mapping, allow_reuse=True)
+    keywords = shrink.keyword_names(list(out.values()) + [probe])
+    return (dict((name, shrink.letter_parameters(text, keywords)) for name, text in out.items()),
+            mapping, probe)
 
 
 def _sizes(sources, sizer):

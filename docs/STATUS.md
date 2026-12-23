@@ -87,6 +87,12 @@ Known limits, all deliberate:
   after the 95,000-byte startup instead of 30,576. Every gate of `build.yml` passes; 24 free names.
   Host (WSL, strict depth, not slow): 6,123 passed on source and on the bundle, with 86 archive
   tests in each. No EVO run yet.
+- **Shorter names, chosen for MicroPython's tables and collector; rule sets compiled on first use;
+  parameters a, b, c; less work per line drawn and per key** (2026-12-23; FASTBOOT.md, "Globals
+  tables"). Native, against 1.3.0 and including the entry above: 20.2% less time over the seven
+  sessions, 258,672 B, 33,088 B free after the 95,000-byte startup, 234 free names. Every gate of
+  `build.yml` passes. Host (WSL, strict depth, not slow): 6,141 passed
+  on source and on the bundle, with 86 archive tests in each. No EVO run yet.
 
 ## Open checks
 
@@ -100,6 +106,7 @@ On the calculator:
    can be split further. No start time of a pack release is recorded (v1 took 5 min 30 s).
 3. Whether `gc.threshold` exists on the EVO (`probe/PROBE5.py` lists it under `nogc` when it is
    missing); FASTBOOT.md gives the results with and without it.
+   `print(hash("a"))` in the same run tells the width of the name hashes (46532 or 196).
 4. The fix for float powers (`approx(-2)^2`) of the 2026-11-15 audit has native evidence only.
 5. Whether a CLEAR that cancels a computation also reaches `wait_key` afterwards. If it does,
    cancelling an F5 started in the history would delete the selected entry.

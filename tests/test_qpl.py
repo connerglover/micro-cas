@@ -19,7 +19,8 @@ STATE = (('LINE', ''), ('CUR', 0), ('XOFF', 0), ('MOD', 0), ('MODE', 0), ('SEL',
          ('EDMAP', None), ('EMODEL', None), ('EFLAT', True), ('PENDING', None),
          ('ED1D', False), ('EFAIL', None), ('VIEWEND', -1),
          ('EDL', None), ('EKEY', None), ('STATVIEW', None), ('HINTVIEW', None),
-         ('EDIFF', True), ('CARETC', 'INK'), ('PAGEMAX', 5), ('HKEY', None), ('HTEXT', ''))
+         ('EDIFF', True), ('CARETC', 'INK'), ('PAGEMAX', 5), ('HKEY', None), ('HTEXT', ''),
+         ('HLINE', None), ('HCUR', None))
 
 
 @pytest.fixture(autouse=True)
@@ -99,6 +100,20 @@ def menu(kind, keys, command=''):
     import run as R
     TS.load(keys)
     return R.need('menu').open(kind, '', 0, command)
+
+
+def test_choices_reuse_the_hint_rows_slot_until_the_line_or_caret_changes(monkeypatch):
+    setline('limit(x,x,0,|)')
+    U.redraw()
+    seen = []
+    real = U.argpos
+    monkeypatch.setattr(U, 'argpos', lambda outer=False: seen.append(1) or real(outer))
+    first = U.choices()
+    assert first is not None and not seen and U.HKEY == real()
+    U.CUR = 6
+    assert U.choices() is None and len(seen) == 1       # the caret moved: found again
+    setline('limit(x,x,1,|)')
+    assert U.choices() == first and len(seen) == 2      # another line, not drawn yet
 
 
 def test_menus_list_the_names(engine):

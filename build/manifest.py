@@ -164,6 +164,8 @@ del _f, _p
 # A pack must compile to at most PACKMAX bytes of bytecode (one TI variable).
 PACKS = (
     ('CASUI', ('draw', 'ui'), 'ui'),
+    # Two packs although they always load together: merged, their 260 globals make the collector
+    # rescan the heap once more each time, and typing takes 14% longer (FASTBOOT.md).
     ('CASK1', ('node', 'alg'), 'core'),
     ('CASK2', ('parse', 'run'), 'core'),
     # Soft packs stay cached but give way when a computation needs memory (one reload later).
@@ -249,7 +251,11 @@ TIGHT = tuple(p[0] for p in PACKS)
 # name bound once to a small-int literal that no code assigns again, by any spelling; run's
 # loader tables excluded). The engine packs; TIGHT covers the UI.
 INLINE = ('core', 'family', 'soft', 'aux')
-HOTBUILTINS = ('len', 'range', 'min', 'max')
+HOTBUILTINS = ('len', 'range', 'min', 'max', 'type', 'tuple', 'complex', '__import__', 'float', 'int',
+               'abs', 'str', 'list', 'bytes', 'bytearray', 'getattr', 'chr', 'ord', 'divmod', 'set',
+               'isinstance', 'sorted', 'round', 'sum', 'dict', 'bool', 'repr', 'pow')
+# Uses that bind one in an evictable pack; the packs that stay loaded bind every one they use.
+HOTUSES = 2
 # A float literal written this many times in a pack's functions is one pack global
 # (build/packs.py share_floats): each written copy is a 16-byte heap object of its own.
 SHAREFLOATS = 3

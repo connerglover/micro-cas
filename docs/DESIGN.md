@@ -1831,10 +1831,11 @@ because they need `ln` with a positivity check.)
   - within a bucket, rules stay in file order, so results are deterministic.
 - **RHS strings** compile to RPN only when a rule fires (`tcode`, cached in `TCACHE` for the
   command).
-- **Command start.** The registry entry of each command lists its rule sets (§15.1). `R.go`
-  compiles them before the trampoline starts, so pattern ids sit below every region mark and
-  regions never touch them. A set compiled later (by a soft dependency) is remapped by `keep`
-  (§5.9).
+- **When.** The first rewrite with a set compiles it; `keep` (§5.9) remaps patterns compiled inside
+  a region. Until 1.3.0 the registry listed sets that `R.start` compiled up front, but
+  `diff(x^2,x)`, for one, used none of the two it paid for.
+- **Names.** Each module's `SETS` table maps the names the program uses to its tuples (a computed
+  `getattr` would keep `build/shrink.py` from shortening any uppercase name).
 - **Command end.** `RULECACHE` and `TCACHE` are dropped with the node table. Recompiling a set of
   about 40 rules costs about 40 × 2 ms [E].
 
@@ -2134,7 +2135,7 @@ def go(job):                                                    #@L 1
     err = None
     stack = g = val = None
     try:
-        code, ctx = start(job)       # L2: text passes, P.tokens (L3), rpn, preload, rule sets
+        code, ctx = start(job)       # L2: text passes, P.tokens (L3), rpn, preload
         if job[0] == 'eval':         # the root generator is created here, never in a helper
             g = P.g_eval(code, ctx)
         else:
@@ -3084,7 +3085,7 @@ functions in CVFORM:
 ### 15.1 Registry (CVRUN, resident, about 2 KB)
 
 ```python
-# name: (module, generator, min args, max args, flags, rule sets compiled at start)
+# name: (module, generator, min args, max args, flags); a sketch, the last column is gone (§9.4)
 CMDS = {
     'simplify':  ('norm', 'g_simplify', 1, 1, 0, ('trigsin', 'trigcos', 'tlin', 'lncollect')),
     'expand':    ('norm', 'g_expand', 1, 1, F_NOAUTO, ()),
@@ -3129,7 +3130,7 @@ HINT = {'diff': 'diff(f,x,[n])', 'integrate': 'integrate(f,x,[a,b])',
 - **Generator signature:** `g_name(args, ctx)`. `args` is a tuple of evaluated ids. `ctx` is
   `(angle, mainvar, approx flag)`.
 - **Dependencies:** `R.go` preloads the module's family and the closure of `DEPS` (§18.4) and
-  compiles the listed rule sets (§9.4). A definite `integrate` (4 arguments) also preloads `def`.
+  leaves rule sets to their first use (§9.4). A definite `integrate` (4 arguments) also preloads `def`.
   Soft dependencies (the comments in `DEPS`) are loaded by the generator when its phase starts, so
   that the phase eviction of §18.5 can free the earlier phase first.
 - **The result** of an `F_SOLN` command is an `LST` of equations, or a sentinel (§10.5).
@@ -3676,8 +3677,7 @@ integration work starts only after that recalibration.
   1. Scan the RPN for command names.
   2. Take the closure of their `DEPS`.
   3. Load each family with `R.need`. Module bodies run at depth 3 or 4.
-  4. Compile the declared rule sets.
-  5. Mark these families `PINNED` for the command.
+  4. Mark these families `PINNED` for the command.
 
   This happens before the node table grows, which limits fragmentation.
 - **Soft dependencies.** A generator calls `M = R.need('int2')` when a strategy or a phase needs a

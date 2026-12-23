@@ -378,6 +378,20 @@ def test_repeated_floats_are_one_pack_global(tmp_path, monkeypatch):
     assert CASK.f(1.0) == 1.0 and CASK.f(0.0) == -2.5 and CASK.g(1) == [0.5, 1.5, 3.5, 1, 1, 1, 0.0]
 
 
+def test_hot_builtins_need_enough_uses_in_an_evictable_pack():
+    man = Man(['node', 'run', 'fa', 'fb'], CORE)
+    man.TIGHT = tuple(r[0] for r in CORE)
+    man.HOTBUILTINS, man.HOTUSES = ('len', 'abs'), 2
+    code = 'def %s(v):\n    return len(v) + len(v) + abs(1)\n'
+    out = packs.merge({'CVNODE': code % 'n1', 'CVRUN': RUN, 'CVFA': code % 'f1',
+                       'CVFB': 'def f2(v):\n    return v\ndef f3(v):\n    return v\n'}, man)[0]
+    bound = dict((p, [b for b in man.HOTBUILTINS if b + ' = ' + b in text])
+                 for p, text in out.items())
+    core = [p for p, _, k in CORE if k == 'core'][0]
+    family = [p for p, ms, k in CORE if 'fa' in ms][0]
+    assert bound[core] == ['len', 'abs'] and bound[family] == ['len']
+
+
 def test_a_full_globals_table_gets_a_spare_slot():
     def spare(n, *more):
         text = ''.join('v%d = 0\n' % i for i in range(n)) + ''.join(m + ' = 0\n' for m in more)

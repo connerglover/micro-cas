@@ -56,6 +56,7 @@ HINTVIEW = None     # what the hint row last showed
 TABVIEW = None      # the F-key layer the tab row last showed: 0 plain, 5 the 2nd layer
 TAB = 0             # the catalog tab last used (menu.TABS index): the math key opens it
 HKEY = None         # the hint row's slot (argpos) and its text (arghelp), found once per slot
+HLINE = HCUR = None # the line and caret HKEY was found for: the next key's choices() reuses it
 HTEXT = ''
 CARETC = 'INK'      # the caret's color slot
 EDIFF = True        # False: every entry change repaints the whole entry box (no diff paint)
@@ -241,7 +242,7 @@ def arghelp(nm, j, n):                                         #@L 4
 
 def choices():                                                 #@L 2
     """The values of the choice box at the caret, or None."""
-    k = argpos()
+    k = HKEY if CUR == HCUR and LINE == HLINE else argpos()
     c = CHOICE.get(k[0]) if k is not None else None
     return c[1] if c is not None and c[0] == k[1] else None
 
@@ -1175,14 +1176,12 @@ def redraw():                                                  #@L 2
     ink, gray, accent. Otherwise only the rows whose contents changed: the status row
     (STATVIEW), the hint row (HINTVIEW) and the entry (epaint); nothing at all when nothing
     changed. emodel() ran before: redraw never lays out the entry."""
-    global XOFF, DX, FULL, VIEW, VIEWEND, STATVIEW, HINTVIEW, HKEY, HTEXT, TABVIEW
+    global XOFF, DX, FULL, VIEW, VIEWEND, STATVIEW, HINTVIEW, HKEY, HTEXT, TABVIEW, HLINE, HCUR
     mode, sel = MODE, SEL
     hist = R.HIST if R is not None else []
     n = len(hist)
-    C = D.COLORS
-    ey = 190 - EH
-    sb = ey - 20
-    c = CUR
+    C, c = D.COLORS, CUR
+    ey, sb = 190 - EH, 170 - EH
     XOFF = max(0, min(XOFF, c))
     if c - XOFF > 29:
         XOFF = c - 29
@@ -1209,6 +1208,7 @@ def redraw():                                                  #@L 2
         if k != HKEY:
             HKEY = k
             HTEXT = arghelp(k[0], k[1], k[2])[:31] if k is not None else ''
+        HLINE, HCUR = LINE, CUR
         left = HTEXT
     deg = R is not None and R.SET['deg']
     r = room()

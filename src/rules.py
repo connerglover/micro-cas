@@ -18,14 +18,14 @@ SA = 3              # the slots A, B, C that the binders L and Q write (parse.WS
 
 def rset(name):                                                 #@L 3
     # The compiled rule set name (9.4): {head op: ((pattern id, rhs, guard), ...)} with the
-    # bucket VIEW, cached in K.RULECACHE[name]. The strings are the tuple NAME (upper case)
-    # of the set's module: (lhs, rhs, guard, ...), after a measure tuple for identity sets.
+    # bucket VIEW, cached in K.RULECACHE[name]. The strings are SETS[name] of the set's
+    # module (a table, not a computed getattr, so build/shrink.py can shorten names): (lhs, rhs, guard, ...), after a measure tuple for identity sets.
     # An ADD-, MUL- or wildcard-headed rule goes into every bucket; a new head's bucket
     # starts with the VIEW rules before it, so every bucket is in file order.
     rs = K.RULECACHE.get(name)
     if rs is not None:
         return rs
-    data = getattr(R.MODS[WHERE.get(name, 'ident')], name.upper())
+    data = R.MODS[WHERE.get(name, 'ident')].SETS[name]
     m = K.NN
     rs = {VIEW: []}
     al = []

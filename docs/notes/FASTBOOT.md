@@ -164,6 +164,51 @@ native against 1.3.0: package 267,178 -> 263,142 B; free after the 95,000-byte s
 32,304 B; seven scripted sessions at 173,360 B 13.5% less time (best of 12); imports a session over
 240 random sessions 96.0 -> 89.2 at 173,360 B. Free names: 29 -> 24.
 
+### Globals tables (2026-12-23, after 1.3.0)
+
+A module's globals are one MicroPython dict, and its slots decide two costs. Both used to be luck: the
+shrinker gave spellings out in order, so any edit moved them. Native measurements; the sources are
+`py/map.c`, `py/vm.c` and `py/gc.c` of 1.12.
+
+**Probing.** A name is searched slot by slot from `hash % size`, and the table grows only when it is
+full. A pack's own global reads are cached in the bytecode, but `module.name` reads and names missing
+from the table (builtins) search every time. Unlucky spellings cost up to 11% of all time.
+
+- `shrink.coalesce_mapping(spread=True)`: the most used module-level names choose first, each taking a
+  short spelling whose hash meets a free slot in every pack that binds it. The hash width of the EVO is
+  not recorded, so a spelling is scored for two bytes (MicroPython's default) and one byte together.
+  `print(hash("a"))` on the calculator settles it: 46532 for two bytes, 196 for one.
+- `HOTBUILTINS` lists the plain builtins the engine uses, `HOTUSES` the uses that bind one in an
+  evictable pack. `setattr` must never be listed: `run.unload` clears its own pack's globals while it
+  loops, and the soft restart hung (`ui_restart`). It reads `setattr` into a local instead.
+
+**Collecting.** The collector follows children from a 64-entry stack. It marks the rest and rescans the
+whole heap for them; if that pass meets another large block for the first time, it overflows and
+rescans again. Every pack of more than 64 globals overflows it once. When one of the dropped children
+was a *module*, 40% to 65% more passes followed (an integration session: 234 collections, 325 to 384
+passes) and the session took 8% to 15% longer. So in a table of more than 64 slots
+(`shrink.GCSTACK`) module bindings choose a slot below 48 first (`import CASK1 as xy`,
+`import_aliases`), then lists, dicts and tuples, then functions. Now one pass per collection.
+
+**CASK1 and CASK2 stay two packs.** Merging them saves 1.3 KB and one load, and sessions take the same
+time (0.4% apart), but typing takes 14% longer: a table of 260 names brings the second pass back.
+
+The shrinker also follows `__import__('PACK').name`, `M = R.MODS` and tuples of modules, and rule sets
+come from `SETS` tables instead of a computed `getattr`; most of the 404 names it had to skip are now
+short. Names that are also text at run time (`mul`, `root`) stay: the text would remain, so a short
+name would only add a string. Parameters are named a, b, c in every function.
+
+Typing, not built: laying out only the changed tail of the entry. It is exact only for plain text typed
+after a bracket at the outer level, 10 of the 753 layouts of six typed sessions. Reusing the boxes
+before the caret would cover more, but keeps a second copy of the line's boxes and adds code to
+CASUX, the pack that is imported most often.
+
+Results, together with the entries above, against 1.3.0 (native): seven scripted sessions at 173,360 B
+20.2% less time (7.3% less than the build before this section); package 267,178 -> 258,672 B; free after
+the 95,000-byte startup 30,576 -> 33,088 B; free names 29 -> 234. Over 240 random sessions at four heap
+sizes no answer changed, and imports a session at 173,360 B went from 96.0 to 87.8. At 165,360 B more
+loads fail once and are retried than before this section (1,085 against 769), without a visible effect.
+
 Later addition (1.3.0): every pack compiles with `-O3`, so the engine packs lost their line
 tables too. `build/archive.py --lines` builds the packs with line numbers for debugging
 (PACKAGING.md, "Reproducibility and debugging").

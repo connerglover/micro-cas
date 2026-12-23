@@ -151,7 +151,8 @@ heap remain device checks.
 
 1. `build/release.py`: `build/bundle.py` writes minified device modules to
    `dist/device`; `packs.merge` builds the packs; `build/shrink.py` shortens
-   identifiers. The release sizes every pack with mpy-cross, writes the loader
+   identifiers, choosing spellings by their hashes (FASTBOOT.md, "Globals tables"),
+   and then names parameters a, b, c. The release sizes every pack with mpy-cross, writes the loader
    tables, checks `PACKMAX`, and writes the pack sources (`CAS*.py`),
    the launcher `CAS.py`, `release.json`, `SHA256SUMS`, `INSTALL.md` and the
    build input `dist/microcas-packs.zip`. The developer probe goes to
