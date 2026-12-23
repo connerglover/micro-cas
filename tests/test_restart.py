@@ -202,8 +202,9 @@ def test_the_allocation_limit_is_off_while_a_command_computes_and_on_in_its_retr
     monkeypatch.setattr(gc, 'threshold', log.append, raising=False)
     s = session(monkeypatch, Heap(0), 'solve(x^2-1,x){enter}expand((x+y)^20){enter}')
     assert loading(s) == 0 and [e[2] for e in s.mods['run'].HIST] == ['ans', 'ans']
+    log = [x for k, x in enumerate(log) if x == 'poll' or k == 0 or x != log[k - 1]]
     i = log.index('poll')
-    assert log[0] == 16384 and log[1] == -1         # the engine; then the first command's loop
+    assert log[0] == 16384 and log[1] == -1         # the engine; then typing or the first loop
     assert log[i - 2:i] == [16384, -1]              # on between commands, off in the next loop
     assert -1 not in log[i:] and 16384 in log[i:log.index('poll', i + 1)]
 

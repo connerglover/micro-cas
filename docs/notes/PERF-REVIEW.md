@@ -53,6 +53,11 @@ Two combined copies were built. Neither changed any answer in the 960 random-ses
 | 9 | no | Only 10 of 753 layouts while typing commands could use it safely: nearly all typing is inside a command's brackets |
 | 10 | yes | The slot found for the hint row is reused by the next key |
 
+After the list: the periodic garbage collection is off while the user types (28% less typing time
+natively, up to 1.7% more pack loads; FASTBOOT.md, "Garbage between nodes"). It needs `gc.threshold`,
+which `probe/PROBE9.py` looks for on the calculator. What to build next (a second collector pass, large
+functions, loader tables) waits for the times of PROBE8 and PROBE9.
+
 ## Details
 
 1. **Share repeated decimal constants.** Every `0.0`, `1.0` or `0.5` in a function becomes its own
@@ -103,7 +108,7 @@ Two combined copies were built. Neither changed any answer in the 960 random-ses
   CASUI's name table (see 2). The other two come from how the copy was built.
 - Change 4 passed the native runs above; the host tests were not run on it.
 - Loading packs from Archive may cost much more on the calculator than in this test. If so, the
-  changes that cut pack loads (1 and 4) are worth more than shown. `probe/PROBE8.py` would measure
-  it, once its pack sizes are updated from 1.2.0.
+  changes that cut pack loads (1 and 4) are worth more than shown. `probe/PROBE8.py` measures
+  it (its pack sizes are those of the build after 1.3.0).
 - The unmerged `int/131` branch was not measured.
 - The copies and scripts are in WSL at `~/cas-native/perf` (`patches/` has the experiments).

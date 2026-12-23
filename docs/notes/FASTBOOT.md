@@ -517,6 +517,25 @@ other six suites none; 960 random-session runs gave the same answers as 1.3.0 an
 that ran out of memory half-way: 652 -> 280 at 173,360 B, but 514 -> 769 at 165,360 B, where the
 command still recovered each time. Every 16th id was only slightly faster and had more of them.
 
+**Not while typing (2026-12-23, after 1.3.0).** `ui.key` turns the limit off, and `ui.engine`, which
+the launcher calls before each job and `key` before each menu, sets it to 16,384 again. A key's
+garbage is then collected only when the heap is full; the layout of a job's line is dropped before the
+job anyway. Native, 173,360 B, 16 heap layouts: 690 keys that type `solve(x^2-4=0,x)` 30 times, and
+packs loaded per random 14-command session at four heaps. No suite run (54 each) and no random session
+failed in any row, and every answer was the same.
+
+| limit while typing | typing, ms | collections | packs loaded at 165,360 / 173,360 / 181,552 / 189,776 |
+| --- | --- | --- | --- |
+| 16,384 (before) | 81.3 | 260 | 102.4 / 87.8 / 84.3 / 79.0 |
+| 32,768 | 65.7 | 152 | 103.5 / 88.5 / 84.6 / 79.1 |
+| 65,536 | 58.3 | 93 | 104.0 / 88.9 / 85.0 / 79.2 |
+| **off** (used) | 58.7 | 93 | 104.1 / 89.0 / 85.1 / 79.2 |
+
+The price is up to 1.7 % more pack loads. Two ways to avoid them were tried and left out: a collection
+before each soft pack loads (no fewer loads, and `ui_ode` then failed 4 of 54 runs), and one when ENTER
+starts a job (half of the extra loads gone, but 30 short sums took 14 % longer). It changes something
+only where the runtime has `gc.threshold`: unverified on the EVO, `probe/PROBE9.py` prints it.
+
 Tried and rejected, all with the layout retry:
 
 - **A reserve block** held while nodes are built and released for each import. One block that left

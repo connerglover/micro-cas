@@ -94,19 +94,27 @@ Known limits, all deliberate:
   `build.yml` passes. Host (WSL, strict depth, not slow): 6,141 passed
   on source and on the bundle, with 86 archive tests in each. No EVO run yet.
 
+- **No periodic collection while typing** (2026-12-23; FASTBOOT.md, "Garbage between nodes"). Native,
+  against 1.3.0 and including the entries above: 26.5% less time over the seven sessions, 258,673 B,
+  33,088 B free after the 95,000-byte startup. Typing alone takes 28% less than before this entry. Every
+  gate of `build.yml` passes; 240 random sessions at four heaps gave the same answers and none failed.
+  Host (WSL, strict depth, not slow): 6,147 passed on source and on the bundle.
+  It has an effect only if the EVO has `gc.threshold`.
+- **Probes** (2026-12-23): PROBE9 is new and times the installed CAS by itself, any version from 1.2.0;
+  PROBE8 v2 has the pack sizes of this build, and works with 1.3.0. Native and desktop runs only.
+
 ## Open checks
 
 On the calculator:
 
 1. Run the test list of [RELEASE-1.3.0.md](notes/RELEASE-1.3.0.md) with a build of 1.3.0. No EVO run
    of the *published* v1.2.0 is recorded either: the runs used builds made shortly before the tag.
-2. Measure the import time of a pack, the free heap and the TI list functions with
-   `probe/PROBE8.py` ([probe/README.md](../probe/README.md)), **while 1.2.0 is installed**: it holds
-   the pack sizes of 1.2.0. The import time decides whether packs
-   can be split further. No start time of a pack release is recorded (v1 took 5 min 30 s).
-3. Whether `gc.threshold` exists on the EVO (`probe/PROBE5.py` lists it under `nogc` when it is
-   missing); FASTBOOT.md gives the results with and without it.
-   `print(hash("a"))` in the same run tells the width of the name hashes (46532 or 196).
+2. Time CAS with `probe/PROBE9.py` on 1.3.0 and again on the build of `main`, then run `probe/PROBE8.py`
+   for the import time of a pack, the free heap and the TI list functions
+   ([probe/README.md](../probe/README.md)). They decide whether packs can be split further and what to
+   speed up next. No start time of a pack release is recorded (v1 took 5 min 30 s).
+3. Whether `gc.threshold` exists on the EVO and how wide the name hashes are: both probes print
+   `thr Y` or `N`, and `hash 46532` (two bytes) or `196`. FASTBOOT.md gives the results without it.
 4. The fix for float powers (`approx(-2)^2`) of the 2026-11-15 audit has native evidence only.
 5. Whether a CLEAR that cancels a computation also reaches `wait_key` afterwards. If it does,
    cancelling an F5 started in the history would delete the selected entry.

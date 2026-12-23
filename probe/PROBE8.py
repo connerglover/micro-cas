@@ -1,8 +1,9 @@
-# PROBE8 (MicroCAS 1.3.0): the time of one archive import (a fixed part and a
-# part per KB, first import and re-import), the free heap and the largest
-# block, and what ti_system.store_list / recall_list keep.
-# MicroCAS 1.2.0 must be installed: the sizes below are the bytes of its
-# packs. Run from a fresh shell: run PROBE8. Nothing on the calculator changes
+# PROBE8 v2: the time of one archive import (a fixed part and a part per KB,
+# first import and re-import), the free heap, the largest block and the time
+# of a collection, and what ti_system.store_list / recall_list keep.
+# MicroCAS 1.3.0 or the build after it must be installed: the sizes below are
+# the bytes of the packs after 1.3.0, whose own are up to 6 % larger.
+# Run from a fresh shell: run PROBE8. Nothing on the calculator changes
 # except the list PROB8, and the screen asks before it is written.
 # Each page ends with "-- pN: screenshot, key --": take a screenshot, then
 # press any key. How to read the lines: probe/README.md.
@@ -26,10 +27,10 @@ else:                          # desktop dry run: never wait
 # (pack, bytes). BASE loads in this order and stays; a pack of PACKS imports
 # only BASE and defines functions and constants, so its time is the import's.
 # The sizes are out of order, so that a drift does not look like a size cost.
-BASE = (("CASK1", 20677), ("CASK2", 17148))
-PACKS = (("CASLIM", 9844), ("CASIN2C", 741), ("CASALG", 18722),
-         ("CASIN3B", 3963), ("CASSOL", 11540), ("CASIN2", 2477),
-         ("CASSTB", 5825))
+BASE = (("CASK1", 18376), ("CASK2", 16093))
+PACKS = (("CASLIM", 8852), ("CASIN2C", 684), ("CASALG", 16785),
+         ("CASIN3B", 3517), ("CASSOL", 12548), ("CASIN2", 2230),
+         ("CASSTB", 5298))
 LN = "PROB8"                   # the only list that is written
 MARK = 8008                    # first item of every list this probe stores
 LMAX = 2000                    # longest list tried
@@ -216,7 +217,11 @@ def t_import():
             pts.append(r)
     fit("A1", pts, 1)
     fit("A2", pts, 2)
-    s = "eng free %d big %d" % (free(), big())
+    f = free()
+    t = CLK()
+    gc.collect()
+    out("eng gc %d ms" % ((CLK() - t) * SC * 1000.0))
+    s = "eng free %d big %d" % (f, big())
     out(s)                     # with BASE loaded
     SUM.append(s)
 
@@ -431,6 +436,10 @@ def t_heap():
     b = big()
     out("big %d" % b)
     SUM.append("B %d %d %d" % (F0, f, b))
+    # the threshold: ui.engine uses it; the hash: 46532 two bytes, 196 one
+    s = "thr %s hash %d" % ("Y" if hasattr(gc, "threshold") else "N",
+                            hash("a") % 1000000)
+    out(s)
 
 
 def step(lab, f):
@@ -441,7 +450,7 @@ def step(lab, f):
         SUM.append("%s %s" % (lab, err(e)))
 
 
-out("PROBE8 v1")
+out("PROBE8 v2")
 step("B", t_heap)
 page()
 step("A", t_import)

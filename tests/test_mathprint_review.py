@@ -493,7 +493,11 @@ def test_engine_sets_the_collection_hooks_of_the_runtime(monkeypatch, limit):
         assert u.K.COLLECT is gc.collect and u.K.MEMFREE is gc.mem_free
         assert seen == ([16384] if limit else [])
         assert u.R.LIMIT is (gc.threshold if limit else None)
+        u.key(93)                                       # typing: only a full heap collects
+        assert '2' in u.LINE and seen[1:] == ([-1] if limit else [])
+        u.engine()                                      # a job or a menu: on again
+        assert seen[2:] == ([16384] if limit else [])
         u.MOD = 1
-        assert u.key(22) is u.QUIT and seen[1:] == ([-1] if limit else [])  # as CAS found it
+        assert u.key(22) is u.QUIT and seen[3:] == ([-1] if limit else [])  # as CAS found it
     finally:
         u.K.COLLECT = u.K.MEMFREE = u.R.MEMFREE = u.R.LIMIT = None

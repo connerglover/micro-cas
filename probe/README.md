@@ -48,15 +48,41 @@ line). That is a result, not a failure.
 - For a freeze: which probe, and the photo of its last screen.
 - Whether TI Connect CE accepted `PRBMPY.mpy`.
 
-## PROBE8: import time, heap and TI lists (for MicroCAS 1.3.0)
+## PROBE9: how fast MicroCAS is (1.2.0 or later)
+
+This probe is on its own. It runs the installed CAS, unchanged, types into it by itself and measures
+how long CAS takes. Run it **once before and once after you install a new build**: the two photos
+are the comparison.
+
+1. Send `PROBE9.py`. MicroCAS must be installed. Quit CAS if it is open.
+2. Run `PROBE9` in the Python app and **press nothing**. You see CAS open, type and calculate seven
+   things, then quit. It takes from half a minute to a few minutes.
+3. Photograph the last screen; it ends with `== PROBE9 end: photo ==`. Say which MicroCAS it was.
+
+If CAS stays open and waits, press `2nd` `MODE` and photograph what is on the screen then.
+
+**How to read it** (for developers; all times in ms)
+
+| line | meaning |
+|---|---|
+| `PROBE9 v1 ok thr Y` | CAS ran and quit (`E:` and a name: what stopped it). `thr Y`: this Python has `gc.threshold`, which CAS uses if it is there |
+| `hash H gc G free F` | `hash("a")`: 46532 means name hashes of two bytes, 196 one byte. With CAS and its history in memory: ms of one garbage collection, and the bytes free after it |
+| `key M max X n 74` | mean and longest time from a key to the next `wait_key`, while `integrate(x^2*sin(3*x)/(x+1),x)` is typed and cleared twice |
+| `start S, 2+3 T` | from `import CAS` to the first key; ENTER on the first line, which loads what is left of the engine |
+| `expand`, `integ`, `again`, `limit`, `sum` | ENTER until the answer is drawn: `expand((x+1)^12)`, `integrate(x^2,x)` twice (the second has its packs if they were kept), `limit(sin(3*x)/x,x,0)`, `sum(k^2,k,1,100)` |
+
+The probe takes some of the heap (natively it leaves CAS enough at 165,360 B), so CAS
+may load a few more packs than it does alone. `tests/test_probes.py` checks the key codes against these texts.
+
+## PROBE8: import time, heap and TI lists (for MicroCAS 1.3.0 or the build after it)
 
 This probe is on its own: you do not need to run the others again.
 
 **Before you run it**
 
-1. MicroCAS **1.2.0** must be installed. The probe loads some of its archived packs and does not
-   change them. With another version the pack sizes in the probe are wrong, so tell us which
-   version it was.
+1. MicroCAS **1.3.0 or a later build** must be installed. The probe loads some of its archived packs
+   and does not change them. The sizes in the probe are those of the build after 1.3.0; the packs of
+   1.3.0 are up to 6 % larger, which does not matter for the result. Tell us which version it was.
 2. Look in the calculator's list names (`2nd` `LIST`, NAMES). The probe writes **one list, named
    PROB8**. It never writes L1 to L6. If you already have a list PROB8 of your own, rename it
    first.
@@ -84,9 +110,11 @@ the calculator resets, photograph the last screen: it is a result too.
 | line | meaning |
 |---|---|
 | `start S gc G`, `heap H`, `big B` | free bytes at program start, then after a collection; free + used; the largest `bytearray`. The compiled probe itself is in the heap (natively about 14 KB), so `start` is below the 185,296 of PROBE3, and the holes left by its compilation lower `big`. SUMMARY: `B start gc big`. |
+| `thr Y hash H` | whether `gc.threshold` exists, and `hash("a")` (see PROBE9) |
 | `miss M held U` | ms to look for a module that does not exist (the search alone); **microseconds** of an import that is already loaded |
-| `CASLIM 9844 F A B` | pack, bytecode bytes of 1.2.0, ms of the first import, ms of two re-imports after `run.unload`-style removal from `sys.modules` |
+| `CASLIM 8852 F A B` | pack, bytecode bytes, ms of the first import, ms of two re-imports after `run.unload`-style removal from `sys.modules` |
 | `A1 fix X kb Y off Z` | first imports: ms = X + Y * KB (1024 bytes), worst error Z ms. `A2` is the same for the mean re-import. Splitting one pack into two that are both loaded costs about one more `fix`. The fit leaves out CASK1 and CASK2, whose module bodies also do work. If Z is as large as X, do not trust the line: use the pack times. |
+| `eng gc G ms` | one garbage collection with only CASK1 and CASK2 loaded |
 | `eng free F big B` | free bytes and largest block with only CASK1 and CASK2 loaded |
 | `int same as T` | small ints came back equal, with type T |
 | `flt 1/3 d-3.3e-15`, `flt ok N of 8` | recalled minus stored for each float that is not exact; how many of 8 were exact |

@@ -27,7 +27,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 PROBE_DIR = ROOT / "probe"
 PROBES = ("PROBE5", "PROBE6", "PROBE7", "PROBE8", "PROBEK2", "PRBMEM")
-MODULES = PROBES + ("PRBIMP",)
+MODULES = PROBES + ("PRBIMP", "PROBE9")
 MAXW = 30          # characters per printed line
 MAXPAGE = 9        # lines between two key waits (8 + the prompt)
 PROMPT = re.compile(r"-- p\d+: screenshot, key --$")
@@ -246,7 +246,7 @@ def check_screen(name, lines):
             if PROMPT.match(s):      # without stubs there is no @K marker
                 seg = 0
     assert worst <= MAXPAGE, "%s: a page has %d lines" % (name, worst)
-    assert text[0].startswith(name + " v1"), text[0]
+    assert re.match(name + r" v\d", text[0]), text[0]
     assert text[-1].startswith("== %s end, p" % name), text[-1]
 
 
@@ -316,7 +316,7 @@ def test_probe_source_is_device_python(name):
             bad.append("__main__ guard")
         if isinstance(node, ast.Import):
             for a in node.names:
-                assert a.name in DEVICE_MODULES or a.name.startswith("PRB"), \
+                assert a.name in DEVICE_MODULES or a.name.startswith(("PRB", "CAS")), \
                     a.name
         if isinstance(node, ast.ImportFrom):
             assert node.module in DEVICE_MODULES, node.module
@@ -583,6 +583,16 @@ def test_probe8_times_engine_packs_only():
     assert max(timed) > 20 * min(timed)       # wide enough to fit a line
 
 
+def test_probe8_sizes_are_those_of_the_build():
+    """Close enough for the fit; refresh the probe when the packs have moved on."""
+    archive = ROOT / "dist" / "archive"
+    if not (archive / "CASK1.mpy").exists():
+        pytest.skip("needs the compiled package")
+    for name, size in _probe8_const("BASE") + _probe8_const("PACKS"):
+        real = (archive / (name + ".mpy")).stat().st_size
+        assert abs(real - size) < 0.1 * real, (name, real)
+
+
 def test_probe8_dry_run(tmp_path):
     lines, shown, stored = _run_probe8(
         tmp_path, packs=_probe8_packs(slow=1e-5))
@@ -601,6 +611,8 @@ def test_probe8_dry_run(tmp_path):
     # B
     assert value(shown, "start") == "150000 gc 150000"
     assert value(shown, "heap") == "170000"
+    assert re.fullmatch(r"[YN] hash -?\d+", value(shown, "thr"))
+    assert re.fullmatch(r"\d+ ms", value(shown, "eng gc"))
     assert 149900 < int(value(shown, "big")) <= 150000
     # C: the screen names the list, waits for a key, and only then stores
     assert stored and {n for i, n in stored} == {"PROB8"}
@@ -669,3 +681,80 @@ def test_probe8_pack_failures_are_reported(tmp_path):
     assert value(shown, "CASSOL") == "E:ModuleNotFoundError"      # CPython
     assert value(shown, "A1").startswith("fix ")
     assert stored
+
+
+# --------------------------------------------------------------------------
+# PROBE9: CAS itself, driven by a stand-in for ti_system
+
+PROBE9_TEXTS = {                # what each entry types (its comment says the same)
+    "2+3": "2+3",
+    "key": "integrate(x^2*sin(3*x)/(x+1),x){clear}" * 2,
+    "expand": "expand((x+1)^12)",
+    "integ": "integrate(x^2,x)",
+    "again": "integrate(x^2,x)",
+    "limit": "limit(sin(3*x)/x,x,0)",
+    "sum": "sum(k^2,k,1,100)",
+}
+# A program that takes keys as the launcher does, and quits on 2nd MODE.
+FAKE_CAS = """
+import time
+import ti_system as TS
+last = k = 0
+got = []
+while not (last == 21 and k == 22):
+    last = k
+    k = TS.wait_key()
+    got.append(k)
+    TS.escape()
+    time.sleep(0.05 if k == 105 else 0.002)
+print("@S", got)
+"""
+
+
+def _run_probe9(tmp_path, cas):
+    extra = {"ti_system.py": TI_SYSTEM_STUB}
+    if cas:
+        extra["CAS.py"] = cas
+    rc, lines, err = run_probe(
+        tmp_path, "PROBE9", stubs=True, extra=extra,
+        prelude="import gc\ngc.mem_free = lambda: 40000")
+    assert rc == 0, err
+    shown = [s for s in lines if not s.startswith("@")]
+    assert all(len(s) <= MAXW for s in shown), shown
+    assert len(shown) <= MAXPAGE and shown[-1] == "== PROBE9 end: photo =="
+    return lines, shown
+
+
+def test_probe9_types_the_texts_it_names():
+    import keyscript
+    ns = {}
+    tree = ast.parse((PROBE_DIR / "PROBE9.py").read_text(encoding="ascii"))
+    keep = [n for n in tree.body if isinstance(n, (ast.Assign, ast.AugAssign))]
+    last = [i for i, n in enumerate(keep) if isinstance(n, ast.Assign)
+            and ast.unparse(n.targets[0]) == "RUN"][0]
+    exec(compile(ast.Module(keep[:last + 1], []), "PROBE9", "exec"), ns)
+    assert [label for label, codes in ns["RUN"]] == list(PROBE9_TEXTS)
+    for label, codes in ns["RUN"]:
+        assert [int(k) for k in codes.split()] == list(
+            keyscript.parse(PROBE9_TEXTS[label])), label
+
+
+def test_probe9_times_every_entry(tmp_path):
+    lines, shown = _run_probe9(tmp_path, FAKE_CAS)
+    assert "@K" not in lines                 # it never waits for the user
+    got = ast.literal_eval([s for s in lines if s.startswith("@S")][0][3:])
+    assert got.count(105) == 6 and got[-2:] == [21, 22]
+    assert shown[0].startswith("PROBE9 v1 ok thr ")
+    assert re.fullmatch(r"hash -?\d+ gc \d+ free 40000", shown[1])
+    assert re.fullmatch(r"key \d+ max \d+ n 74", shown[2])
+    times = dict(p.rsplit(" ", 1) for s in shown[3:-1] for p in s.split(", "))
+    assert list(times) == ["start", "2+3", "expand", "integ", "again", "limit", "sum"]
+    for label in list(times)[1:]:
+        assert int(times[label]) >= 50, times     # the ENTER, not the typing
+
+
+@pytest.mark.parametrize("cas, name", ((None, "ModuleNotFound"),
+                                       ("raise MemoryError()", "MemoryError")))
+def test_probe9_reports_a_cas_that_does_not_start(tmp_path, cas, name):
+    lines, shown = _run_probe9(tmp_path, cas)
+    assert "E:" + name[:12] in shown[0]

@@ -67,7 +67,8 @@ versions. The package has 37 packs in Archive and the program CAS in RAM: 38 fil
 ### 1. PROBE8, before 1.3.0 is installed
 
 PROBE8 measures how long one archived pack takes to load. The result decides whether packs can be
-split further. It contains the pack sizes of **1.2.0**, so run it while 1.2.0 is still installed.
+split further. (It was not run before 1.3.0 was installed; since 2026-12-23 it holds the sizes of the
+build after 1.3.0 and can be run with either.)
 
 1. Quit CAS. Send `probe/PROBE8.py` to the calculator as a Python program.
 2. Run `PROBE8` in the Python app. Photograph each page that ends with `-- pN: screenshot, key --`,
@@ -76,8 +77,7 @@ split further. It contains the pack sizes of **1.2.0**, so run it while 1.2.0 is
    touch L1 to L6.
 4. The last page starts with `PROBE8 SUMMARY`. This is the most important photo.
 
-If 1.3.0 is already installed, run it anyway and say so: the times are valid, but not the sizes beside
-them. [probe/README.md](../../probe/README.md) explains every line.
+[probe/README.md](../../probe/README.md) explains every line.
 
 ### 2. Install and look
 

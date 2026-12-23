@@ -1435,6 +1435,8 @@ def engine():                                                  #@L 2
     global K, A, P, PR, R, ENGINE_MS, STATUS, NOTE, BASE, SAVED
     if R is not None:
         SAVED = None
+        if R.LIMIT is not None:
+            R.LIMIT(16384)              # off while typing: key()
         return R
     t0 = clock()
     STATUS = 'Loading engine...' if SAVED is None else 'Restarting engine...'
@@ -1522,6 +1524,8 @@ def key(k):                                                    #@L 1
     global EXOFF
     global PENDING, VIEWEND, EDMAP, EDL, EKEY, EMODEL, ED1D
     job = None
+    if R is not None and R.LIMIT is not None:
+        R.LIMIT(-1)     # typing collects on a full heap only (FASTBOOT.md); engine() and go() set it
     if k == 21 or k == 31:              # 2nd and alpha: the next modifier (CHIPS), by key
         MOD = ((1, 0, 1, 4, 3) if k == 21 else (2, 3, 3, 0, 0))[MOD]
         emodel()
@@ -1545,9 +1549,7 @@ def key(k):                                                    #@L 1
         t = al.upper() if mod == 4 else al
         put(line[:at] + t + line[at:], at + len(t))
     elif k == 22 and mod == 1:
-        if R is not None and R.LIMIT is not None:
-            R.LIMIT(-1)                 # off again: the firmware may go on without CAS
-        return QUIT
+        return QUIT                     # LIMIT is off: the firmware may go on without CAS
     elif k == 45:
         if MODE:                        # deletes the selected entry (0.14): Ans and variables
             del hist[SEL]               # stay; the older one is selected; the history length
@@ -1637,10 +1639,8 @@ def key(k):                                                    #@L 1
         k = argpos(True)
         choice = R.need('menu').open(kind, s, CUR, k[0] if k is not None else '')
         if not R.HIST:
-            MODE, SEL = 0, -1
-        elif SEL >= len(R.HIST):
-            SEL = len(R.HIST) - 1
-        VIEWEND = min(VIEWEND, len(R.HIST) - 1)
+            MODE = 0
+        SEL, VIEWEND = min(SEL, len(R.HIST) - 1), min(VIEWEND, len(R.HIST) - 1)
         if choice is not None and box is not None:
             refuse(box)
         elif choice is not None:
