@@ -198,7 +198,7 @@ The full detail is in `device-python.md`. This summary lists what drives the des
 
 ```
 src/            device code. Flat; desktop module names; one module per row of the table below
-shim/           ti_system.py, ti_draw.py (ti_graphics.py for the probes): desktop stand-ins that record calls and replay key scripts
+shim/           ti_system.py, ti_draw.py: desktop stand-ins that record calls and replay key scripts
 tests/          pytest suites (§20)
   support/      evodepth.py, framelint.py, lint.py, invariants.py, oracle.py, keyscript.py, gen.py
   golden/       *.txt golden files
@@ -2412,10 +2412,18 @@ here.
        was numeric (`SEARCH` bits 1, 8, 16: `nsolve`, unproved, `nroots`) and, for logarithms, every argument is
        provably positive at every root (a root with a negative one is dropped); otherwise the search of step 8 runs on the
        original, so an exact root is always derived and never a rounded decimal.
-  8. Otherwise numeric, labelled ≈.
+  8. Otherwise numeric, labelled ≈: sign changes over samples of -10..10 and, more thinly, out to ±1e6
+     (`nsolve`). tan, sec, cot and csc are multiplied by their cos or sin first, so a root beside a
+     pole is a sign change too; those search past -10..10 only when it holds no root. With more
+     than 24 roots, only those in -10..10 are given. Samples can step over a root (`tan(x)=x` has
+     one in every period): `SEARCH` bit 32 becomes record flag 256 and the hint row says
+     `May miss roots`.
 
   Every root is checked: `g_iszero(subst(expr))` must not be NO, and the denominators must not be
-  0. Roots are deduplicated by id and sorted by numeric value (symbolic roots by `H`). Output:
+  0. The constructors cancel before `solve` is called, so where a divisor, a power or a function
+  was typed, `g_dom` also checks each root against the typed line (`ineqb.g_defined`, with `g_typed`
+  below): `x^2/x=0`, `sqrt(x)^2=-1` and `e^ln(x)=-2` have no solution. Not checked: a line with two
+  `solve(`, and "every x" (`x/x=1`). Roots are deduplicated by id and sorted by numeric value (symbolic roots by `H`). Output:
   `LST(EQ(x, r1), ...)`; no root gives the empty `LST`, a sentinel that only the top-level record
   turns into `no solution` (§10.5). Systems: if linear in the unknowns, Gauss-Jordan over Q;
   otherwise eliminate one variable by substitution, at most 2 equations.
@@ -4090,7 +4098,7 @@ These use the seeded random expression generator in `tests/support/gen.py`.
 
 - `shim/ti_system.wait_key` replays a list of key codes and raises `StopScript` at the end.
   `get_key` and `escape` can inject [clear] after N polls, to test cancel.
-- `shim/ti_graphics` records draw calls as a display transcript.
+- `shim/ti_draw` records draw calls as a display transcript.
 - Tests run `casevo.py` itself, so the depths are real, and assert on the history, Ans and the
   screen-text dump.
 - Ported FlowCE cases: `ansop`, `entry` and the leading-operator cases; FlowCE's Calc 1-3 sessions.

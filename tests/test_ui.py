@@ -169,6 +169,11 @@ def test_the_hint_row_names_the_period_of_a_trig_solution():
     assert s.hist[0][1].startswith('x=') and s.hist[1][1].count('=') == 2
 
 
+def test_the_hint_row_says_that_roots_may_be_missing():
+    a, b = [x[1] for x in KS.run('tan(x)=x{enter}{snap}x^2=4{enter}{snap}').snaps]
+    assert 'May miss roots' in a and 'May miss' not in b
+
+
 @pytest.mark.parametrize('line', ['[solve(y^2=4,y),solve(sin(x)=1/2,x)]', 'simplify(solve(sin(x)=0,x))'])
 def test_the_hint_row_names_no_window_inside_a_larger_answer(line):
     t = KS.run(line + '{enter}{snap}').snaps[0][1]

@@ -236,6 +236,8 @@ Things to know about the answers:
   `diff(x^2*y,x,y)` is a third derivative, not a mixed partial. Type `purge(y)` first.
 - A trigonometric equation lists the solutions of one period. The row above the edit line says which:
   `x in [0,2pi)`, `[0,360)` in degree mode, or `One period only`.
+- An equation that can only be solved numerically, such as `tan(x)=x`, may have more roots than the
+  list shows. The same row then says `May miss roots`.
 - `desolve` solves for `t` when you type `dy/dt`, or when the line has a t and no x; otherwise the variable is
   `x`. Any single letter can be the function. [WORKSHEET-7.md](notes/WORKSHEET-7.md) shows what to type for
   each kind of problem.

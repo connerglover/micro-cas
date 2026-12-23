@@ -37,7 +37,7 @@ MODULES = (
     ('printer',   'CVPRINT',   'R',   905,       22),   # + series in powers of x-a (T1.7.md)
     ('run',       'CVRUN',     'R',   745,       28),   # + the names of other systems in start (CASIN), the loader rows of the new packs, memory-failure recovery (sweep), the steps job, the collection limit
     ('draw',      'CVDRAW',    'R',   1075,      28),   # + the MathPrint layout (MATHPRINT.md 5)
-    ('ui',        'CVUI',      'R',   1446,      39),   # + the MathPrint editor and screen (MATHPRINT.md 2-7), the soft restart
+    ('ui',        'CVUI',      'R',   1448,      39),   # + the MathPrint editor and screen (MATHPRINT.md 2-7), the soft restart, the May miss roots note
     # lazy (L) and lazy UI (U) modules and parts, DESIGN 4.1 and 4.3
     ('rules',     'CVRULE',    'L',   150,       4),
     ('rulesb',    'CVRULEB',   'L',   147,       4),
@@ -52,13 +52,13 @@ MODULES = (
     ('factorb',   'CVFACTB',   'L',   141,       3),
     ('factorc',   'CVFACTC',   'L',   139,       3),
     ('factord',   'CVFACTD',   'L',   148,       4),
-    ('solve',     'CVSOLVE',   'L',   158,       5),   # + one logarithm in an answer (solvee.onelog)
+    ('solve',     'CVSOLVE',   'L',   172,       6),   # + one logarithm in an answer (solvee.onelog), the typed domain (g_dom)
     ('solveb',    'CVSOLVEB',  'L',   200,       6),   # + several logarithms or angles (integ2d.combine), Sturm's count
-    ('solved',    'CVSOLVED',  'L',   173,       5),   # + the wide numeric search (nsolve far)
-    ('solvee',    'CVSOLVEE',  'L',   176,       7),   # + onelog
-    ('solvec',    'CVSOLVEC',  'L',   150,       5),
+    ('solved',    'CVSOLVED',  'L',   185,       5),   # + the wide numeric search (nsolve far), its window alone
+    ('solvee',    'CVSOLVEE',  'L',   184,       7),   # + onelog, nopole
+    ('solvec',    'CVSOLVEC',  'L',   151,       5),
     ('ineq',      'CVINEQ',    'L',   175,       5),   # inequalities
-    ('ineqb',     'CVINEQB',   'L',   110,       4),   # + the typed domain
+    ('ineqb',     'CVINEQB',   'L',   129,       4),   # + the typed domain of an equation too
     ('forms',     'CVFORM',    'L',   75,        3),   # + the primality proof (isprime)
     ('diff',      'CVDIFF',    'L',   165,       6),   # + implicit differentiation (dep, g_imp)
     ('grad',      'CVGRAD',    'L',   150,       5),   # vectors: list arithmetic, dot, cross, norm, grad, div, curl

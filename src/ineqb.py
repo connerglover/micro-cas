@@ -45,10 +45,43 @@ def reqs(e, x, cs):                                             #@L 3
         cs.append((K.add_([b, K.neg_(a)]), o - K.LT + 2))
 
 
+def g_defined(xs, ss, deg):                                     #@L 2
+    # the solutions ss (value tuples of xs) of an equation or a system at which every quotient,
+    # power and function typed inside solve( has a real value
+    cs = []
+    r = yield g_typed(None, deg, cs)
+    if r is None:
+        yield ss
+        return
+    out = []
+    for s in ss:
+        ok = 1
+        for e, o in cs:
+            t = K.N[e]                  # d: what must not be zero, a divisor or the u of ln(u)
+            d = e if o == '/' else t[1] if t[0] == K.LN else R.MODS['solve'].nd(e)[1]
+            try:
+                v = A.subst(e, xs, s) and A.subst(d, xs, s)
+            except K.CasSoft:
+                v = K.UNDEF
+            if v == K.UNDEF or not R.MODS['solvee'].realat((e,), xs, s):
+                ok = 0
+            elif K.V[v]:
+                ok = R.MODS['norm'].normal(v) != K.ZERO
+            elif R.MODS['solved'].nchk(d, xs, s):
+                ok = R.MODS['solved'].rform(v) != 1 and (
+                    yield R.MODS['normb'].g_iszero(v)) == A.NO
+            if not ok:
+                break
+        if ok:
+            out.append(s)
+    yield out
+
+
 def g_typed(x, deg, cs):                                        #@L 2
     # the domain of every quotient, power and function typed inside solve( into cs: each is
     # built on its own (R.CTX is the code of the line). Yields the kinds of its relations: 1 for
     # > and >=, 2 for < <= !=, 4 for =. What other commands hold has no say: diff(1/x,x).
+    # With no x (g_defined), cs gets the pairs (built, its operator) that are not constant.
     c = []
     st = []                                 # the start in c of each operand
     ps = []                                 # (start, end, operator) of what is to be built
@@ -85,6 +118,10 @@ def g_typed(x, deg, cs):                                        #@L 2
         for i, j, o in ps:
             if o in P.RELOPS:
                 w |= 4 if o == '=' else 1 if o[0] == '>' else 2
+    if x is None:
+        w = 0
+        if len(fs) > 1:                     # shortcut: which solve( is this? unchecked, until
+            fs = ()                         # two on a line matter
     if w == 4:                              # equations only: sin(x)^2 = sin(x)^2 has no say here
         yield w
         return
@@ -92,10 +129,16 @@ def g_typed(x, deg, cs):                                        #@L 2
         if o in P.RELOPS:
             continue
         if o == '|':                        # its domain is not in terms of x
+            if x is None:
+                continue
             raise K.CasSoft(R.MODS['solve'].M_CANT)
         e = yield P.g_eval(c[i:j], [deg, None, 0, 1])
         if e is None:
             return
+        if x is None:
+            if K.V[e]:
+                cs.append((e, o))
+            continue
         for it in c[i:j]:                   # log(x,x) is 1, which shows no domain
             if o == 'log' and it[1] == K.N[x][1] and K.free_of(e, x):
                 w = 3

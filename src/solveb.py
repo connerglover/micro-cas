@@ -214,9 +214,11 @@ def g_fac(G, ks, x, dep, md):                                   #@L 2
                     return
     if K.V[g] != K.V[x]:
         raise K.CasSoft(SO.M_CANT)
-    w = 360.0 if md & 1 else R.MODS['solvee'].TWOPI
+    h = R.MODS['solvee'].nopole(g, G, ks)
     out = []
-    for v in R.MODS['solved'].nsolve(g, x, 0.0 if trig else -10.0, w if trig else 10.0, not trig):
+    for v in R.MODS['solved'].nsolve(
+            h, x, 0.0 if trig else -10.0, 10.0 if not trig else 360.0 if md & 1 else
+            R.MODS['solvee'].TWOPI, 0 if trig else 1 + (h != g)):
         out.append(K.flt(v))
     if trig:
         R.MODS['solved'].SEARCH[0] |= 2

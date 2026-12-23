@@ -10,7 +10,9 @@ FAR = 1e5           # the window: -10..10 becomes -1e6..1e6
 # What this solve has done, as bits (set with |=). The root list may be incomplete (an inequality
 # refuses & 15): 1 nsolve ran, or a logarithm root is unproved; 2 trig roots x in [0, 2pi) only;
 # 4 the angles of one period only; 8 decimal roots of a polynomial that no count proves, or two
-# merged. 16: nroots ran (decimals; the list is complete unless 8 is set too).
+# merged. 16: nroots ran (decimals; the list is complete unless 8 is set too). 32: a wide
+# search: its samples may step over roots (tan(x) = x has one in every period), and of more than
+# 24 it gives those in -10..10.
 SEARCH = [0]
 
 
@@ -144,10 +146,11 @@ def nsolve(g, x, lo, hi, far=0):                                #@L 3
     # propagated tolerance (A.ntol), which drops the poles of tan and 1/u. A soft failure
     # when g has no numeric value (an unknown function f(x)) or vanishes on an interval.
     # far: NT more samples on each side, geometrically out to FAR*lo and FAR*hi (x*ln(x) = 100
-    # has its root at 29.5). A root where g only touches zero (no sign change) is sought
+    # has its root at 29.5); far 2 (g had poles, so it may have a root in every period) takes them
+    # only when the window has no root. A root where g only touches zero (no sign change) is sought
     # where a sample is nearer zero than both neighbours, by parabola vertices on a shrinking
     # step; the tolerance test below decides, as for every root.
-    SEARCH[0] |= 1
+    SEARCH[0] |= 33 if far else 1
     try:
         p = A.nprog(g, (x,))
     except K.CasSoft:
@@ -155,9 +158,10 @@ def nsolve(g, x, lo, hi, far=0):                                #@L 3
     r = [0.0] * len(p)
     out = []
     a = fa = a2 = f2 = None
-    nt = NT if far else 0
-    top = hi * FAR if far else hi
-    for i in range(NS + 1 + 2 * nt):
+    nt = NT if far == 1 else 0
+    top = hi * FAR if nt else hi
+    i = 0
+    while i <= NS + 2 * nt:
         if not i & 63 and K.ESC is not None and K.ESC():
             raise K.Cancel()
         j = i - nt
@@ -213,4 +217,15 @@ def nsolve(g, x, lo, hi, far=0):                                #@L 3
             except K.CasSoft:
                 pass
         a2, f2, a, fa = a, fa, b, fb
+        i += 1
+        if nt and far and len(out) > 24:    # too many for a list: the window's alone
+            nt = i = 0
+            top = hi
+            fa = f2 = None
+            out = []
+        elif far > 1 and i > NS and not out:
+            far = i = 0
+            nt = NT
+            top = hi * FAR
+            fa = f2 = None
     return out

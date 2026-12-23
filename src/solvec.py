@@ -100,6 +100,7 @@ def g_sys(e, v, md):                                            #@L 2
         if ss is None:
             return
     ss = yield R.MODS['solved'].g_fin(fs, (), vs, ss)
+    ss = yield SO.g_dom(vs, ss, md)
     out = []
     for z in ss:
         q = [K.LST]

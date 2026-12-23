@@ -223,4 +223,4 @@ def test_the_hint_row_of_a_numeric_integral():
     s = KS.run('integrate(cos(x^2),x,1,5{enter}{snap:a}{enter}{snap:b}')
     assert 'Approximation  ENTER: steps' in s.snaps[0][1] and s.snaps[1][1].startswith('Steps 1-')
     s = KS.run('solve(x=cos(x),x{enter}{snap:a}')               # a numeric root has no working
-    assert 'Approximation, not exact' in s.snaps[0][1]
+    assert 'approx' in s.snaps[0][1] and 'May miss roots' in s.snaps[0][1]

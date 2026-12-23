@@ -66,7 +66,7 @@ build can generate a new cas-evo-v1.zip. Generated files are Git-ignored.
    namespaces. This preserves mutable globals and avoids proxy-call frames.
    The event loop remains at module scope. Lazy families use the normal pin and
    eviction protocol. Phase loading rolls back partial definitions on failure.
-5. `codec.py` creates independent bounded LZ/Huffman blocks, each checksummed.
+5. `codec.py` (unused since packs-v1, deleted 2026-12-23) creates independent bounded LZ/Huffman blocks, each checksummed.
    The decoder uses bytes/bytearrays and small bit accumulators. No zlib, base64,
    filesystem, module constructor or downloaded runtime library is required.
 6. The entry, archive, decoder and loader become one ASCII Python 3.4 file.

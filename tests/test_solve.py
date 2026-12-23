@@ -841,7 +841,7 @@ def test_parts_fit_lazymax():
 
 
 def test_parts_size_is_bounded():
-    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 853     # + the range note, Sturm's count (T1.12.md), one logarithm (onelog)
+    assert sum(code_lines(n) for n in ('solve', 'solveb', 'solvec', 'solved', 'solvee')) <= 891     # + the typed domain, nopole, the range note, Sturm's count (T1.12.md), one logarithm (onelog)
 
 
 # -- several logarithms or angles (integ2d.combine) ------------------------------------------
@@ -936,6 +936,48 @@ def test_range_flags(s, deg, fl):
     assert r[0] == 'ans' and r[3] & 192 == fl, r
     assert '[0' not in r[1] and 'period' not in r[1]
     R.need('solve')                     # the integral evicted it; the fixture reads factb
+
+
+# The constructors cancel x^2/x, sqrt(x)^2 and e^ln(x) before solve sees them: a root is kept only
+# where everything typed has a real value (solve.g_dom).
+@pytest.mark.parametrize('s,want', [
+    ('solve(x^2/x=0,x)', None), ('x^2/x=0', None), ('solve(x/sqrt(x)=0,x)', None),
+    ('solve(1/(1/x)=0,x)', None), ('solve((x-1)^3/(x-1)^2=0,x)', None),
+    ('solve((x^2-2)^2/(x^2-2)=0,x)', None), ('solve((x^3-x-1)^2/(x^3-x-1)=0,x)', None),
+    ('solve(e^ln(x)=-2,x)', None), ('solve(sqrt(x)^2=-1,x)', None), ('solve(sin(asin(x))=2,x)', None),
+    ('solve(sqrt(x)^2*(x^2+1)=-1,x)', None), ('solve(e^ln(x^2+x-3)=0,x)', None),
+    ('solve((x^2+x-3)^(-1)*(x^2+x-3)^2=0,x)', None), ('solve([x^2/x=0,y=1],[x,y])', None),
+    ('solve((x-3)/x^(-1)=0,x)', 'x=3'), ('solve(x*(x-1)/x=0,x)', 'x=1'), ('solve(e^ln(x)=2,x)', 'x=2'),
+    ('solve(sqrt(x)^2=4,x)', 'x=4'), ('solve(x^2/x=a,x)', 'x=a'), ('solve(x^2/(x-a)=a^2/(x-a),x)', 'x=-a'),
+    ('solve(x^(1/3)=-2,x)', 'x=-8'), ('solve(x/2=1/3,x)', 'x=2/3'),
+    ('solve([x/y=1,x+y=2],[x,y])', 'x=1,y=1')])
+def test_a_root_outside_the_typed_domain_is_dropped(s, want):
+    r = go(s)
+    assert r[:2] == (('msg', 'No solution') if want is None else ('ans', want)), r
+
+
+# A root beside a pole of tan is found, and 256 says that others may be missing
+@pytest.mark.parametrize('s,want', [
+    ('5x^2-x+5=tan(x)', (-7.85709178702, -4.7206434989, -1.6213472437, 1.5033152488, 4.7033725144, 7.8507063639)),
+    ('solve(tan(x)=x,x)', (-7.7252518369, -4.4934094579, 0, 4.4934094579, 7.7252518369)),
+    ('solve(cot(x)=x,x)', (-9.5293344054, -6.4372981792, -3.4256184595, -0.8603335890, 0.8603335890,
+                           3.4256184595, 6.4372981792, 9.5293344054)),
+    ('solve(1.5*sin(x)=x,x)', (-1.4957815682, 0, 1.4957815682))])
+def test_a_wide_search_lists_its_window_and_says_so(s, want):
+    r = go(s)
+    got = [float(e[2:]) for e in r[1].split(',')]
+    assert r[3] & 256 and len(got) == len(want), r
+    assert max([abs(u - v) for u, v in zip(got, want)]) < 1e-9
+
+
+def test_a_window_with_no_root_beside_poles_is_widened():
+    assert msg('solve(sec(x)=x/20,x)') == 'Too many solutions'      # |x| >= 24
+    assert msg('solve(sec(x)=1/(x^2+2),x)').startswith('No root found (searched')
+
+
+def test_a_proved_list_has_no_miss_note():
+    for s in ('x^2=4', 'solve(sin(x)=1/2,x)', 'solve(e^x=2,x)', 'solve(x^5-x-1=0,x)'):
+        assert not go(s)[3] & 256, s
 
 
 @pytest.mark.parametrize('s,deg,m', [

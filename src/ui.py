@@ -1201,6 +1201,8 @@ def redraw():                                                  #@L 2
             if e[4] & 64:                           # solve gave one period: x in [0,2pi)
                 left = 'One period only' if e[4] & 144 != 16 else (    # 16: F_SOLN, a bare list
                     e[1][:e[1].find('=')] + (' in [0,360)' if e[4] & 8 else ' in [0,2pi)'))
+            if e[4] & 256:
+                left = 'May miss roots'
             if not mode and e[4] & 52 in (32, 36, 48):  # F_STEPS, no numeric solve: ENTER on the
                 left = (left[:13 if e[4] & 4 else 17] + '  ' if left else '') + 'ENTER: steps'      # empty line
     else:                                           # the argument help (QPL Q5)

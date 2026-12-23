@@ -102,6 +102,14 @@ Known limits, all deliberate:
   It has an effect only if the EVO has `gc.threshold`.
 - **Probes** (2026-12-23): PROBE9 is new and times the installed CAS by itself, any version from 1.2.0;
   PROBE8 v2 has the pack sizes of this build, and works with 1.3.0. Native and desktop runs only.
+- **`solve` no longer gives roots where the typed equation is undefined, and says when it may miss some**
+  (2026-12-23; DESIGN 11.2). `x^2/x=0`, `sqrt(x)^2=-1` and `e^ln(x)=-2` have no solution; not checked: a
+  line with two `solve(`. Roots beside a pole of tan, sec, cot or csc are found; a wide numeric search
+  shows `May miss roots`. Native: 259,707 B, the seven sessions take the same time as before, 33,088 B free
+  after startup, every gate of `build.yml` passes, and 240 random sessions gave the same answers.
+  `ui_ode` now fails in some layouts at 161,360 B and below (it passed there before); from 163,408 B up
+  it passes. Host (WSL, strict depth, not slow): 6,126 passed on source and on the bundle. No EVO run yet.
+- **Deleted**: `build/codec.py`, `shim/ti_graphics.py` and their tests; nothing used them.
 
 ## Open checks
 

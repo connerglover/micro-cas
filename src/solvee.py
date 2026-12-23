@@ -108,7 +108,7 @@ def realat(fs, xs, vs):                                      #@L 3
     try:
         ys = []
         for v in vs:
-            if K.V[v] or K.N[v][0] == K.FLT:
+            if K.V[v]:
                 return 1
             ys.append(A.nrun(A.nprog(v, ()), ()))
         for f in fs:
@@ -118,6 +118,20 @@ def realat(fs, xs, vs):                                      #@L 3
     except K.CasSoft:
         pass
     return 1
+
+
+def nopole(g, G, ks):                                           #@L 4
+    # g, the polynomial G in the kernels ks, times cos(u) for tan(u) and sec(u), sin(u) for
+    # cot(u) and csc(u): with no poles, a root beside one is a sign change for nsolve too
+    ps = [(g, K.ONE)]
+    for j in range(len(ks)):
+        t = K.N[ks[j]]
+        if K.TAN <= t[0] <= K.COT:
+            n = 0
+            for z in G:                                         #@unordered-ok
+                n = max(n, z[j])
+            ps.append((K.fn_(K.COS if t[0] <= K.SEC else K.SIN, t[1]), K.num(n)))
+    return K.mul_(K.ONE, ps)
 
 
 def vanish(n, x, d, rest, others):                              #@L 3

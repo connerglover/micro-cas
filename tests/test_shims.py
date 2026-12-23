@@ -1,9 +1,8 @@
-"""M0.2: the desktop shims (shim/ti_system.py, shim/ti_draw.py, shim/ti_graphics.py) and
+"""M0.2: the desktop shims (shim/ti_system.py, shim/ti_draw.py) and
 tests/support/keyscript.py.
 
 DESIGN.md section 20.9: key replay, escape injection, a draw transcript, the screen-text dump,
-and running an entry program with real depths. The UI draws through ti_draw (FASTBOOT.md);
-the ti_graphics shim remains for the older release checker (build/check_release.py).
+and running an entry program with real depths. The UI draws through ti_draw (FASTBOOT.md).
 """
 import os
 import struct
@@ -19,17 +18,14 @@ for _p in (os.path.join(_ROOT, 'tests', 'support'), os.path.join(_ROOT, 'shim'))
 
 import keyscript as KS                  # noqa: E402
 import ti_draw as TD                    # noqa: E402
-import ti_graphics as G                 # noqa: E402
 import ti_system as TS                  # noqa: E402
 
 
 @pytest.fixture(autouse=True)
 def _fresh_shims():
     KS.reset_shims()
-    G.reset()
     yield
     KS.reset_shims()
-    G.reset()
 
 
 # ====================================================================== ti_system: key replay
@@ -216,228 +212,6 @@ def test_other_ti_system_calls():
                      'store_list', 'recall_list', 'recall_list', 'recall_RegEQ']
     for n in TS.VERIFIED:
         assert callable(getattr(TS, n))
-
-
-# ====================================================================== ti_graphics: transcript
-def test_transcript_records_calls_in_order():
-    G.setColor(247, 248, 250)
-    G.fillRect(0, 14, 320, 144)
-    G.setColor((17, 20, 25))
-    G.setFont(1)
-    G.drawString('x^2', 10, 20)
-    G.drawLine(0, 0, 5, 5)
-    G.setPen(1, 0)
-    assert G.CALLS == [('setColor', 247, 248, 250), ('fillRect', 0, 14, 320, 144),
-                       ('setColor', 17, 20, 25), ('setFont', 1), ('drawString', 'x^2', 10, 20),
-                       ('drawLine', 0, 0, 5, 5), ('setPen', 1, 0)]
-    assert G.transcript_text().splitlines() == [
-        'setColor 247 248 250', 'fillRect 0 14 320 144', 'setColor 17 20 25', 'setFont 1',
-        "drawString 'x^2' 10 20", 'drawLine 0 0 5 5', 'setPen 1 0']
-
-
-def test_queries_are_counted_not_transcribed():
-    G.string_size('abc')
-    G.getPixel(0, 0)
-    G.hsv_to_rgb(0, 1, 1)
-    G.fillRect(0, 0, 1, 1)
-    assert G.CALLS == [('fillRect', 0, 0, 1, 1)]
-    assert G.COUNTS == {'string_size': 1, 'getPixel': 1, 'hsv_to_rgb': 1, 'fillRect': 1}
-
-
-def test_transcript_text_is_ascii_and_stable():
-    G.drawString(chr(0x3c0) + '/2', 0, 0)
-    G.fillPolygon([(0, 0), (4, 0), (0, 4)])
-    t = G.transcript_text()
-    t.encode('ascii')
-    assert t.splitlines() == ["drawString '\\u03c0/2' 0 0", 'fillPolygon ((0,0),(4,0),(0,4))']
-
-
-def test_ints_required_like_micropython():
-    with pytest.raises(TypeError):
-        G.fillRect(1.5, 0, 2, 2)
-    with pytest.raises(TypeError):
-        G.drawString('a', 0, 2.0)
-    with pytest.raises(TypeError):
-        G.setColor(1.0, 2, 3)
-    with pytest.raises(ValueError):
-        G.setColor(256, 0, 0)
-    with pytest.raises(TypeError):
-        G.setColor(1, 2)
-    with pytest.raises(TypeError):
-        G.drawString(5, 0, 0)
-    with pytest.raises(ValueError):
-        G.setFont(7)
-    assert G.CALLS == []
-
-
-def test_names():
-    for n in G.VERIFIED + G.ASSUMED:
-        assert callable(getattr(G, n))
-    G.drawCircle(10, 10, 3)
-    G.fillRect(0, 0, 1, 1)
-    assert G.assumed_calls() == ['drawCircle']
-
-
-# ====================================================================== ti_graphics: screen
-def test_pixels_and_clipping():
-    G.setColor(255, 0, 0)
-    G.fillRect(-5, -5, 10, 10)          # clipped, no error
-    assert G.getPixel(0, 0) == (255, 0, 0)
-    assert G.getPixel(4, 4) == (255, 0, 0)
-    assert G.getPixel(5, 5) == (255, 255, 255)
-    G.setPixel(319, 209, (0, 0, 255))
-    assert G.pixel(319, 209) == (0, 0, 255)
-    assert G.getPixel(400, 0) == (0, 0, 0)
-    G.setColor(0, 255, 0)
-    G.drawLine(10, 10, 20, 15)
-    assert G.pixel(10, 10) == G.pixel(20, 15) == (0, 255, 0)
-    G.drawRect(30, 30, 5, 4)
-    assert G.pixel(30, 30) == G.pixel(34, 33) == (0, 255, 0)
-    assert G.pixel(32, 31) == (255, 255, 255)
-    G.drawLine(-100, 300, 500, -40)     # far off screen: clipped silently
-
-
-def test_fills():
-    G.setColor(0, 0, 0)
-    G.fillCircle(50, 50, 5)
-    assert G.pixel(50, 50) == G.pixel(55, 50) == G.pixel(50, 45) == (0, 0, 0)
-    assert G.pixel(54, 54) == (255, 255, 255)
-    G.fillPolygon([(100, 100), (110, 100), (100, 110)])
-    assert G.pixel(101, 101) == (0, 0, 0)
-    assert G.pixel(109, 109) == (255, 255, 255)
-    G.fillArc(200, 100, 21, 21, 0, 90)  # the upper-right quarter
-    assert G.pixel(215, 105) == (0, 0, 0)
-    assert G.pixel(205, 115) == (255, 255, 255)
-    G.cls()
-    assert G.pixel(50, 50) == (255, 255, 255)
-
-
-def test_hsv_to_rgb():
-    assert G.hsv_to_rgb(0, 1, 1) == [255, 0, 0]
-    assert G.hsv_to_rgb(120, 1, 1) == [0, 255, 0]
-    assert G.hsv_to_rgb(240, 1, 0.5) == [0, 0, 128]
-
-
-def test_string_size_per_font():
-    assert G.string_size('abc') == (24, 18)     # font 0: FlowCE big metrics
-    G.setFont(1)
-    assert G.string_size('abc') == (18, 12)     # font 1: small
-    G.configure(fonts={0: (10, 12, 3)})
-    assert G.string_size('ab') == (20, 15)
-    G.reset()
-    assert G.FONTS == {0: (8, 14, 4), 1: (6, 9, 3)}
-
-
-def test_text_items_and_screen_text():
-    G.drawString('RAD', 2, 0)
-    G.drawString('2+3', 0, 40)
-    G.setFont(1)
-    G.drawString('5', 300, 46)
-    assert G.texts() == [(2, 0, 'RAD', 0, (0, 0, 0)), (0, 40, '2+3', 0, (0, 0, 0)),
-                         (300, 46, '5', 1, (0, 0, 0))]
-    assert G.screen_text() == 'RAD\n2+3 5'
-    assert G.find('+') == [(0, 40, '2+3', 0, (0, 0, 0))]
-    assert G.texts_in(0, 0, 320, 14) == [(2, 0, 'RAD', 0, (0, 0, 0))]
-    assert G.screen_text(0, 30, 320, 40) == '2+3 5'
-
-
-def test_adjacent_items_join_without_space():
-    G.drawString('x', 10, 50)           # 8 px wide in font 0
-    G.setFont(1)
-    G.drawString('2', 18, 44)           # superscript right after it
-    G.drawString('+1', 40, 50)
-    assert G.screen_text() == 'x2 +1'
-
-
-def test_fill_covering_text_erases_it():
-    G.drawString('old', 10, 100)
-    G.setColor(255, 255, 255)
-    G.fillRect(0, 95, 320, 30)
-    assert G.texts() == []
-    assert G.OVERDRAW == []
-
-
-def test_partial_fill_keeps_text_until_fully_covered():
-    G.drawString('abcd', 0, 0)          # 32 x 18
-    G.fillRect(10, 0, 2, 18)            # a caret through the text
-    assert G.screen_text() == 'abcd'
-    G.fillRect(0, 0, 16, 18)
-    assert G.screen_text() == 'abcd'
-    G.fillRect(16, 0, 16, 18)           # two fills together cover it
-    assert G.screen_text() == ''
-
-
-def test_lines_never_erase_text():
-    G.drawString('ab', 0, 0)
-    for y in range(0, 18):
-        G.drawLine(0, y, 15, y)
-    assert G.screen_text() == 'ab'
-
-
-def test_overdraw_is_logged_but_identical_redraw_is_not():
-    G.drawString('x+1', 0, 0)
-    G.drawString('x+1', 0, 0)           # same text, same place: harmless
-    assert G.OVERDRAW == []
-    assert G.screen_text() == 'x+1'
-    G.drawString('x+2', 0, 0)           # different text without a clear: garbled on device
-    assert G.OVERDRAW == [('x+1', 0, 0, 'x+2', 0, 0)]
-    assert G.screen_text() == 'x+2'
-
-
-def test_offscreen_text():
-    G.drawString('gone', 400, 0)
-    G.drawString('half', 300, 0)        # 32 px wide, 20 visible
-    assert G.screen_text() == 'half'
-    assert G.CALLS[0] == ('drawString', 'gone', 400, 0)
-
-
-def test_baseline_convention():
-    G.configure(text_y='baseline')
-    G.drawString('a', 0, 20)
-    assert G.texts() == [(0, 6, 'a', 0, (0, 0, 0))]     # top = 20 - ascent 14
-
-
-def test_push_pop_image_restores_pixels_and_text():
-    G.drawString('under', 20, 50)
-    G.drawString('outside', 20, 150)
-    G.pushImage(0, 40, 320, 60)
-    G.setColor(200, 200, 200)
-    G.fillRect(0, 40, 320, 60)          # a menu card covers the stage
-    G.setColor(0, 0, 0)
-    G.drawString('menu', 30, 60)
-    assert G.screen_text() == 'menu\noutside'
-    G.popImage()
-    assert G.screen_text() == 'under\noutside'
-    assert G.pixel(5, 45) == (255, 255, 255)
-    with pytest.raises(IndexError):
-        G.popImage()
-
-
-def test_push_pop_keeps_changes_outside_the_region():
-    G.drawString('wide text', 0, 50)    # 72 px wide
-    G.pushImage(0, 40, 40, 30)
-    G.setColor(255, 255, 255)
-    G.fillRect(0, 40, 40, 30)
-    G.fillRect(40, 40, 40, 30)          # outside the pushed region: erased for good
-    assert G.texts() == []
-    G.popImage()                        # only the left part comes back: still visible
-    assert G.screen_text() == 'wide text'
-
-
-def test_screenshot_png(tmp_path):
-    G.setColor(36, 92, 204)
-    G.fillRect(0, 0, 10, 10)
-    G.drawString('hi', 20, 20)
-    p = G.screenshot(str(tmp_path / 's.png'), scale=2)
-    data = open(p, 'rb').read()
-    assert data[:8] == b'\x89PNG\r\n\x1a\n'
-    w, h = struct.unpack('>II', data[16:24])
-    assert (w, h) == (640, 420)
-    i = data.index(b'IDAT')
-    n = struct.unpack('>I', data[i - 4:i])[0]
-    raw = zlib.decompress(data[i + 4:i + 4 + n])
-    assert len(raw) == 420 * (1 + 640 * 3)
-    assert raw[1:4] == bytes((36, 92, 204))
 
 
 # ====================================================================== ti_draw: the EVO's semantics

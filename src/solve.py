@@ -71,6 +71,7 @@ def g_solve(args, ctx):                                         #@L 2
             if r is not None and r != K.TRUE and len(K.N[r]) == 1:
                 raise K.CasSoft('No root found in one period')
             R.FLAGS |= 192
+        R.FLAGS |= (S[0] & 32) << 3
         yield r
         return
     f = K.add_([t[1], K.neg_(t[2])]) if t[0] == K.EQ else e
@@ -91,14 +92,19 @@ def g_solve(args, ctx):                                         #@L 2
     if r is None or r == K.TRUE:
         yield r
         return
+    ss = []
+    for x in r:
+        ss.append((x,))
+    r = yield g_dom((v,), ss, md)
     if not r and S[0] & 7:          # a window, or a numeric search, that holds no root
         raise K.CasSoft('No root found in one period' if S[0] & 4 else M_NONE if not S[0] & 2
                         else 'No root found in [0,360)' if md else 'No root found in [0,2pi)')
     out = [K.LST]
+    R.FLAGS |= (S[0] & 32) << 3     # 256: a wide numeric search may miss roots
     R.FLAGS |= S[0] & 6 and 64      # one period (D2): 64 says so, 128 that it is no window in
                                     # x: sin(x^2) = 0, sin(x) = a, or 10 in (x-10)*sin(x) = 0
     md = 360.0 if md else R.MODS['solvee'].TWOPI
-    for x in r:
+    for x, in r:
         e = x                           # the line's own answer, with no decimal in the input:
         if not ctx[P.X_APPROX] and R.CTX and R.CTX[-1][:2] == ('F', 'solve'):       # ln(3/2)
             if not K.V[x] and A.simplify_candidate(x):          # (as g_eval would do after)
@@ -109,6 +115,22 @@ def g_solve(args, ctx):                                         #@L 2
         if S[0] & 4 or x is None or not 0 <= x < md:
             R.FLAGS |= 128
     yield K.mk(tuple(out))
+
+
+def g_dom(xs, ss, md):                                          #@L 2
+    # the solutions ss (value tuples of xs) at which what was typed has a real value: x^2/x = 0,
+    # sqrt(x)^2 = -1 and e^ln(x) = -2 lost their domain as they were built. The pack loads only
+    # for a line that may have one: a divisor, a power or a function with a domain
+    p = None
+    for it in (R.CTX or ()) if ss else ():
+        if it[0] == 'F' and it[1] not in ('solve', 'sin', 'cos', 'abs') or it[0] == 'o' and (
+                it[1] == '/' and p[0] != 'n' or it[1] == '^' and (
+                    p[0] != 'n' or type(p[1]) is float or p[1][1] != 1)):
+            R.need('ineq')
+            ss = yield R.MODS['range'].g_defined(xs, ss, md)
+            break
+        p = it
+    yield ss
 
 
 def g_roots(f, x, md):                                          #@L 2
