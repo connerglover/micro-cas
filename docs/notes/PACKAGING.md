@@ -59,8 +59,11 @@ the pack on demand.
   `global R` and `import run as R` (as in `ui.engine`) binds the pack at run time,
   through the UI's home pack, so the engine never loads at boot.
 - run.py's `DEV` table maps every runtime key to its pack.
+- **Repeated floats.** A float literal that a pack's functions write `SHAREFLOATS` (3) or more times
+  becomes one pack global, `F0_`, `F1_`, ... (`packs.share_floats`). Default arguments and module-level
+  tables keep their literals.
 - **Int constants.** In every pack (the engine kinds of `build/manifest.py`
-  `INLINE` and the `TIGHT` UI packs; not the entry programs) a read of a
+  `INLINE` and the `TIGHT` packs, which are all of them; not the entry programs) a read of a
   module-level int becomes a literal: `K.NUM` compiles to `0`, with no global or attribute lookup.
   The name must be bound once at module level, to a literal int (not a bool) in
   MicroPython's 31-bit small-int range, and no code may assign it again by any

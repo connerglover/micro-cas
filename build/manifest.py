@@ -242,14 +242,17 @@ PACKMAX = 60000
 # Packs built tight (build/packs.py): a function that names a never-unloaded
 # pack 3+ times reads it through a local alias, ints bound once at module level are read as
 # literals, HOTBUILTINS are bound as pack globals (a builtin lookup otherwise misses the module
-# dict first, and a nearly full MicroPython dict probes up to its first empty slot). The UI
-# packs only. Every pack compiles with mpy-cross -O3 (build/archive.py OPT).
-TIGHT = ('CASUI', 'CASUX')
+# dict first, and a nearly full MicroPython dict probes up to its first empty slot). Every
+# pack since 2026-12-23; all compile with mpy-cross -O3 (build/archive.py OPT).
+TIGHT = tuple(p[0] for p in PACKS)
 # Pack kinds whose code also reads module-level ints as literals (build/packs.py int_constant: a
 # name bound once to a small-int literal that no code assigns again, by any spelling; run's
 # loader tables excluded). The engine packs; TIGHT covers the UI.
 INLINE = ('core', 'family', 'soft', 'aux')
 HOTBUILTINS = ('len', 'range', 'min', 'max')
+# A float literal written this many times in a pack's functions is one pack global
+# (build/packs.py share_floats): each written copy is a 16-byte heap object of its own.
+SHAREFLOATS = 3
 # run.room(phase): the soft pack each phase loads, so memory is made for it first.
 ROOMS = {'input': 'CASIN', 'print': 'CASPR', 'layout': 'CASUX'}
 # Loader tables written into the calculator's run module (build/release.py). Heap estimates are

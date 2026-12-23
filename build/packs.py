@@ -50,7 +50,9 @@ Rewriting:
   module-level int becomes a literal (``K.NUM`` -> ``0``) when the name is bound once, to a
   31-bit small-int literal, and no code assigns it again by any spelling (``Plan.written``);
   run's PATCHED loader tables, bools, larger ints and computed values (node IDs) stay global
-  reads, and so does an operand of ``is``. The binding stays, for getattr and the loader.
+  reads, and so does an operand of ``is``. The binding stays, for getattr and the loader;
+- a float literal that a pack's functions write SHAREFLOATS or more times is bound once as a
+  pack global (``share_floats``).
 
 Anything this compiler cannot prove raises PackError instead of producing a subtly wrong pack.
 ``clients`` are entry programs (the launcher ``man.ENTRY``; the developer probe CVTEST):
@@ -1098,6 +1100,62 @@ def alias_resident(fn, packs, taken, least=3):
     return fn
 
 
+def share_floats(body, taken, least):
+    """Bind each float literal that the functions of body write at least `least` times as one pack
+    global, and return those assignments. MicroPython 1.12 gives every written literal its own
+    text in the .mpy and its own 16-byte heap object. The names F0_, F1_... go by first use and
+    are the same in every pack (interned names are permanent). Defaults keep their literals."""
+    seen = {}                           # repr(value) -> its nodes, in the order of the source
+    for fn in body:
+        if isinstance(fn, ast.FunctionDef):
+            for s in fn.body:
+                for n in ast.walk(s):
+                    if isinstance(n, ast.Constant) and type(n.value) is float:
+                        seen.setdefault(repr(n.value), []).append(n)
+    seen = dict((k, v) for k, v in seen.items() if len(v) >= least)
+    names, i = {}, 0
+    for k in seen:
+        while 'F%d_' % i in taken:
+            i += 1
+        names[k] = 'F%d_' % i
+        i += 1
+
+    class Share(ast.NodeTransformer):
+        def visit_Constant(self, node):
+            if type(node.value) is float and repr(node.value) in names:
+                return ast.copy_location(ast.Name(id=names[repr(node.value)], ctx=ast.Load()), node)
+            return node
+
+    for fn in body:
+        if isinstance(fn, ast.FunctionDef):
+            fn.body = [Share().visit(s) for s in fn.body]
+    return [ast.Assign(targets=[ast.Name(id=names[k], ctx=ast.Store())],
+                       value=ast.Constant(seen[k][0].value)) for k in names]
+
+
+# The sizes a MicroPython 1.12 dict grows through (py/map.c), up to PACKMAX's reach.
+MAP_SIZES = (0, 2, 4, 6, 8, 10, 12, 17, 23, 29, 37, 47, 59, 73, 97, 127, 167, 223, 293, 389)
+
+
+def spare_slot(body, hot):
+    """One more binding for a tight pack whose globals table would be exactly full, or []: a full
+    table makes every lookup that misses probe all of it. The binding is a builtin the pack does
+    not bind yet, a hot one first, so it interns no new name."""
+    names = set()
+    for s in body:
+        if isinstance(s, ast.FunctionDef):
+            names.add(s.name)
+        elif isinstance(s, ast.Import):
+            names.update(a.asname or a.name for a in s.names)
+        elif isinstance(s, ast.Assign):
+            names.update(n.id for t in s.targets for n in ast.walk(t) if isinstance(n, ast.Name))
+    if len(names) + 3 not in MAP_SIZES:     # and __name__, __file__ and merge's __ok__
+        return []
+    return [ast.Assign(targets=[ast.Name(id=n, ctx=ast.Store())],
+                       value=ast.Name(id=n, ctx=ast.Load()))
+            for n in tuple(hot) + ('type', 'tuple', 'abs', 'int') if n not in names][:1]
+
+
 def merge(sources, man, clients=()):
     """Return ({pack: source}, {client: source}, metadata). Sources use device names."""
     plan = Plan(sources, man, clients=clients)
@@ -1223,6 +1281,13 @@ def merge(sources, man, clients=()):
                 if name in taken and name not in bound:
                     head.append(ast.Assign(targets=[ast.Name(id=name, ctx=ast.Store())],
                                            value=ast.Name(id=name, ctx=ast.Load())))
+        if getattr(man, 'SHAREFLOATS', 0):
+            taken = set(n.id for s in head + body for n in ast.walk(s) if isinstance(n, ast.Name))
+            taken.update(n.arg for s in body for n in ast.walk(s) if isinstance(n, ast.arg))
+            taken.update(s.name for s in body if isinstance(s, ast.FunctionDef))
+            head.extend(share_floats(body, taken, man.SHAREFLOATS))
+        if pack in plan.tight:
+            head.extend(spare_slot(head + body, plan.hot))
         body = head + body
         spans = [None] * len(head) + spans
         # The last statement: MicroPython 1.12 keeps a module whose body raised (a MemoryError

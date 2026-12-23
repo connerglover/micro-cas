@@ -325,6 +325,8 @@ def test_a_tight_pack_aliases_resident_packs_inlines_ints_and_binds_hot_builtins
                   return K.X + K.N + d + len([K.X for _ in range(2)])
               def g():
                   return K.S + str(K.N)
+              def more():
+                  return 0
               ''',
            'fb': 'import CVNODE as K\ndef h():\n    return K.N + K.X\n'}
     man = Man(['node', 'run', 'fa', 'fb'], rows)
@@ -346,6 +348,43 @@ def test_a_tight_pack_aliases_resident_packs_inlines_ints_and_binds_hot_builtins
     import CASV
     import CASF
     assert CASV.f() == 2 + 7 + 7 + 2 and CASK.X == 2 and CASV.g() == 'x7' and CASF.h() == 9
+
+
+def test_repeated_floats_are_one_pack_global(tmp_path, monkeypatch):
+    src = {'node': '''
+              T = (0.5, 0.5, 0.5)
+              def f(x, d=0.5, F0_=1):
+                  return x * 0.5 + 0.5 if x > 0.5 else -2.5
+              def g(x):
+                  return [0.5 + i for i in range(2)] + [x + 2.5, 1, 1, 1, F0_(x)]
+              def F0_(x):
+                  return -0.0 if x else 0.0
+              ''', 'run': RUN, 'fa': 'def h(x):\n    return (x + 1.5) * 1.5 - 1.5\n', 'fb': ''}
+    device = dict(('CV' + k.upper(), _d(v)) for k, v in src.items())
+    man = Man(['node', 'run', 'fa', 'fb'], CORE)
+    plain, _, _ = packs.merge(device, man)
+    assert 'F1_' not in ''.join(plain.values())             # off unless the manifest asks
+    man.SHAREFLOATS = 3
+    out, _, meta = packs.merge(device, man)
+    text = out['CASK']
+    assert text.count('F1_ = 0.5') == 1                     # F0_ is taken
+    assert 'x * F1_ + F1_ if x > F1_ else -2.5' in text and 'T = (0.5, 0.5, 0.5)' in text
+    assert 'd=0.5' in text and '[F1_ + i for i in range(2)]' in text and 'F2_' not in text
+    assert any('F0_ = 1.5' in s and '(x + F0_) * F0_ - F0_' in s for s in out.values())
+    for pack in out:
+        assert len(meta['statements'][pack]) == len(ast.parse(out[pack]).body)
+    load(out, tmp_path, monkeypatch)
+    import CASK
+    assert CASK.f(1.0) == 1.0 and CASK.f(0.0) == -2.5 and CASK.g(1) == [0.5, 1.5, 3.5, 1, 1, 1, 0.0]
+
+
+def test_a_full_globals_table_gets_a_spare_slot():
+    def spare(n, *more):
+        text = ''.join('v%d = 0\n' % i for i in range(n)) + ''.join(m + ' = 0\n' for m in more)
+        body = packs.spare_slot(ast.parse(text).body, ('len', 'range'))
+        return [ast.unparse(ast.fix_missing_locations(s)) for s in body]
+    assert spare(9) == ['len = len'] and spare(8, 'len') == ['range = range']    # 12 of 12
+    assert spare(8) == [] and spare(10) == [] and spare(7, 'len', 'range') == ['type = type']
 
 
 def test_tight_needs_known_packs():

@@ -452,10 +452,10 @@ def test_new_nodes_collect_garbage_only_where_the_ui_set_the_hook(monkeypatch):
     monkeypatch.setattr(K, 'COLLECT', lambda: calls.append(K.NN))
     for j in range(40):
         K.num(j + 100)
-    assert len(calls) == 10 and not [n for n in calls if n & 3]     # every fourth new node
+    assert len(calls) == 5 and not [n for n in calls if n & 7]      # every eighth new node
     for j in range(40):
         K.num(j + 100)                  # found in the table: nothing new, no collection
-    assert len(calls) == 10
+    assert len(calls) == 5
 
 
 def test_a_loop_that_releases_its_nodes_collects_by_the_nodes_it_made(monkeypatch):
@@ -468,12 +468,12 @@ def test_a_loop_that_releases_its_nodes_collects_by_the_nodes_it_made(monkeypatc
         for i in range(4):
             K.num(4 * j + i + 100)
         K.release(m)
-    assert 100 <= len(calls) <= 102             # one for 16 nodes made, and the growth to m + 4
+    assert 50 <= len(calls) <= 52               # one for 32 nodes made, and the growth to m + 4
     K.reset()                                   # the next command grows from the bottom again
     del calls[:]
     for j in range(40):
         K.num(j + 100)
-    assert len(calls) == 10
+    assert len(calls) == 5
 
 
 def test_reset_truncates_and_clears_caches():

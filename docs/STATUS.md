@@ -79,6 +79,15 @@ Known limits, all deliberate:
   or step functions, parameters, `gcd`, `min`, `max`, or lists of inequalities.
 - `|` takes only `name=value`, and refuses what it cannot prove (`Cannot substitute here`).
 
+## On main, not released
+
+- **Shared float constants, every pack tight, and half as many collections** (2026-12-23;
+  [FASTBOOT.md](notes/FASTBOOT.md), chosen from [PERF-REVIEW.md](notes/PERF-REVIEW.md)). Native, against
+  1.3.0: 13.5% less time over seven scripted sessions, 263,142 B instead of 267,178, and 32,304 B free
+  after the 95,000-byte startup instead of 30,576. Every gate of `build.yml` passes; 24 free names.
+  Host (WSL, strict depth, not slow): 6,123 passed on source and on the bundle, with 86 archive
+  tests in each. No EVO run yet.
+
 ## Open checks
 
 On the calculator:
@@ -129,7 +138,7 @@ Publication:
   while ASLR is on. One pass at one heap can be luck; see "How to verify".
 - **Interned names.** A session that reaches name 1,261 needs one 5,136-byte block, which a split
   heap may not have. The native gate `names` protects the margin ([STEPS.md](notes/STEPS.md)): 1.3.0
-  has 29 free names and the gate needs 8. The EVO firmware's own count is unknown.
+  has 29 free names (`main`: 24) and the gate needs 8. The EVO firmware's own count is unknown.
 - **Integrals without a primitive** come back as typed, for example `1/(x^4+2)`. This is missing
   mathematics, not memory: a memory failure always says so.
 - **Left as they are on purpose** (2026-11-15 audit): `integrate(1/x,x,-a,a)` with symbolic bounds

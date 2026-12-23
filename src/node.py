@@ -208,9 +208,9 @@ def mk(t):                                                      #@L 7
     if COLLECT is not None:
         # Device: garbage left between nodes spreads the live ones over the holes of evicted
         # packs, and later imports find no run (FASTBOOT.md, "Garbage between nodes"). Every
-        # fourth id as the table grows; a loop that releases its nodes: every 16 nodes made.
+        # eighth id as the table grows; a loop that releases its nodes: every 32 nodes made.
         FRESH += 1
-        if i > TOP and not i & 3 or FRESH > 15:
+        if i > TOP and not i & 7 or FRESH > 31:
             TOP = max(TOP, i)
             FRESH = 0
             COLLECT()

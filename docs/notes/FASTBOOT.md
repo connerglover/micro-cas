@@ -155,6 +155,15 @@ their cache bytes; a literal is one or two bytes. Compiled archive 203,965 -> 18
 startup (18,768 before) and about 4,800 more after a result in the ui, ui_edit and
 ui_calculus suites. Results were identical on 29,837 differential records; speed unchanged.
 
+Later addition (2026-12-23, after 1.3.0): every pack is tight, and `SHAREFLOATS` binds a float
+literal that a pack's functions write three or more times as one pack global
+(`packs.share_floats`). MicroPython 1.12 otherwise keeps a separate 16-byte object, and a separate
+text in the .mpy, for every `0.0` written. A tight pack whose globals table would come out exactly
+full binds one more builtin (`packs.spare_slot`). With the collections of "Collecting half as often" below,
+native against 1.3.0: package 267,178 -> 263,142 B; free after the 95,000-byte startup 30,576 ->
+32,304 B; seven scripted sessions at 173,360 B 13.5% less time (best of 12); imports a session over
+240 random sessions 96.0 -> 89.2 at 173,360 B. Free names: 29 -> 24.
+
 Later addition (1.3.0): every pack compiles with `-O3`, so the engine packs lost their line
 tables too. `build/archive.py --lines` builds the packs with line numbers for debugging
 (PACKAGING.md, "Reproducibility and debugging").
@@ -454,6 +463,14 @@ runs at each of 161,360, 165,456, 169,264, 173,360, 177,456, 185,680 and 189,776
 
 A smaller threshold costs more and wins nothing clear: 4,096 took about three times the CPU of
 45acf1c. 24,576 and above left more `ui_steps` failures (18 runs at 24,576).
+
+**Collecting half as often (2026-12-23, after 1.3.0).** `node.mk` now collects at every eighth id
+as the table grows, and every 32 nodes in a loop (the tables above are for 4 and 16). Alone this took
+3.3% off the scripted sessions. Together with the shared floats and tight packs, at 9 heaps from
+161,360 to 193,360 and 6 path lengths (54 runs a suite), `ui_ode` fails 6 runs (1.3.0: 10) and the
+other six suites none; 960 random-session runs gave the same answers as 1.3.0 and none failed. Imports
+that ran out of memory half-way: 652 -> 280 at 173,360 B, but 514 -> 769 at 165,360 B, where the
+command still recovered each time. Every 16th id was only slightly faster and had more of them.
 
 Tried and rejected, all with the layout retry:
 
