@@ -1,7 +1,7 @@
 name: Build calculator app
 
 # A pushed v* tag builds and tests everything, attaches microcas-<tag>.zip to the tag's GitHub
-# Release, updates the pages branch and deploys it to the Cloudflare Worker `cas`
+# Release and updates the pages branch, which Cloudflare deploys to the Worker `cas` by itself
 # (docs/HOSTING.md). Run by hand, it only builds and tests (artifacts on the run page), unless it
 # is run on a v* tag. GitHub Actions runs it on GitHub-hosted runners.
 on:
@@ -137,7 +137,7 @@ jobs:
           retention-days: 14
 
   publish:
-    name: Release the ZIP, update pages and deploy the website
+    name: Release the ZIP and update pages
     needs: build
     # The only job that may write, and only for a tested v* tag.
     if: startsWith(github.ref, 'refs/tags/v')
@@ -181,15 +181,3 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           python3 build/publish_site.py dist/pages/website --run-url "$RUN_URL" --ref "$GITHUB_REF"
-
-      - name: Deploy pages to the Cloudflare Worker cas
-        # The Worker serves the pages branch exactly as published (docs/HOSTING.md). Needs the
-        # repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: |
-          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Add the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets (docs/HOSTING.md)"; exit 1; }
-          git fetch --quiet origin pages
-          git worktree add --detach "$RUNNER_TEMP/pages" origin/pages
-          cd "$RUNNER_TEMP/pages" && npx --yes wrangler@4.149.0 deploy

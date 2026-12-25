@@ -1,21 +1,11 @@
-# Cloudflare Worker deployed from GitHub Actions
+# Cloudflare Worker deployed from the pages branch
 
 Use **cas.connerglover.com**, Worker **cas**, deployment branch **pages**.
-The repository is https://github.com/connerglover/micro-cas. Since 2026-12-17 the
-release workflow (`.github/workflows/build.yml`) runs on GitHub-hosted runners and
-deploys the Worker itself with Wrangler. From 2026-11-14 to 2026-12-17 the same
-workflow ran on a home Forgejo server, which has been retired; the Cloudflare
-dashboard does not build from GitHub (Settings → Builds stays disconnected).
-
-Repository secrets (GitHub → Settings → Secrets and variables → Actions):
-
-| Secret | Use |
-| --- | --- |
-| `CLOUDFLARE_API_TOKEN` | Wrangler deploy of the `cas` Worker ("Edit Cloudflare Workers" token) |
-| `CLOUDFLARE_ACCOUNT_ID` | the Cloudflare account that owns the Worker |
-
-The Release upload and the pages push use the workflow's built-in `GITHUB_TOKEN`;
-no other secret is needed.
+The repository is https://github.com/connerglover/micro-cas. The release workflow
+(`.github/workflows/build.yml`) runs on GitHub-hosted runners and pushes `pages`;
+the Worker is connected to the repository (Cloudflare → Worker `cas` → Settings →
+Builds) and deploys every push to `pages`. The workflow uses only its built-in
+`GITHUB_TOKEN`: no repository secret is needed.
 
 ## Branches
 
@@ -49,10 +39,9 @@ contents-write permission:
 1. attaches `dist/microcas-calculator.zip` as `microcas-<tag>.zip` to the tag's
    GitHub Release (`tools/publish-release.sh` creates the Release if it does not
    exist and replaces an asset of the same name);
-2. updates pages with that run's installer (`build/publish_site.py`);
-3. deploys pages to the Worker with `npx --yes wrangler@4.149.0 deploy`, which
-   needs the two Cloudflare secrets above (the step says so when they are
-   missing; v1.1.0 updated pages but never deployed for that reason).
+2. updates pages with that run's installer (`build/publish_site.py`). Cloudflare
+   sees that push and deploys it; its result is the check **Workers Builds: cas**
+   on the pages commit.
 
 A manual run on a branch only builds and tests (artifacts on the run page); run
 it on a tag to release, or use it to retry a tag whose publish failed. Runs for
@@ -64,12 +53,12 @@ replaces a newer release on pages with an older one (`deployment.json` records
 `source_ref`). Updates preserve history and never force push. Do not edit or
 merge the generated pages branch into main.
 
-## Earlier setup (before 2026-11-14, kept for reference)
+## Cloudflare setup
 
-The Worker used to build from GitHub through the Cloudflare dashboard:
+Done since 2026-10-11 and working (checked 2026-12-24). To set it up again:
 
 1. Open **Workers & Pages → Create application → Continue with GitHub**.
-   Authorize the Cloudflare GitHub app for `connerglover/cas-evo` and select it.
+   Authorize the Cloudflare GitHub app for `connerglover/micro-cas` and select it.
    For an existing Worker, connect GitHub under **Settings → Builds** instead.
 2. Configure:
 
@@ -93,8 +82,7 @@ The Worker used to build from GitHub through the Cloudflare dashboard:
 5. Once active, open https://cas.connerglover.com in desktop Chrome or Edge.
 
 The name pages refers to a Git branch; this setup deploys a Cloudflare Worker.
-The earlier Pages Direct Upload job has been removed; the two Cloudflare
-repository secrets above now serve the Wrangler deploy. Do not enable GitHub Pages. See [STATUS.md](STATUS.md) for what has actually been verified.
+Do not enable GitHub Pages. See [STATUS.md](STATUS.md) for what has actually been verified.
 
 ## Verification and maintenance
 

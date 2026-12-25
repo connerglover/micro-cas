@@ -281,8 +281,8 @@ Artifact-dependent skips before packaging do not establish artifact acceptance.
 dispatch, not for ordinary pushes, pull requests or Releases created in the UI, so
 run the local acceptance commands before committing. A successful tag run
 attaches `microcas-<tag>.zip` to the tag's GitHub Release (creating it if
-missing), updates `pages` with the exact `microcas-web-installer` artifact and deploys it to the
-Cloudflare Worker; only that `publish` job gets contents-write permission from the built-in token.
+missing) and updates `pages` with the exact `microcas-web-installer` artifact; only that
+`publish` job gets contents-write permission from the built-in token.
 The publisher requires the tag to still name the built commit and never replaces a newer release on pages.
 Create a release tag only when the user asks for one. `build/cloudflare/`
 supplies its Worker configuration; `public/` is the only served directory.
@@ -290,11 +290,10 @@ supplies its Worker configuration; `public/` is the only served directory.
 source/templates on main, not generated files on pages. Keep the independent
 deployment history; use normal pushes.
 
-Cloudflare is a **Worker that serves the `pages` branch**. The workflow deploys it with Wrangler;
-the dashboard's GitHub build and the previous Pages Direct Upload setup are no longer used.
+Cloudflare is a **Worker that serves the `pages` branch**. It is connected to GitHub and
+deploys every push to `pages` by itself; the previous Pages Direct Upload setup is no longer used.
 Use [docs/HOSTING.md](docs/HOSTING.md) for dashboard settings, custom-domain setup and verification. Keep the repository private.
-Routine publication uses the workflow's built-in `GITHUB_TOKEN` and the repository secrets
-`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`.
+Routine publication uses only the workflow's built-in `GITHUB_TOKEN`, no repository secrets.
 User-managed dashboard connection, DNS/TLS and physical USB success must be verified separately.
 
 Write concise intent-based commit messages. Preserve the established footer:

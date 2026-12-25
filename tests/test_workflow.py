@@ -1,7 +1,7 @@
 """The release workflow (.github/workflows/build.yml, docs/HOSTING.md): it runs only for pushed
 v* tags (and by hand) on GitHub Actions; one job builds and tests, and one, for tags only,
-attaches microcas-<tag>.zip to the tag's GitHub Release (tools/publish-release.sh) and publishes
-and deploys the website.
+attaches microcas-<tag>.zip to the tag's GitHub Release (tools/publish-release.sh) and updates
+the pages branch, which Cloudflare deploys.
 Text checks: the suite has no YAML parser."""
 from pathlib import Path
 
@@ -67,12 +67,11 @@ def test_publish_job_checks_the_tag():
     assert '--ref "$GITHUB_REF"' in block('publish')
 
 
-def test_publish_job_deploys_pages_to_the_worker_with_pinned_wrangler():
+def test_cloudflare_deploys_pages_without_repository_secrets():
+    # Cloudflare builds from the pages branch itself (docs/HOSTING.md)
     text = block('publish')
-    assert text.index('publish-release.sh') < text.index('publish_site.py') < text.index('wrangler')
-    assert 'npx --yes wrangler@4.149.0 deploy' in text and 'origin/pages' in text
-    assert 'CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}' in text
-    assert 'test -n "$CLOUDFLARE_API_TOKEN"' in text   # a missing secret says so
+    assert text.index('publish-release.sh') < text.index('publish_site.py')
+    assert 'secrets.' not in WORKFLOW and 'wrangler' not in WORKFLOW
 
 
 def test_actions_are_pinned_to_full_commits():
