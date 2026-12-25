@@ -123,6 +123,14 @@ Measured on `main` before `int/131` was merged.
   passed on source and on the bundle. No EVO run yet.
 - **Deleted**: `build/codec.py`, `shim/ti_graphics.py` and their tests; nothing used them.
 
+## On main, not released
+
+- **Smaller compiled packs** (2026-12-25; PACKAGING.md, "Squeezing"). Native, against 1.3.1: 250,411 B
+  instead of 261,868, 34,016 B free after the 95,000-byte startup instead of 33,072, 4.2% less time over
+  the seven sessions. Every gate of `build.yml` passes. 240 random
+  sessions at four heaps gave the same answers; at 173,360 B failed and retried pack loads fell from 519
+  to 169. The archive, release and build tests pass on it; `src/` is unchanged. No EVO run yet.
+
 ## Open checks
 
 On the calculator:

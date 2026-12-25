@@ -72,11 +72,14 @@ def test_every_pack_compiles_without_line_tables_unless_a_developer_asks(tmp_pat
         with open(cmd[cmd.index('-o') + 1], 'wb') as fh:
             fh.write(archive.HEADER)
     monkeypatch.setattr(archive.subprocess, 'run', compiler)
+    monkeypatch.setattr(archive.squeeze, 'squeeze', lambda data: data + b'squeezed')
     meta = archive.compile_archive(package, tmp_path / 'ship', 'mpy-cross')
     assert len(calls) == 3 and all('-O3' in c for c in calls) and 'lineTables' not in meta
+    assert (tmp_path / 'ship/CASK1.mpy').read_bytes() == archive.HEADER + b'squeezed'
     del calls[:]
     meta = archive.compile_archive(package, tmp_path / 'dev', 'mpy-cross', lines=True)
     assert len(calls) == 3 and not any('-O3' in c for c in calls) and meta['lineTables'] is True
+    assert (tmp_path / 'dev/CASK1.mpy').read_bytes() == archive.HEADER
     (tmp_path / 'dev/package.json').write_text(json.dumps(meta))     # never the user download
     with pytest.raises(ValueError, match='line tables'):
         archive_zip.build(tmp_path / 'dev', tmp_path / 'out.zip')

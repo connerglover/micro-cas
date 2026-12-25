@@ -88,3 +88,24 @@ def test_archive_holds_only_packs_and_launchers():
     assert [f['module'] for f in manifest['files'] if f['destination'] == 'ram'] == ['CAS']
     assert not any(f['module'] in ('CVTEST', 'CASEVO') for f in manifest['files'])
     assert len(manifest['files']) == 38     # 37 packs (ten of them the steps packs) and CAS
+
+
+def test_squeezed_packs_read_back_and_damage_is_caught():
+    # build/archive.py checks every function against mpy-cross's own output as it builds; here:
+    # the shipped files read back byte for byte, and that check does see a wrong slot or jump
+    import squeeze
+    caught = 0
+    for path in sorted(ARCHIVE.glob('*.mpy')) or pytest.skip('build the archive package first'):
+        data = path.read_bytes()
+        good, bad = squeeze.parse(data), squeeze.parse(data)
+        assert squeeze.write(data, good) == data, path.name
+        for f, g in zip(good.inner, bad.inner):
+            i = next((i for i, x in enumerate(g.code)
+                      if squeeze.LOAD_1 <= x[0] < squeeze.LOAD_1 + 15 or x[0] == 0x44), None)
+            if i is None or f.code[i][0] == 0x44 and f.code[i][1] == i + 1:
+                continue
+            g.code[i][:2] = [0x44, i + 1] if g.code[i][0] == 0x44 else [g.code[i][0] + 1, None]
+            with pytest.raises(ValueError):
+                squeeze.check(f, g)
+            caught += 1
+    assert caught > 100

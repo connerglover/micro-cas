@@ -151,7 +151,7 @@ The build has distinct stages:
    native CI checks; it never ships to the calculator.
    That ZIP is build input, not the calculator download. The packer raises
    instead of emitting a pack it cannot prove correct; do not bypass it.
-2. `build/archive.py` compiles the packs with the pinned MicroPython v1.12
+2. `build/archive.py` compiles (and, with `build/squeeze.py`, shrinks) the packs with the pinned MicroPython v1.12
    `mpy-cross` and validates the **MPY v5.3 / 31-bit-small-int ABI**, header
    `4d05031f`, and `PACKMAX`. The launcher stays source. The exact revision and
    native build flags live in the workflow and compiler script. A newer

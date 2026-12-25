@@ -180,6 +180,15 @@ flag, so the loader's `COST` and `ROOM` estimates describe the shipped packs. Th
 newer `mpy-cross` is not interchangeable with the EVO compiler. Renaming `.py`
 or `.mpy` files cannot perform the TIVarsLib conversion.
 
+**Squeezing** (`build/squeeze.py`, after 1.3.1). mpy-cross gives every local of a function its own slot;
+slots above 15 take two bytes an access, and a call takes heap for every slot. `build/archive.py`
+rewrites each compiled pack: locals that are never needed together share a slot, equal endings of two
+paths are kept once, jumps to jumps are shortened and unreachable code goes. Functions with `finally`,
+`with`, a closure or a `break` out of `try` stay as they are. Its `check` follows the old and the new
+code of every function in step along all paths and stops the build at any difference. `--lines` builds are not
+squeezed. The loader's `COST` still comes from the size before squeezing, which is on the safe side.
+Lambdas would save nothing: they compile to the same code as a `def`.
+
 ## Reproducibility and debugging
 
 The builder enforces ASCII, Python 3.4 syntax, the launcher's converter limit,

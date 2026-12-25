@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(HERE))
 import bundle
+import squeeze
 
 COMPILER_REVISION = '1f371947309c5ea6023b6d9065415697cbc75578'
 LAUNCHERS = {'CAS.py'}
@@ -65,6 +66,9 @@ def compile_archive(package, output, compiler, lines=False):
                 data = target.read_bytes()
                 if data[:4] != HEADER:
                     raise ValueError('wrong EVO bytecode ABI: ' + target.name)
+                if not lines:
+                    data = squeeze.squeeze(data)
+                    target.write_bytes(data)
                 if len(data) > man.PACKMAX:
                     raise ValueError('%s is %d bytes, over PACKMAX %d' % (target.name, len(data), man.PACKMAX))
             data = target.read_bytes()
