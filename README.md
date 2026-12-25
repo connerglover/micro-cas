@@ -18,7 +18,7 @@
 - Exact arithmetic, radicals and complex numbers; huge powers stay exact (`3^(2^20)`)
 - Simplify, expand, factor, partial fractions, polynomial division and completing the square
 - Equations, systems and inequalities: `solve(x^2-5x+6>0,x)` gives `x<2 or x>3`
-- Derivatives (also mixed partials), tangent lines, limits, indefinite and definite integrals, Taylor series and sums
+- Derivatives (also mixed partials and implicit dy/dx: a comma after the function adds a variable), tangent lines, limits, indefinite and definite integrals, Taylor series and sums
 - Step-by-step working for derivatives, integrals, limits, equations and differential equations
 - Vectors: arithmetic, dot and cross product, norm, gradient, divergence and curl
 - Differential equations as written in class: `desolve([dp/dt=k(600-p),p(0)=200,p(2)=500])` finds `p` and `k` ([what to type](docs/notes/WORKSHEET-7.md))

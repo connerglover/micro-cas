@@ -1,9 +1,9 @@
 # Install MicroCAS on the TI-84 EVO
 
-This guide is for **MicroCAS 1.3.0** (package format `packs-v1`). The easiest way to
+This guide is for **MicroCAS 1.3.1** (package format `packs-v1`). The easiest way to
 install it is the browser installer at <https://cas.connerglover.com>. The same
 package is a ZIP for manual transfer: the site calls it `microcas-calculator.zip`,
-and on a Release it is `microcas-v1.3.0.zip`. Releases before 1.0.2 were named cas-evo
+and on a Release it is `microcas-v1.3.1.zip`. Releases before 1.0.2 were named cas-evo
 (`cas-evo-calculator.zip`, `cas-evo-<tag>.zip`); they are the same program.
 The package preserves all v1 features with **37 compiled library packs in archive**
 (`CAS*.8mp2`) and **one launcher in RAM** (`CAS.8xpy2`): 38 files, well below the 3.5 MB storage allowance. `archive.json` in the ZIP
@@ -81,7 +81,7 @@ The EVO format and archive behavior come from
 [WebTILP's EVO implementation](https://github.com/adriweb/tilibs) and the
 [EVO Python transfer implementation](https://github.com/Evo-Programming/evo_usb_py).
 
-**Tested on a calculator:** version 1.3.0 passed a test of 20 inputs with their steps on a TI-84 EVO
+**Tested on a calculator:** 1.3.1 has not been run on a calculator yet. Version 1.3.0 passed a test of 20 inputs with their steps on a TI-84 EVO
 (2026-12-08, reported by the user). Before that, recorded runs on a physical TI-84 EVO used test builds of 1.2.0 (November 2026): five
 integrals with their steps back to back, and a session of 21 mixed calculus commands, ran
 without a memory error. The steps of `integrate(1/(x^4+1),x)` did not fit in memory; the

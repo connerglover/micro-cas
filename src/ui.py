@@ -715,7 +715,8 @@ def edins(op, t=''):                                           #@L 3
     'pow' x^() and 'sq' x^(2) (a stacked fraction or power that ends at the caret is wrapped
     first), 'open' a bracket closed at the end of the slot, 'close' a closer, 'comma' (in a
     template at its largest form: to the next box in drawn order; after the order of a diff
-    with its function: the next variable), and 'text' t (a text ending in '(' gets its closer)."""
+    with its function, or after that function with its variable: the next variable), and
+    'text' t (a text ending in '(' gets its closer)."""
     global CUR, BOXED
     s = LINE
     c = CUR
@@ -782,11 +783,17 @@ def edins(op, t=''):                                           #@L 3
         c = CUR
         r = edslot(c)
         f = s[r[3]:s.find('(', r[3]) + 2]       # the name, ( and the first argument's start
-        if r[2] == 'T' and r[6] == D.TPL[f[:-2]][-1] and not (
+        # at the end of a diff's function with its variable there: to the call's end (its
+        # closer r[4] - 1, or the comma before an empty order box), where the rules below add
+        # one more variable: diff(f|,x) -> diff(f,x,|), diff(f|,x,) -> diff(f,x,|) (1.3.1)
+        c = r[4] - 1 - (s[r[4] - 2] == ',') if r[2] == 'T' and f[:-2] == 'diff' and \
+            not r[5] and r[0] < c == r[1] and s[c + 1] != ',' else c
+        if c == CUR and r[2] == 'T' and r[6] == D.TPL[f[:-2]][-1] and not (
                 # diff(f,x,2 with f there: another variable follows, f is not to be changed
                 f[:-2] == 'diff' and r[5] == 2 and r[0] < r[1] and f[-1] != ','):
-            ORD = EDMAP[8]              # a full template: the stop after the slot's end, the
-            CUR = ORD[ORD.index(r[1]) + 1]  # next box in drawn order or after the last one
+            # a full template: the stop after the slot's end, the next box in drawn order or
+            # after the last one
+            CUR = EDMAP[8][EDMAP[8].index(r[1]) + 1]
         elif c < len(s) and s[c] == ',':
             CUR = c + 1
         else:
@@ -848,8 +855,11 @@ def eddel():                                                   #@L 3
                 k = keep(os, oe, u)
                 put(s[:os] + ('(' + u + ')' if k else u) + s[oe:], os + (1 if k else 0))
                 return False
-            if kind == 'T':
-                return True                 # a later template slot: like left
+            if kind == 'T':                 # a later template slot: like left, but the empty
+                # order box of a diff with its function goes with its comma (the box a comma
+                # after the function adds): diff(f,x,|) -> diff(f,x|)
+                return not (r[5] == 2 and r[1] == c and s[os:os + 5] == 'diff(' and
+                            s[os + 5] != ',' and put(s[:c - 1] + s[c:], c - 1))
             if kind == 'G' and not r[5] and r[0] == os + 1 and sib[-1][1] == oe - 1:
                 put(s[:os] + s[os+1:oe-1] + s[oe:], os)
                 return False

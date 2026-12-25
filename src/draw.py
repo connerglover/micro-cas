@@ -34,7 +34,7 @@ TGAP = 3
 # drops it); boxed: the boxes a menu inserts (menub.insertion); codes: one
 # ui.ARGPH phrase per argument (A-Z a-z 0-9 < = > ? @), * after the last one repeats it. #count: the form
 # with that many arguments. / and ^ are the fraction and exponent slots.
-ARGS = (';simplify:11C;expand:11D;factor:11EF;solve:12GH;together:11I;partfrac:11JF;diff:22KLM;'
+ARGS = (';simplify:11C;expand:11D;factor:11EF;solve:12GH;together:11I;partfrac:11JF;diff:22KLM*;'
         'integrate:24NOPQ;limit:34RFST;limit#2:22RU;taylor:23VWX;taylor#4:33VFYX;sum:44Zabc;'
         'riemann:56dFefgh;desolve:12ij;desolve#3:11ikj;grad:11lm;dot:2266;cross:2266;norm:116;div:116m;curl:116m;polararea:44nopq;'
         'paramarea:55rstbu;arclen:44vFbu;arclen#5:55rstbu;approx:11w;purge:11xy*;log:12Az;'

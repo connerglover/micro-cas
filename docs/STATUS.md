@@ -1,10 +1,10 @@
 # Delivery status
 
-Last reviewed: 2026-12-08. Use [AGENTS.md](../AGENTS.md) for operating instructions. This file is
+Last reviewed: 2026-12-24. Use [AGENTS.md](../AGENTS.md) for operating instructions. This file is
 a dated snapshot: check remote heads, build results and hosting again before you report them as
 current.
 
-The dated evidence of every delivery and test (v1 to 1.3.0) is in
+The dated evidence of every delivery and test (v1 to 1.3.1) is in
 [notes/HISTORY.md](notes/HISTORY.md); grep it for a version, commit or suite. **Keep this file
 under about 12 KB:** when an entry here is superseded, move it unchanged to the top of
 "Deliveries" in HISTORY.md.
@@ -16,33 +16,38 @@ Three kinds of evidence, never interchangeable:
   (`cas32`) or 64-bit (`cas64`), with a `ti_draw` stub. It is not an EVO emulator.
 - **Host**: desktop Python tests, Node tests and a browser without a calculator.
 
-## Last verified delivery: v1.2.0
+## Release: 1.3.1
 
-- **Published 2026-11-22** from tag `v1.2.0` (3f2ff33) by Forgejo run 17; both jobs passed. The
-  package is 29 compiled packs and the launcher CAS: 30 files, 232,741 B.
-- **Checked 2026-12-07** (downloads only, no calculator): <https://cas.connerglover.com> serves
-  this package over HTTPS with the isolation headers. Its ZIP and the Forgejo Release asset
-  `microcas-v1.2.0.zip` are the same 166,633 bytes, SHA-256
-  `3e1487fa1fef8c5cf62c4749b0bd879f9822c279a7b6e1057dfb07636e46d592`. `pages` is at 6bba7b1 and
-  names source commit 3f2ff33. `origin/main` is 45acf1c, which adds only the publication record.
-- **Host evidence** (ff85d4f, the program of the release): Windows not-slow suite 4,676 passed, 6
-  skipped; archive tests 86 passed; installer tests 29 passed; `check_pages.py` 32 files.
-- **Native evidence** (ff85d4f): every heap gate that `build.yml` had then, probe 55/55 on cas32
-  (212,000 B) and cas64 (500,000 B), startup at 95,000 B with 27,120 B free. One
-  `ui_steps_session` run at 169,264 B failed and then passed 8 of 8 reruns (heap-layout noise).
-- **Hardware evidence** (user, 2026-11-21 and 2026-11-22, builds shortly before the tag):
-  - bb64b1c, installed from a local server: five integrals and their steps back to back, 5/5.
-  - 36f2a5c: the same five 5/5; a 21-command mixed session without Out of memory; the messages
-    pass. Two steps screens ran out of memory: the steps of `integrate(1/(2+cos(x)),x,0,2*pi)`
-    right after `integrate(x^2,x,0,3)`, and those of `integrate(1/(x^4+1),x)`.
-  - 4b4b6ba: the first of these passes. The steps of `1/(x^4+1)` still report Out of memory.
-  - 5098c75: About shows 40,224 to 40,240 B free after a collection.
-- **Earlier hardware acceptance**: v1.0.0 (2026-10-22) and v1.0.3 (2026-11-05), both reported by
-  the user without timings or transcripts.
+Tag v1.3.1 on `main` (2026-12-24): branch `int/131` (2026-12-10) merged with the work listed under
+"Also in 1.3.1". Check the tag's workflow run before you report it as published. Same 37 packs and CAS as 1.3.0 (38 files); the
+new part `sdiffb` is in CASSTD. Notes and the EVO test list: [RELEASE-1.3.1.md](notes/RELEASE-1.3.1.md).
 
-## Released: 1.3.0
+- **What changed:** a comma after the function of a d/dx template adds a variable (`diff(f,x,y)`:
+  mixed partial; `diff(eq,x,y)`: dy/dx) (w131/comma, 7e41c47); implicit derivatives of order 2 or more
+  use the original equation, `diff(x^2+y^2=25,x,y,2)` = `-25/y^3` (w131/implicit, 2ff4ff1).
+- **Hardware evidence: none.** No EVO run of 1.3.1 is recorded.
+- **Merged build** (2026-12-24): host (WSL, strict depth, not slow) 6,185 passed on source and on the bundle,
+  86 archive tests with the compiled packs; the installer tests and `check_pages.py` pass. Native: every
+  gate of `build.yml` passes; 261,868 B of bytecode and launcher source; 33,072 B free after the
+  95,000-byte startup; 233 names free. The slow tests and the heap-layout sweep were not repeated.
+- **`int/131` alone, package** (ecff02d): `microcas-calculator.zip`, 191,448 B, SHA-256
+  `8b293326ea49251aadfc898a1d85f61e836a8dc42b6e4cfdab220e07dd95442b`; 272,866 B as 38 transfer objects,
+  268,853 B of bytecode and launcher source. Built twice from clean clones with the same bytes.
+- **Host evidence** (ecff02d, 2026-12-10; clean clone, the steps of `build.yml` in order, WSL Ubuntu,
+  Python 3.14.4, `--strict-depth`, pytest-xdist): lint and framelint clean; source not-slow suite 5,984
+  passed, 184 skipped (they need the package); slow tests 65 passed; `check_release.py` 8/8; bundled suite
+  6,082 passed, 86 skipped; archive tests 86 passed; `check_pages.py` 32 files; installer tests 30 passed
+  with the `pages` history (26 and 4 skipped in the clone without it).
+- **Native evidence** (ecff02d): every gate of `build.yml` passed as the workflow runs it; startup at
+  95,000 B leaves 30,528 B free; 29 names are free. In the 8-layout sweep (ASLR off) every gate passed
+  8/8 except `ui_ode` at 173,360 B, 7/8: in layout 2 the engine restarted at the last command (`2+3`)
+  after all ten steps screens, and the gate counts a restart as a failure. Neither lane showed it alone
+  (7e41c47, 2ff4ff1: 8/8); heap at boot is 160 B lower. Grid against 45acf1c: failing runs `ui_long`
+  85 to 1, `ui_quartic` 67 to 4, the other suites 0; wrong or missing answers and steps 0.
 
-Tagged v1.3.0. The package is **37 packs and CAS: 38 files**; the new packs are CASIN2D, CASINQ, CASNUM,
+## Last verified delivery: v1.3.0
+
+Released 2026-12-08 as tag v1.3.0 (190e276). The package is **37 packs and CAS: 38 files**; the new packs are CASIN2D, CASINQ, CASNUM,
 CASVEC, CASODE2, CASSTE, CASSTL and CASSTO. Release notes and the EVO test list: [RELEASE-1.3.0.md](notes/RELEASE-1.3.0.md). What changed, by part:
 [HISTORY.md](notes/HISTORY.md).
 
@@ -79,7 +84,9 @@ Known limits, all deliberate:
   or step functions, parameters, `gcd`, `min`, `max`, or lists of inequalities.
 - `|` takes only `name=value`, and refuses what it cannot prove (`Cannot substitute here`).
 
-## On main, not released
+## Also in 1.3.1
+
+Measured on `main` before `int/131` was merged.
 
 - **Shared float constants, every pack tight, and half as many collections** (2026-12-23;
   [FASTBOOT.md](notes/FASTBOOT.md), chosen from [PERF-REVIEW.md](notes/PERF-REVIEW.md)). Native, against
@@ -116,9 +123,9 @@ Known limits, all deliberate:
 
 On the calculator:
 
-1. Run the test list of [RELEASE-1.3.0.md](notes/RELEASE-1.3.0.md) with a build of 1.3.0. No EVO run
-   of the *published* v1.2.0 is recorded either: the runs used builds made shortly before the tag.
-2. Time CAS with `probe/PROBE9.py` on 1.3.0 and again on the build of `main`, then run `probe/PROBE8.py`
+1. Run the test list of [RELEASE-1.3.1.md](notes/RELEASE-1.3.1.md) with a build of 1.3.1, above all
+   the two comma key paths. 1.3.0 passed its list on 2026-12-08.
+2. Time CAS with `probe/PROBE9.py` on 1.3.0 and again on 1.3.1, then run `probe/PROBE8.py`
    for the import time of a pack, the free heap and the TI list functions
    ([probe/README.md](../probe/README.md)). They decide whether packs can be split further and what to
    speed up next. No start time of a pack release is recorded (v1 took 5 min 30 s).
@@ -162,7 +169,7 @@ Publication:
   while ASLR is on. One pass at one heap can be luck; see "How to verify".
 - **Interned names.** A session that reaches name 1,261 needs one 5,136-byte block, which a split
   heap may not have. The native gate `names` protects the margin ([STEPS.md](notes/STEPS.md)): 1.3.0
-  has 29 free names (`main`: 24) and the gate needs 8. The EVO firmware's own count is unknown.
+  has 29 free names (1.3.1: 233) and the gate needs 8. The EVO firmware's own count is unknown.
 - **Integrals without a primitive** come back as typed, for example `1/(x^4+2)`. This is missing
   mathematics, not memory: a memory failure always says so.
 - **Left as they are on purpose** (2026-11-15 audit): `integrate(1/x,x,-a,a)` with symbolic bounds

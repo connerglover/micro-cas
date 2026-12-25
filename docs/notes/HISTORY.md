@@ -12,6 +12,43 @@ version, commit, command or suite name; there is no need to read all of it.
 
 ## Deliveries, newest first
 
+- **1.3.1 prepared (2026-12-10; not tagged, not published).** Branch `int/131` from v1.3.0 (190e276),
+  two merges. Same 37 packs and CAS (38 files), so the installer needs no new legacy record. Notes and the
+  EVO test list: [RELEASE-1.3.1.md](RELEASE-1.3.1.md); evidence: [STATUS.md](../STATUS.md).
+  1. **A comma after the function adds a variable** (w131/comma, 7e41c47; [MATHPRINT.md](MATHPRINT.md)
+     §0.10, rule 2f′): `diff(f|,x)` → `diff(f,x,|)`; DEL takes the empty box with its comma, ENTER drops
+     it (`draw.ARGS` `diff:22KLM*`). The editor module is at its line budget, 1,446 of 1,446.
+  2. **Implicit derivatives of order 2 or more use the equation** (w131/implicit, a3e2d41 and 2ff4ff1;
+     [STEPS.md](STEPS.md)): the new part `sdiffb` (`g_tidy`, key `replace`, in CASSTD) divides the
+     numerator by the equation with tangent's `rem` and keeps the result only if it is smaller and equal
+     to the old answer at 3 points of the curve. The steps add `Use the original equation`. `ui_new`
+     types `diff(x^3+y^3=6*x*y,x,y,2)`.
+  3. **Merge fix**: the key session of the comma lane expected the 1.3.0 answer `-(x^2+y^2)/y^3` for
+     `diff(x^2+y^2=25,x,y,2)`; with the equation it is `-25/y^3`.
+
+- **v1.2.0, the last verified delivery until 1.3.0 (moved from STATUS.md on 2026-12-10, unchanged).**
+  - **Published 2026-11-22** from tag `v1.2.0` (3f2ff33) by Forgejo run 17; both jobs passed. The
+    package is 29 compiled packs and the launcher CAS: 30 files, 232,741 B.
+  - **Checked 2026-12-07** (downloads only, no calculator): <https://cas.connerglover.com> serves
+    this package over HTTPS with the isolation headers. Its ZIP and the Forgejo Release asset
+    `microcas-v1.2.0.zip` are the same 166,633 bytes, SHA-256
+    `3e1487fa1fef8c5cf62c4749b0bd879f9822c279a7b6e1057dfb07636e46d592`. `pages` is at 6bba7b1 and
+    names source commit 3f2ff33. `origin/main` is 45acf1c, which adds only the publication record.
+  - **Host evidence** (ff85d4f, the program of the release): Windows not-slow suite 4,676 passed, 6
+    skipped; archive tests 86 passed; installer tests 29 passed; `check_pages.py` 32 files.
+  - **Native evidence** (ff85d4f): every heap gate that `build.yml` had then, probe 55/55 on cas32
+    (212,000 B) and cas64 (500,000 B), startup at 95,000 B with 27,120 B free. One
+    `ui_steps_session` run at 169,264 B failed and then passed 8 of 8 reruns (heap-layout noise).
+  - **Hardware evidence** (user, 2026-11-21 and 2026-11-22, builds shortly before the tag):
+    - bb64b1c, installed from a local server: five integrals and their steps back to back, 5/5.
+    - 36f2a5c: the same five 5/5; a 21-command mixed session without Out of memory; the messages
+      pass. Two steps screens ran out of memory: the steps of `integrate(1/(2+cos(x)),x,0,2*pi)`
+      right after `integrate(x^2,x,0,3)`, and those of `integrate(1/(x^4+1),x)`.
+    - 4b4b6ba: the first of these passes. The steps of `1/(x^4+1)` still report Out of memory.
+    - 5098c75: About shows 40,224 to 40,240 B free after a collection.
+  - **Earlier hardware acceptance**: v1.0.0 (2026-10-22) and v1.0.3 (2026-11-05), both reported by
+    the user without timings or transcripts.
+
 - **1.3.0 prepared (2026-12-07; not tagged, not published).** Package:
   37 packs and CAS, 38 files (new: CASIN2D, CASINQ, CASNUM, CASVEC, CASODE2, CASSTE, CASSTL, CASSTO). Every file name of 1.2.0 is still in the
   package, so the installer overwrites it and needs no new legacy record. Notes for users and the EVO

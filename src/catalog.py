@@ -9,7 +9,7 @@ CAT = (
     ('Solve', 'solve(', 'Real solutions of an equation, inequality or system.', 'solve(x^2-5*x+6=0,x)', 'A'),
     ('Common Denominator', 'together(', 'Combine fractions and cancel common factors.', 'together(1/x+1/(x+1))', 'A'),
     ('Partial Fractions', 'partfrac(', 'Split a rational function into partial fractions.', 'partfrac(1/(x^2-1),x)', 'A'),
-    ('Derivative', 'diff(', 'Differentiate once, n times, or by x and then y.', 'diff(x^3,x,2)', 'C'),
+    ('Derivative', 'diff(', 'Comma after f adds a variable: diff(f,x,y) is a mixed partial; diff(eq,x,y) is dy/dx.', 'diff(x^3,x,2)', 'C'),
     ('Integral', 'integrate(', 'Antiderivative, or the integral from a to b.', 'integrate(x*sin(x),x)', 'C'),
     ('Limit', 'limit(', 'The limit at a point; + or - takes one side.', 'limit(sin(x)/x,x,0)', 'C'),
     ('Taylor Polynomial', 'taylor(', 'Polynomial at a point; order 5 if empty.', 'taylor(sin(x),x=0,7)', 'CS'),
