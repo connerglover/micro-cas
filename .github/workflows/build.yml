@@ -17,10 +17,15 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Test and package calculator app
+  test:
+    # The whole suite twice, on the source and on the bundled modules: two machines at once, one
+    # pytest worker per core on each.
+    name: Test the ${{ matrix.suite }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    strategy:
+      matrix:
+        suite: [source, bundle]
     steps:
       # Full commit pins verified against the official actions/* Git refs API.
       - name: Check out source
@@ -35,20 +40,46 @@ jobs:
           cache: pip
           cache-dependency-path: requirements-dev.txt
 
+      - name: Install the test tools
+        run: python -m pip install -r requirements-dev.txt
+
       - name: Lint and run the source acceptance tests
+        if: matrix.suite == 'source'
         run: |
-          python -m pip install -r requirements-dev.txt
           python tests/support/lint.py src
           python tests/support/framelint.py
-          python -m pytest -q -m 'not slow' --strict-depth
+          python -m pytest -q -n auto -m 'not slow' --strict-depth
 
       - name: Build the release and run the bundled acceptance tests
+        if: matrix.suite == 'bundle'
+        run: |
+          python build/release.py
+          python -m pytest -q -n auto -m 'not slow' --strict-depth --bundled
+
+  build:
+    name: Package calculator app
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.14'
+          cache: pip
+          cache-dependency-path: requirements-dev.txt
+
+      - name: Build the release
         # transfer.py: TI Connect Evo's per-program limit for the launcher and the developer
         # probe dist/dev/CVTEST.py (CI only, never shipped); the packs ship compiled.
         run: |
+          python -m pip install -r requirements-dev.txt
           python build/release.py
           python build/transfer.py dist/CAS.py dist/dev/CVTEST.py
-          python -m pytest -q -m 'not slow' --strict-depth --bundled
 
       - name: Build the pinned EVO bytecode compiler and native runtimes
         # MicroPython 1f37194 (MPY v5.3, the EVO's). Portable exception handling for modern GCC;
@@ -138,7 +169,7 @@ jobs:
 
   publish:
     name: Release the ZIP and update pages
-    needs: build
+    needs: [test, build]
     # The only job that may write, and only for a tested v* tag.
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-24.04

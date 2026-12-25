@@ -30,10 +30,11 @@ git tag -a v1.0.2 -m "MicroCAS 1.0.2"
 git push origin v1.0.2
 ```
 
-Two jobs. **build** tests the source, builds the release, compiles the packs
+Three jobs. **test** runs the whole suite on the source and on the bundled
+modules, on two machines at once. Beside it, **build** builds the release, compiles the packs
 with the pinned EVO MicroPython (1f37194), runs them on EVO-sized heaps (one
 table of suite and heap in the workflow) and packages the ZIP and the website.
-**publish** runs only for a tag whose build passed, and is the only job with
+**publish** runs only for a tag whose tests and build passed, and is the only job with
 contents-write permission:
 
 1. attaches `dist/microcas-calculator.zip` as `microcas-<tag>.zip` to the tag's
@@ -86,8 +87,8 @@ Do not enable GitHub Pages. See [STATUS.md](STATUS.md) for what has actually bee
 
 ## Verification and maintenance
 
-- Check GitHub's **Build calculator app** run for the tag. The **build** and
-  **publish** jobs should succeed, and the Release should list `microcas-<tag>.zip`
+- Check GitHub's **Build calculator app** run for the tag. The **test**,
+  **build** and **publish** jobs should succeed, and the Release should list `microcas-<tag>.zip`
   (releases before v1.0.2 list `cas-evo-<tag>.zip`).
   `pages/deployment.json` records the source commit, tag and run URL. Then check
   the Worker build in Cloudflare.

@@ -1,5 +1,5 @@
 """The release workflow (.github/workflows/build.yml, docs/HOSTING.md): it runs only for pushed
-v* tags (and by hand) on GitHub Actions; one job builds and tests, and one, for tags only,
+v* tags (and by hand) on GitHub Actions; jobs test and build, and one, for tags only,
 attaches microcas-<tag>.zip to the tag's GitHub Release (tools/publish-release.sh) and updates
 the pages branch, which Cloudflare deploys.
 Text checks: the suite has no YAML parser."""
@@ -41,9 +41,17 @@ def test_only_the_publish_job_may_write_and_only_for_tags():
     assert WORKFLOW.count('contents: write') == 1
     assert 'permissions:\n  contents: read' in WORKFLOW
     text = block('publish')
-    assert 'contents: write' in text and 'needs: build' in text
+    assert 'contents: write' in text and 'needs: [test, build]' in text
     assert "startsWith(github.ref, 'refs/tags/v')" in text
     assert 'contents: write' not in block('build')
+
+
+def test_both_suites_run_in_full():
+    text = block('test')
+    run = "python -m pytest -q -n auto -m 'not slow' --strict-depth"
+    assert 'suite: [source, bundle]' in text
+    assert text.count(run) == 2 and run + ' --bundled' in text
+    assert "== 'source'" in text and "== 'bundle'" in text and 'continue-on-error' not in text
 
 
 def test_publish_job_creates_or_reuses_the_release_and_uploads_the_zip():
