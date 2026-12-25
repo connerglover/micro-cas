@@ -1,6 +1,6 @@
 # Delivery status
 
-Last reviewed: 2026-12-24. Use [AGENTS.md](../AGENTS.md) for operating instructions. This file is
+Last reviewed: 2026-12-25. Use [AGENTS.md](../AGENTS.md) for operating instructions. This file is
 a dated snapshot: check remote heads, build results and hosting again before you report them as
 current.
 
@@ -19,7 +19,11 @@ Three kinds of evidence, never interchangeable:
 ## Release: 1.3.1
 
 Tag v1.3.1 on `main` (2026-12-24): branch `int/131` (2026-12-10) merged with the work listed under
-"Also in 1.3.1". Check the tag's workflow run before you report it as published. Same 37 packs and CAS as 1.3.0 (38 files); the
+"Also in 1.3.1". **Published 2026-12-25** (ab92158) by
+GitHub Actions run 51735618347, the first tag run there; every job passed. The first run of the tag (at
+fc243cf, same program) hit its 45-minute limit and published nothing, so the tag was moved. The live site and
+the Release serve the same `microcas-v1.3.1.zip`, 190,371 B, SHA-256
+`2d3b3af4ad2771d6017591347f425df6fbbf96716dbea705c28ef23f6a5d612e`. Same 37 packs and CAS as 1.3.0 (38 files); the
 new part `sdiffb` is in CASSTD. Notes and the EVO test list: [RELEASE-1.3.1.md](notes/RELEASE-1.3.1.md).
 
 - **What changed:** a comma after the function of a d/dx template adds a variable (`diff(f,x,y)`:
@@ -143,10 +147,9 @@ maps pack lines to source; [PACKAGING.md](notes/PACKAGING.md) says which builds 
 
 Publication:
 
-1. **The release workflow moved to GitHub Actions on 2026-12-17** and has not yet run a `v*` tag
-   there. Forgejo (git.connerglover.com) is retired; GitHub is the only repository. Its Releases
-   v1.0.4 to v1.3.0 were copied from Forgejo with their ZIPs (same byte sizes). Tag
-   v1.3.1 is the first run there: check it. Cloudflare deploys `pages` by itself and has built every
+1. **The release workflow moved to GitHub Actions on 2026-12-17**; v1.3.1 is
+   its first release. Forgejo (git.connerglover.com) is retired; GitHub is the only repository. Its Releases
+   v1.0.4 to v1.3.0 were copied from Forgejo with their ZIPs (same byte sizes). Cloudflare deploys `pages` by itself and has built every
    push since 2026-10-11 (checked 2026-12-24); no repository secrets ([HOSTING.md](HOSTING.md)).
 2. **The repository can be read without an account** (checked 2026-12-07), while AGENTS.md and
    PRODUCT.md say that the repository is private. The user has to decide which is right.
