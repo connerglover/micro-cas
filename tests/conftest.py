@@ -14,7 +14,7 @@
 
 Markers: device_base(n), slow, oracle, bundled, strict_depth, no_depth, no_invariants,
 invariants_skip(*checks), allow_internal_error. Options: --strict-depth, --no-depth-check,
---update-golden, --bundled. Fixtures: evodepth, update_golden. See docs/notes/M0.1.md.
+--update-golden, --bundled, --shard K/N. Fixtures: evodepth, update_golden. See docs/notes/M0.1.md.
 """
 import importlib
 import importlib.abc
@@ -91,6 +91,8 @@ def pytest_addoption(parser):
                 help='rewrite the golden files (review the diff!)')
     g.addoption('--bundled', action='store_true', default=False,
                 help='run the suite against dist/device (DESIGN 19.2)')
+    g.addoption('--shard', default='1/1', metavar='K/N',
+                help='run only every Nth test, from the Kth on (CI: one machine per shard)')
 
 
 def pytest_configure(config):
@@ -243,6 +245,10 @@ def make_checker(base=None, strict=False):
 
 
 def pytest_collection_modifyitems(config, items):
+    k, n = map(int, config.getoption('--shard').split('/'))
+    if not 1 <= k <= n:
+        raise pytest.UsageError('--shard K/N needs 1 <= K <= N')
+    items[:] = items[k - 1::n]
     if config.getoption('--bundled'):
         return
     skip = pytest.mark.skip(reason='needs --bundled')

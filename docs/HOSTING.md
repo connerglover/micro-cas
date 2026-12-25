@@ -31,7 +31,7 @@ git push origin v1.0.2
 ```
 
 Three jobs. **test** runs the whole suite on the source and on the bundled
-modules, on two machines at once. Beside it, **build** builds the release, compiles the packs
+modules, each split over two machines (`--shard`). Beside it, **build** builds the release, compiles the packs
 with the pinned EVO MicroPython (1f37194), runs them on EVO-sized heaps (one
 table of suite and heap in the workflow) and packages the ZIP and the website.
 **publish** runs only for a tag whose tests and build passed, and is the only job with

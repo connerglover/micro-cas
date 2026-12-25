@@ -18,14 +18,15 @@ concurrency:
 
 jobs:
   test:
-    # The whole suite twice, on the source and on the bundled modules: two machines at once, one
-    # pytest worker per core on each.
-    name: Test the ${{ matrix.suite }}
+    # The whole suite twice, on the source and on the bundled modules. Each is dealt out to two
+    # machines (--shard), with one pytest worker per core.
+    name: Test the ${{ matrix.suite }} (${{ matrix.shard }})
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       matrix:
         suite: [source, bundle]
+        shard: [1/2, 2/2]
     steps:
       # Full commit pins verified against the official actions/* Git refs API.
       - name: Check out source
@@ -48,13 +49,13 @@ jobs:
         run: |
           python tests/support/lint.py src
           python tests/support/framelint.py
-          python -m pytest -q -n auto -m 'not slow' --strict-depth
+          python -m pytest -q -n auto --shard ${{ matrix.shard }} -m 'not slow' --strict-depth
 
       - name: Build the release and run the bundled acceptance tests
         if: matrix.suite == 'bundle'
         run: |
           python build/release.py
-          python -m pytest -q -n auto -m 'not slow' --strict-depth --bundled
+          python -m pytest -q -n auto --shard ${{ matrix.shard }} -m 'not slow' --strict-depth --bundled
 
   build:
     name: Package calculator app

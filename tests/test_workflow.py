@@ -48,8 +48,8 @@ def test_only_the_publish_job_may_write_and_only_for_tags():
 
 def test_both_suites_run_in_full():
     text = block('test')
-    run = "python -m pytest -q -n auto -m 'not slow' --strict-depth"
-    assert 'suite: [source, bundle]' in text
+    run = "python -m pytest -q -n auto --shard ${{ matrix.shard }} -m 'not slow' --strict-depth"
+    assert 'suite: [source, bundle]' in text and 'shard: [1/2, 2/2]' in text
     assert text.count(run) == 2 and run + ' --bundled' in text
     assert "== 'source'" in text and "== 'bundle'" in text and 'continue-on-error' not in text
 
