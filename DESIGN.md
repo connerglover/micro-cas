@@ -1,272 +1,322 @@
 ---
-name: MicroCAS installer
-description: A clear file workspace for installing MicroCAS on a TI-84 EVO.
+name: MicroCAS website
+description: Exact answers proved with coloured shapes, after Byrne's Euclid of 1847.
 colors:
-  ground: "#edf0f4"
-  paper: "#fff"
-  ink: "#202a3b"
-  muted: "#586579"
-  line: "#d4dbe5"
-  blue: "#2144ad"
-  blue-dark: "#183383"
-  blue-pale: "#e8eefb"
-  green: "#21644d"
-  green-pale: "#e4f1e9"
-  error: "#903e29"
-  error-pale: "#fff0e9"
-  control-line: "#a4b0c2"
-  file-ready: "#e5e9f0"
-  divider: "#cbd3df"
+  red: "#d8352a"
+  yellow: "#f2b705"
+  blue: "#1f4e9c"
+  black: "#151515"
+  white: "#ffffff"
 typography:
   display:
-    fontFamily: '"Public Sans",sans-serif'
-    fontSize: "44px"
-    fontWeight: 600
-    lineHeight: 1.12
-    letterSpacing: "-0.04em"
+    fontFamily: '"Figures", "Fell Title", "Palatino Linotype", Palatino, serif'
+    fontSize: "clamp(2.75rem, 5.15vw, 4.75rem)"
+    fontWeight: 400
+    lineHeight: 1.02
   headline:
-    fontFamily: '"Public Sans",sans-serif'
-    fontSize: "23px"
-    fontWeight: 550
-    lineHeight: 1.55
-    letterSpacing: "-0.035em"
+    fontFamily: '"Figures", "Fell Title", "Palatino Linotype", Palatino, serif'
+    fontSize: "clamp(2.1rem, 3.6vw, 3.25rem)"
+    fontWeight: 400
+    lineHeight: 1.06
   title:
-    fontFamily: '"Public Sans",sans-serif'
-    fontSize: "18px"
-    fontWeight: 600
-    lineHeight: 1.55
-    letterSpacing: "-0.025em"
+    fontFamily: '"Figures", "Fell Title", "Palatino Linotype", Palatino, serif'
+    fontSize: "1.75rem"
+    fontWeight: 400
+    lineHeight: 1.2
+  answer:
+    fontFamily: '"Figures", "Fell Title", "Palatino Linotype", Palatino, serif'
+    fontSize: "clamp(3rem, 4.6vw, 4.25rem)"
+    fontWeight: 400
+    lineHeight: 1.1
   body:
-    fontFamily: '"Public Sans",sans-serif'
-    fontSize: "15px"
+    fontFamily: '"Figures", "Fell", "Palatino Linotype", Palatino, serif'
+    fontSize: "1.375rem"
     fontWeight: 400
-    lineHeight: 1.55
-  supporting:
-    fontFamily: '"Public Sans",sans-serif'
-    fontSize: "13px"
-    fontWeight: 400
-    lineHeight: 1.6
-  label:
-    fontFamily: '"Public Sans",sans-serif'
-    fontSize: "12px"
-    fontWeight: 400
-    lineHeight: 1.55
+    lineHeight: 1.45
+    fontFeature: "lining-nums"
   button:
-    fontFamily: '"Public Sans",sans-serif'
-    fontSize: "14px"
-    fontWeight: 600
-    lineHeight: 1.55
-  filename:
-    fontFamily: "ui-monospace,SFMono-Regular,Consolas,monospace"
-    fontSize: "12px"
+    fontFamily: '"Figures", "Fell", "Palatino Linotype", Palatino, serif'
+    fontSize: "1.6875rem"
     fontWeight: 400
-    lineHeight: 1.55
+    lineHeight: 1.4
+  button-plain:
+    fontFamily: '"Figures", "Fell", "Palatino Linotype", Palatino, serif'
+    fontSize: "1.25rem"
+    fontWeight: 400
+    lineHeight: 1.4
+  typed:
+    fontFamily: '"Caret", "Public Sans", system-ui, sans-serif'
+    fontSize: "0.92em"
+    fontWeight: 500
+    lineHeight: 1.4
+  field:
+    fontFamily: '"Caret", "Public Sans", system-ui, sans-serif'
+    fontSize: "1rem"
+    fontWeight: 400
+    lineHeight: 1.4
 rounded:
-  file-cell: "1px"
-  field: "4px"
-  control: "6px"
-  package: "12px"
-  circle: "50%"
+  none: "0"
+  dot: "50%"
 spacing:
-  small-gap: "12px"
-  mobile-inset: "20px"
-  package-inset: "26px"
-  compact-gutter: "28px"
-  stack-gap: "30px"
-  compact-column-gap: "36px"
-  desktop-gutter: "40px"
-  column-gap: "68px"
+  edge: "clamp(20px, 5.55vw, 80px)"
+  gap: "clamp(80px, 11vw, 160px)"
+  column-gap: "clamp(40px, 7vw, 100px)"
+  map-gap: "3px"
 components:
   button-primary:
     backgroundColor: "{colors.blue}"
-    textColor: "{colors.paper}"
+    textColor: "{colors.white}"
     typography: "{typography.button}"
-    rounded: "{rounded.control}"
-    padding: "13px 19px"
+    rounded: "{rounded.none}"
+    padding: "20px 34px"
   button-primary-hover:
-    backgroundColor: "{colors.blue-dark}"
-  button-secondary:
+    backgroundColor: "{colors.black}"
+    textColor: "{colors.white}"
+  button-primary-active:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.white}"
+  button-primary-disabled:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.black}"
+  button-plain:
     backgroundColor: "transparent"
-    textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.control}"
-    padding: "8px 12px"
-  button-text:
-    backgroundColor: "transparent"
-    textColor: "{colors.muted}"
-    typography: "{typography.label}"
-    padding: "9px 0"
-  input-search:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    typography: "{typography.label}"
-    rounded: "{rounded.field}"
-    padding: "8px 10px"
+    textColor: "{colors.black}"
+    typography: "{typography.button-plain}"
+    rounded: "{rounded.none}"
+    padding: "12px 20px"
+  button-plain-hover:
+    backgroundColor: "{colors.black}"
+    textColor: "{colors.white}"
   navigation:
-    textColor: "{colors.muted}"
-  chip-destination:
-    backgroundColor: "{colors.blue-pale}"
-    textColor: "{colors.blue}"
-    rounded: "{rounded.field}"
-    padding: "4px 9px"
-  card-package:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.package}"
+    textColor: "{colors.black}"
+    typography: "{typography.body}"
+    padding: "12px 0"
+  engraved-initial:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.white}"
+    padding: "0 18px"
+  typed-line:
+    typography: "{typography.typed}"
+    rounded: "{rounded.none}"
+    padding: "6px 12px"
+  input-search:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.black}"
+    typography: "{typography.field}"
+    rounded: "{rounded.none}"
+    padding: "10px 14px"
+  notice:
+    backgroundColor: "{colors.white}"
+    textColor: "{colors.black}"
+    rounded: "{rounded.none}"
+    padding: "14px 20px"
   stage-current:
+    backgroundColor: "{colors.red}"
+    textColor: "{colors.white}"
+    size: "50px"
+  stage-done:
+    backgroundColor: "{colors.black}"
+    textColor: "{colors.white}"
+    size: "50px"
+  file-cell:
+    backgroundColor: "{colors.white}"
+  file-cell-sending:
+    backgroundColor: "{colors.black}"
+  file-cell-archive:
     backgroundColor: "{colors.blue}"
-    textColor: "{colors.paper}"
-    rounded: "{rounded.circle}"
-    height: "29px"
-    width: "29px"
-  transfer-map:
-    textColor: "{colors.ink}"
-    padding: "23px 26px 19px"
-  manifest:
-    backgroundColor: "{colors.paper}"
-    textColor: "{colors.ink}"
-    typography: "{typography.label}"
+  file-cell-ram:
+    backgroundColor: "{colors.red}"
 ---
 
-# Design System: MicroCAS installer
+# Design System: MicroCAS website
 
 ## Overview
 
-**Creative North Star: "The File Workspace"**
+**Creative North Star: "The Coloured Euclid"**
 
-The File Workspace gives the installer the clarity of a desktop file manager: a white working surface on cool silver, direct Public Sans labels, restrained ink-blue selection, and literal representations of package files. Its character is calm, compact and inspectable. Filename and diagnostic text use monospace; the surrounding interface uses proportional type.
+The site is a page from Oliver Byrne's Euclid of 1847, put to work for a calculator. Flat red, yellow, blue and black shapes on white paper do the proving. Old-style type states each problem, and the answer stands beside its figure.
 
-State carries the visual emphasis. Solid blue identifies the next action and current work; green identifies a specific verified or completed condition. Rules and tonal changes divide information without shadows. This record describes the implemented web interface, with the durable accessibility and direct-language commitments in PRODUCT.md.
+The figures are the argument. A coloured shape can take the place of a word inside a sentence. Whole sections can be one figure: a page cut in halves, or a yellow field where each file fills a triangle. The page has no cards, gradients or shadows.
 
-This is an extracted record of website/index.html, website/styles.css and website/app.js, not an approved comp. The session used autonomous, code-led implementation; it establishes no lasting build-path preference. The surface composition and direction remain in .impeccable/surfaces/website-index-html.md. docs/DESIGN.md documents the calculator engine and is separate from this UI system.
+Every figure is drawn true, and every answer is the one the engine gives. Words are plain and short. Headings set a problem to solve, such as "To complete a square".
 
 **Key Characteristics:**
 
-- A light file workspace with crisp rules and restrained state color.
-- Public Sans interface text; monospace filenames and local diagnostics.
-- One advancing primary action beside an inspectable package.
-- Literal file progress with a filename, count and textual state.
-- Responsive stacking, visible focus and reduced-motion support.
+- White paper and four flat inks: red, yellow, blue and black.
+- Large true figures, heavy black lines and round dotted lines.
+- IM Fell type for reading; Public Sans only for what is typed, file data and the log.
+- Engraved red initials that open an exercise.
+- Square corners, solid rules and no shadows.
+- Little motion: the first figure builds itself, and the page answers the reader's hand and the file transfer.
 
 ## Colors
 
-Cool neutrals establish the work surface; ink-blue action and sage verification provide functional emphasis. The frontmatter preserves the implemented CSS values. The first twelve color tokens come from website/styles.css :root; the remaining three name repeated literal colors in that stylesheet.
+The palette is four woodblock inks printed flat on white paper.
 
 ### Primary
 
-- **Ink blue** (`blue`): main action, active stage, sending file, links, caret and focus outline.
-- **Deep ink blue** (`blue-dark`): primary-button hover.
-- **Pale ink blue** (`blue-pale`): the noninteractive compiled-package tag.
+- **Vermilion** (`red`): engraved initials, link underlines, the current stage, the RAM file, help markers and the footer field. It is also the pressed button.
+
+### Secondary
+
+- **Prussian Blue** (`blue`): the main action, archive files, and one part of a figure. It is also the browser accent for native controls.
+
+### Tertiary
+
+- **Chrome Yellow** (`yellow`): the install field, figure parts, link hover and selected text.
 
 ### Neutral
 
-- **Cool silver** (`ground`): page background and scrollbar track.
-- **White paper** (`paper`): package surface, fields, table header and diagnostic area; also text on the primary action.
-- **Dark ink** (`ink`): headings, body text and secondary actions.
-- **Slate text** (`muted`): supporting copy, labels and inactive connection text.
-- **Workspace rule** (`line`): package borders and internal separators.
-- **Control rule** (`control-line`): input and secondary-button strokes; scrollbar thumb.
-- **Pending silver** (`file-ready`): unsent file cells and the progress track.
-- **Section rule** (`divider`): help, diagnostics and footer boundaries.
+- **Block Black** (`black`): text, rules, figure lines, focus outlines, hover fills and finished stages.
+- **Paper White** (`white`): the page, text on red, blue and black, fields, notices and files not yet sent.
 
-### Semantic states
+### Named Rules
 
-- **Verification green** (`green`) and **pale sage** (`green-pale`): integrity confirmation, completed stage, verified files and post-install guidance. A package-integrity confirmation does not imply a successful device transfer.
-- **Attention rust** (`error`) and **pale rust** (`error-pale`): textual notices requiring attention. File failures also have a literal rust cell state, retained in the component snippet.
+**The Four Inks Rule.** Use red, yellow, blue and black on white, always at full strength. Do not add tints, gradients or a fifth ink.
 
-**The State Evidence Rule.** Color accompanies a named state and a count or message; it never supplies the only indication of progress or completion.
+**The Ink Names a Part Rule.** In one exercise, a colour stands for the same part in the figure, in the sentence and in the steps. If the red piece is red in the figure, it is red in the words.
 
-Selection colors, disabled controls and intermediate file-state colors are local component treatments in the sidecar, not a second brand palette. The sidecar's generated tonal ramps are preview metadata only; the application does not use those ramps.
+**The Reading Pairs Rule.** Set black text on white or yellow. Set white text on red, blue or black. White on yellow is 1.8:1 and cannot be read.
 
 ## Typography
 
-Public Sans is self-hosted from website/fonts/public-sans.ttf with weights 100–900 and font-display: swap. The fallback is sans-serif. The filename and diagnostic stack is ui-monospace, SFMono-Regular, Consolas, monospace. The scale is a set of role sizes, not a declared modular ratio.
+**Display Font:** IM Fell Great Primer (`Fell Title`), then Palatino Linotype, Palatino, serif.
+**Body Font:** IM Fell DW Pica (`Fell`), regular and italic, with the same fallbacks.
+**Figures Font:** Libre Caslon Text (`Figures`), for the digits 0 to 9 only.
+**Typed Font:** Public Sans, then system-ui, sans-serif.
 
-- **Display:** the frontmatter display role serves the installer heading. At widths up to 1000px its size becomes 36px; up to 700px its width is limited to 14ch. Balanced wrapping and tight tracking hold the two-line introduction together.
-- **Headline:** the help heading uses the headline role, with a 24px mobile override.
-- **Title:** the package heading uses the title role. Stage headings use 15px at weight 600; the package-description lead uses 17px at weight 600.
-- **Body:** the body role establishes the default. The introduction uses 16px/1.7, becoming 14px on mobile, with a 39ch maximum measure.
-- **Supporting:** stage copy uses this role with a 36ch measure, expanding to 40ch on mobile. Help copy uses the same 13px size with line-height 1.7 and a 42ch measure; expanded answers allow 64ch.
-- **Label:** utility copy, table content, notices about the action, and package facts retain a 12px floor. Fact values and progress headings use weight 550; the package tag uses weight 600.
-- **Filename:** filenames and diagnostics use the mono role. Numeric readouts, code and table cells use tabular numerals.
+The Fell faces are rough and warm, like letterpress. Public Sans is plain, so what you type looks different from what you read. All fonts are self-hosted, because the page allows no font request to another site.
 
-**The Filename Rule.** Reserve monospace for filenames and diagnostics; keep the operating instructions and interface hierarchy in Public Sans.
+### Hierarchy
+
+- **Display** (400, clamp(2.75rem, 5.15vw, 4.75rem), 1.02): the page heading, balanced over its lines.
+- **Headline** (400, clamp(2.1rem, 3.6vw, 3.25rem), 1.06): one problem for each section.
+- **Title** (400, 1.75rem, 1.2): install stages, list groups and the transfer status. Help questions use 1.6rem.
+- **Answer** (400, clamp(3rem, 4.6vw, 4.25rem), 1.1): the exact answer, set as mathematics with real fractions, roots and powers. It grows to clamp(5rem, 10vw, 9rem) on the page of halves.
+- **Body** (400, 1.375rem, 1.45): reading text, at most 34em wide. It is 1.1875rem at 760px and below. The hero sentence is larger (1.5625rem, 1.4).
+- **Italic body**: labels such as Type and Answer, step names, captions and short hints. Italic does the work that bold does elsewhere.
+- **Typed** (500, 0.92em, 1.4): typed lines. The search field uses 1rem, the file table 0.9375rem and the log 0.875rem, all at weight 400.
+- **Q. E. D.** (400, clamp(4.5rem, 15vw, 13rem), 0.9): the closing mark in the footer.
+
+### Named Rules
+
+**The Caslon Digits Rule.** IM Fell draws 1 like a capital I, and 0 like the letter o. Keep `Figures` first in both serif stacks, so that every digit comes from Libre Caslon. It is scaled to 92% to sit with the Fell letters. The same file, as `Caret` at 125%, draws the ^ in typed lines.
+
+**The Typed Rule.** Public Sans is only for what is typed, file names, the file table and the log. Headings, buttons, labels and help stay in Fell.
+
+**The One Weight Rule.** The serif has one weight, 400. Show importance by size, italic or colour, never by a false bold.
 
 ## Layout
 
-The header, main content and footer share a 1248px maximum border-box width and centered margins. Desktop side padding is 40px. The installer uses minmax(0,1fr) and minmax(0,1.19fr) columns with a 68px gap; help repeats that proportion. The left action sequence precedes the package in source order. These are the current installer surface's measurements, not a mandatory composition for every future page.
+Content sits in a centred column of at most 1440px, with `edge` as the side margin and `gap` between sections. The halves, the install field and the footer run the full width of the window. Fields keep their content on the same margins as the rest.
 
-| Condition | Implemented behavior |
+Most sections have two columns: a figure and its words, or a heading and its list. Columns are not always equal: the hero is 40 to 60, and the solid and the installer are 5 to 6. The side with the figure changes from section to section. The hero fills the window up to 900px, with its figure on the right.
+
+| Width | Change |
 | --- | --- |
-| At least 1400px | Main top padding grows from 30px to 48px; workspace gap becomes 86px; setup top padding becomes 25px. |
-| Up to 1000px | Side gutters become 28px; workspace and help gaps become 36px; the second column becomes 1.15fr; display becomes 36px. Package facts use two columns with the final fact spanning both. |
-| Up to 700px | A single column puts the action before the manifest; gutters become 20px; workspace gap is 30px. The main button fills its row. Help navigation is hidden while the ZIP link remains. Package facts return to three compact columns. Help gap becomes 28px; footer stacks. |
-| Reduced motion | Smooth scrolling becomes automatic and all transitions and animations are removed. |
+| Up to 1100px | Lists, installer and help become one column. Hero type and buttons get smaller. Step names sit above their text. |
+| Up to 760px | Everything becomes one column and body text gets smaller. The page of halves is cut again: the first half on top, the rest below it. |
 
-Package sections generally share 26px side insets, reduced to 20px on mobile. The file map uses 34 columns and 4px gaps, changing to 28 columns and 3px gaps at 1000px and below. Each package file has one cell. The map has an 86px minimum height, becoming 90px on mobile. The manifest scroll area is capped at 240px with sticky table headings; local diagnostics are capped at 250px.
-
-The named spacing entries in frontmatter are extracted recurring measurements, not existing CSS custom properties or a fabricated universal scale. Region-specific vertical spacing remains in website/styles.css.
+The halves stay true halves at both cuts. Do not change their ratios to fit content.
 
 ## Elevation & Depth
 
-The interface uses no box shadows. White paper against the cool silver page, one-pixel rules, and a light connection strip establish depth. The package clips its inner sections to the outer rounded boundary. Sticky table headings keep the white surface behind labels; the keyboard skip link uses a higher stacking level only when focused. No decorative lighting or raster imagery is part of the shipped surface.
+There are no drop shadows. Depth comes from flat colour next to flat colour, and from solid rules. The one `box-shadow` in the CSS is an inset line (`inset 0 0 0 2px`) that draws the border of a plain button.
 
-**The Surface Rule.** Separate working regions with tone and rules; retain the flat material language of the installed interface.
+**The Flat Print Rule.** Nothing floats above the page. To set something apart, give it a rule, a border or a full field of ink.
 
 ## Shapes
 
-The package is the broad, softly rounded container. Buttons and notices use the control radius; fields and the compiled tag use the field radius. File cells are nearly square with only the file-cell radius. Stage numbers and the connection dot are circles; the progress bar is square-ended and only 3px high. Manifest rows are separated by fine horizontal rules and have no individual card silhouette.
+Corners are square. Round forms are real circles or true curves: the points of the figure, the slices of the solid, the dots of a dotted line, and the connection dot.
 
-The primary and secondary actions have minimum heights of 52px and 40px respectively. The primary action has a 256px minimum width above mobile; this minimum is removed when it fills the mobile row. Focus is a 3px blue outline with a 4px offset on buttons, links, inputs, summaries and focusable scroll regions.
+**Lines in figures** (in the units of each figure):
+
+- Heavy line: 7, with sharp corners. It marks a side or an edge.
+- Dotted line: 7, round dots 14 apart. It marks a second curve, an axis of turning, or a part that is missing.
+- Engraved line: 2.5. It marks slices.
+- Axis: 1.5.
+
+**Rules in the page:** 5px opens a list, 2px divides rows and steps, and 1px divides the long index. Notices have a 4px border. Calculator screens have a thick black frame (clamp(8px, 1vw, 14px)).
 
 ## Components
 
-### Actions
+### Buttons
 
-The solid primary button pairs a direct label with an inline SVG arrow. Hover deepens its blue, active press uses a darker local fill, and disabled states use muted silver with a subdued arrow. Its background transition is 0.16s ease-out. Secondary controls are transparent, outlined and compact; hover adds a cool fill. Disconnect is an underlined text button. Their functional labels follow website/app.js controls(): connection, installation, retry, busy or reload-required states.
+Buttons are solid blocks of ink with square corners.
 
-### Navigation and package tag
+- **Primary:** Prussian Blue with white text (padding 20px 34px). Hover is black. Pressed is red.
+- **Disabled:** white with black text and a 2px dashed outline. It stays readable, because it also tells the state, such as "Installing…".
+- **Plain:** no fill, a 2px line, smaller type (padding 12px 20px). Hover is black with white text. Use it for Stop, Disconnect, Copy details and Install again.
+- **Focus:** a 4px black outline, 4px away from the control. It is white in the blue half and in the footer. This is the focus style for the whole site.
 
-Header navigation is a plain horizontal group of muted links. Hover turns them blue and underlines them; visible focus uses the shared outline. The compiled-package tag is a static pale-blue label, with no selected state or destination choice.
+### Links and navigation
 
-### Package and manifest
+Links keep the text colour and have a 2px red underline. Hover puts yellow behind them, or white on the yellow and red fields. The main navigation is a plain row of words at the top left with no underline; hover adds a 3px red one.
 
-The white package pane groups its heading, description, facts, transfer area, connection strip and manifest with shared edges and rules. The native details/summary manifest is closed by default. Its labeled search field filters filenames without changing the package. The table presents filename, size, required location and state; an explicit empty result appears when nothing matches. Search, summary and scroll region remain keyboard accessible.
+### Engraved initial
 
-### Stage rail
+The first letter of an exercise is white on a red block with an engraved border (`--engraving`). It is a drop cap 90px high, and 120px in the hero. It is drawn with `::first-letter`, so the word stays whole for screen readers. Use one for each exercise at most, on its opening sentence.
 
-Three numbered stages provide a real sequence: connect, install, then open CAS. Current uses solid blue; completed uses pale sage with green text. A fine vertical rule connects the numbers. The active item has aria-current="step"; the visual markers are not a separate navigation control.
+### Shape in a sentence
 
-### File map and connection strip
+A small SVG shape (0.95em high) stands in the line where Byrne would put one. Keep the word beside it when the sentence needs it. When the shape replaces the word, add hidden text with the word. Do not let the shape break away from its punctuation.
 
-The map has one cell for each transfer file the package manifest lists: for packs-v1, 38 files, the 37 compiled packs going to archive and the tiny source launcher CAS going to RAM. There is no destination toggle. Pending, sending, sent, verified and failed cells use distinct fills. A 0.18s ease-out transition applies only to background and border color; it does not simulate progress. Cells are aria-hidden because the textual status, numeric count, progress element and manifest communicate the state accessibly.
+### Typed line and answer
 
-website/app.js advances file states from installer progress events. Sent and final verified states are distinct; final completion follows the file-location check. The connection strip separately reports the connected model and available archive space when provided. Package verification, transfer completion and calculator execution remain separate truths.
+A two-column list: Type and Answer in italic, the typed line in a 2px box, and the exact answer in large type. The typed line must be real MicroCAS input, and the answer must be what the engine returns for it. The minus sign, fractions and roots are set as mathematics, with no change of value.
 
-### Notices, help and diagnostics
+### The pulled figure
 
-Attention appears in a rust-tinted alert with wrapping text. Successful installation reveals green launch guidance. Help and connection details use native disclosure controls. The local diagnostic log uses wrapping mono text in a bounded scroll region, with a copy action and explicit copy fallback text.
+This is the signature figure: a right triangle with the square on each side (Euclid I.47). Two black points can be pulled, or moved with the arrow keys, over the sides 1, 2 and 3. The squares, their areas, the typed line and the exact answer all follow. Each possible answer is in a table in `website/figure.js`. If the range grows, get the new answers from the engine first.
 
-### Recorded evidence and conditional states
+The points are sliders with a name and a value for screen readers. Each has a larger invisible area to touch, grows a little on hover, and shows a black ring on focus.
 
-.impeccable/review/finish-review.md records a ship disposition with no material fixes and reviews desktop.png, mobile.png and user-1280.png in the same folder. Those captures show the settled package-ready state, verified download integrity, zero transferred files and no calculator connection. This documenter uses that review as the visual evidence record; it does not claim a new browser or hardware run.
+### Calculator screens
 
-Loading, connecting, connected, transferring, stopped, completed, retry, lost connection, unsupported browser, integrity failure, search-empty and copy-result states are conditional implementations inspected in website/index.html and website/app.js. They are not all observed screenshot states. Physical USB transfer and calculator execution remain unverified by this record. No approved or decision comp exists, and no shipping raster asset needs provenance.
+Screens are pictures drawn by MicroCAS on a PC, in a thick black frame, three in a row. The caption says where they come from. Do not present them as photographs, and do not draw one by hand.
+
+### Stages
+
+Three numbered squares (50px) give the real order of the install. The current one is red, finished ones are black, and later ones have only a 3px line.
+
+### File triangles
+
+The map has one triangle for each file in the package manifest. Two triangles make a square, with eight squares in a row. The number of files changes with each release, so the map, the counts and the sentence beside it are all built from the manifest. An unfinished last row is correct; do not fill it out.
+
+A triangle is white before its file is sent and black while it is being sent. It then becomes blue for archive or red for RAM. A failed file has black and white stripes. The colour changes only on a real event from the installer. The map is hidden from screen readers; the status text, the count, the progress element and the file table say the same.
+
+### Notices, fields and lists
+
+A notice is a white box with a 4px black border, with words that say what to do. Success opens with "Which was to be done." The search field is white with a 2px black border. The file table scrolls in its own 340px box under a black heading row. Help questions open from a triangle that turns a quarter: red on white, black on yellow.
+
+### Motion
+
+- The first figure grows to its size once, in 1.4s, and follows a pulled point in 0.45s. Both slow down at the end.
+- A file triangle changes colour in 0.35s, a help marker turns in 0.25s, and a point grows in 0.2s, all with `cubic-bezier(.16, 1, .3, 1)`.
+- With reduced motion, the figure moves at once and all transitions are off.
+
+### Evidence
+
+Captures of this design are in `.impeccable/review/` on the machine that built it (git ignores the folder). They show the page at several widths and the installer states. They are browser captures and do not prove an install on a real calculator. The plan for the page is in `.impeccable/surfaces/website-index-html.md`. The calculator engine has its own document, `docs/DESIGN.md`.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- Do pair state color with textual status and numeric progress.
-- Do use Public Sans for the interface and monospace for filenames and diagnostics.
-- Do preserve visible keyboard focus, semantic controls and reduced-motion behavior.
-- Do keep required archive and RAM destinations visible and automatic.
-- Do treat package verification, file-location verification and calculator execution as separate conditions.
+- **Do** take every answer, step and calculator screen from the engine.
+- **Do** draw every figure true: equal areas equal, halves half, curves from their formula.
+- **Do** keep one colour for one part through the figure, the sentence and the steps.
+- **Do** keep `Figures` first in the serif stacks, and check 1 and 0 in new text.
+- **Do** build file counts and the triangle map from the package manifest.
+- **Do** state each state in words as well as in colour.
+- **Do** write plain, short English.
 
 ### Don't:
 
-- Don't turn the static package tag into a destination toggle.
-- Don't use the pending or success file colors as decorative progress.
-- Don't claim a connected or installed device from the package-ready screenshot.
-- Don't replace the flat workspace hierarchy with shadows or individually boxed file rows.
-- Don't treat this session's code-led implementation as a standing workflow preference.
+- **Don't** add tints, gradients, drop shadows or rounded corners.
+- **Don't** set white text on yellow.
+- **Don't** use a coloured shape as mere decoration; it must be a figure, a part of one, or a file.
+- **Don't** use Public Sans for headings, buttons or reading text.
+- **Don't** write the number of package files into the design or the layout.
+- **Don't** move a triangle or a counter before the installer reports it.
+- **Don't** say or suggest that a test on a real calculator was done when it was not.

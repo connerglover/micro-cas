@@ -93,6 +93,11 @@ Known limits, all deliberate:
 Release notes and the EVO test list: [RELEASE-1.4.0.md](notes/RELEASE-1.4.0.md). The package is 39 packs and
 CAS: 40 files (new: CASCRV, CASSTP).
 
+- **The website is new** (2026-12-29; [DESIGN.md](../DESIGN.md), "The Coloured Euclid"). `installer.js` and
+  `transport.js` are unchanged; `app.js` has a second connect button and new texts. Host only: the 30
+  installer tests and `check_pages.py` pass; in headless Chrome with a fake calculator the page connected, installed,
+  stopped, failed, tried again and finished, at 1440 and 390 px, without a script error. **Not tried
+  with a real EVO.**
 - **`analyze`, `area`, `volume`; steps for integrals over `abs`** (2026-12-29; T3.md, "Curves"). A function of
   the user's own called `area` or `volume` replaces the command. Native: 262,092 B, 33,440 B free after the
   95,000-byte startup, 201 free names; every gate of `build.yml` passes. **`ui_new` is close to its limit:** it

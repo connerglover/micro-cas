@@ -200,12 +200,12 @@ summary:hover { text-decoration: underline; text-decoration-thickness: 2px; text
 .manifest summary > span { margin: 0 -8px; }
 .manifest-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding-bottom: 14px; }
 input { flex: 1 1 200px; min-width: 0; border: 2px solid var(--black); border-radius: 0; background: var(--white); color: var(--black); padding: 10px 14px; font: 400 1rem/1.4 var(--typed); }
-input::placeholder { color: #555; opacity: 1; }
+input::placeholder { color: var(--black); opacity: .7; }
 .file-list-wrap { background: var(--white); border: 2px solid var(--black); max-height: 340px; overflow: auto; margin-bottom: 20px; }
 table { width: 100%; border-collapse: collapse; font: 400 .9375rem/1.4 var(--typed); font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: 7px 14px; }
 th { position: sticky; top: 0; background: var(--black); color: var(--white); font-weight: 500; }
-tbody tr + tr { border-top: 1px solid #bbb; }
+tbody tr + tr { border-top: 1px solid var(--black); }
 #no-files { padding: 14px; }
 
 .help { max-width: 1440px; margin: auto; padding: var(--gap) var(--edge); display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 7fr); gap: 32px clamp(40px, 7vw, 100px); }
