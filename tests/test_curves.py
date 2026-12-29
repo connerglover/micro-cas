@@ -70,6 +70,16 @@ def test_volume_of_one_curve_and_the_constant_in_a_bound():
     assert ('Upper bound', 'F(3)=2*sqrt(3)+3') in steps('integrate(1+1/sqrt(x),x,2,3)')[2]
 
 
+def test_a_name_of_your_own_wins():
+    C.fresh()
+    try:
+        for line, want in (('area(r)=pi*r^2', 'area(r) defined'), ('area(3)', '9*pi'), ('5=>volume', '5'), ('volume+1', '6')):
+            assert R.go(('eval', line))[1] == want
+    finally:
+        R.FUNCS.clear()
+        R.VARS.clear()
+
+
 def test_screens():
     page = TS.mark('page')
     s = KS.run(KS.entry('analyze(x^3-3x)') + [TS.mark('home'), 105, page] + [26, page] * 9 + [45])

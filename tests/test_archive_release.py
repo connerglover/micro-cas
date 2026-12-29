@@ -87,7 +87,7 @@ def test_archive_holds_only_packs_and_launchers():
     # One launcher; the developer probe CVTEST never ships (QPL Q1).
     assert [f['module'] for f in manifest['files'] if f['destination'] == 'ram'] == ['CAS']
     assert not any(f['module'] in ('CVTEST', 'CASEVO') for f in manifest['files'])
-    assert len(manifest['files']) == 38     # 37 packs (ten of them the steps packs) and CAS
+    assert len(manifest['files']) == 40     # 39 packs (eleven of them the steps packs) and CAS
 
 
 def test_squeezed_packs_read_back_and_damage_is_caught():

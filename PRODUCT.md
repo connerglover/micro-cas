@@ -20,7 +20,7 @@ docs/HOSTING.md and docs/STATUS.md for deployment status.
 ## Users
 
 TI-84 EVO owners installing MicroCAS, beginning with Conner. The current package
-has 37 compiled library packs and one Python launcher, and replaces a v1 install
+has 39 compiled library packs and one Python launcher, and replaces a v1 install
 of 236 libraries. Selecting their destinations manually is difficult, and
 sending all files to RAM produces a memory error on the user's calculator.
 
@@ -42,7 +42,7 @@ browser transfer experience. Browser permission still requires a user gesture.
 - Validate package integrity before transfer; report interruption and retry.
 - Do not remove unrelated calculator content or change calculator firmware.
 - Physical EVO transfer and execution have not been verified by this agent.
-- Repository stays private. The user authorized publishing the built installer
+- The repository is public. The user authorized publishing the built installer
   and attaching a subdomain in Cloudflare. Publish only the website output,
   including the calculator download and required corresponding-source archives.
 - Accessibility: semantic controls, visible focus, status announcements,

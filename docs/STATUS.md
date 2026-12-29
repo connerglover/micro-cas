@@ -18,8 +18,8 @@ Three kinds of evidence, never interchangeable:
 
 ## Release: 1.3.1
 
-Tag v1.3.1 on `main` (2026-12-24): branch `int/131` (2026-12-10) merged with the work listed under
-"Also in 1.3.1". **Published 2026-12-25** (ab92158) by
+Tag v1.3.1 on `main` (2026-12-24): branch `int/131` (2026-12-10) merged with the work listed
+under "Also in 1.3.1" in HISTORY.md. **Published 2026-12-25** (ab92158) by
 GitHub Actions run 51735618347, the first tag run there; every job passed. The first run of the tag (at
 fc243cf, same program) hit its 45-minute limit and published nothing, so the tag was moved. The live site and
 the Release serve the same `microcas-v1.3.1.zip`, 190,371 B, SHA-256
@@ -88,43 +88,17 @@ Known limits, all deliberate:
   or step functions, parameters, `gcd`, `min`, `max`, or lists of inequalities.
 - `|` takes only `name=value`, and refuses what it cannot prove (`Cannot substitute here`).
 
-## Also in 1.3.1
+## On main, not released: 1.4.0
 
-Measured on `main` before `int/131` was merged.
+Release notes and the EVO test list: [RELEASE-1.4.0.md](notes/RELEASE-1.4.0.md). The package is 39 packs and
+CAS: 40 files (new: CASCRV, CASSTP).
 
-- **Shared float constants, every pack tight, and half as many collections** (2026-12-23;
-  [FASTBOOT.md](notes/FASTBOOT.md), chosen from [PERF-REVIEW.md](notes/PERF-REVIEW.md)). Native, against
-  1.3.0: 13.5% less time over seven scripted sessions, 263,142 B instead of 267,178, and 32,304 B free
-  after the 95,000-byte startup instead of 30,576. Every gate of `build.yml` passes; 24 free names.
-  Host (WSL, strict depth, not slow): 6,123 passed on source and on the bundle, with 86 archive
-  tests in each. No EVO run yet.
-- **Shorter names, chosen for MicroPython's tables and collector; rule sets compiled on first use;
-  parameters a, b, c; less work per line drawn and per key** (2026-12-23; FASTBOOT.md, "Globals
-  tables"). Native, against 1.3.0 and including the entry above: 20.2% less time over the seven
-  sessions, 258,672 B, 33,088 B free after the 95,000-byte startup, 234 free names. Every gate of
-  `build.yml` passes. Host (WSL, strict depth, not slow): 6,141 passed
-  on source and on the bundle, with 86 archive tests in each. No EVO run yet.
-
-- **No periodic collection while typing** (2026-12-23; FASTBOOT.md, "Garbage between nodes"). Native,
-  against 1.3.0 and including the entries above: 26.5% less time over the seven sessions, 258,673 B,
-  33,088 B free after the 95,000-byte startup. Typing alone takes 28% less than before this entry. Every
-  gate of `build.yml` passes; 240 random sessions at four heaps gave the same answers and none failed.
-  Host (WSL, strict depth, not slow): 6,147 passed on source and on the bundle.
-  It has an effect only if the EVO has `gc.threshold`.
-- **Probes** (2026-12-23): PROBE9 is new and times the installed CAS by itself, any version from 1.2.0;
-  PROBE8 v2 has the pack sizes of this build, and works with 1.3.0. Native and desktop runs only.
-- **`solve` no longer gives roots where the typed equation is undefined, and says when it may miss some**
-  (2026-12-23; DESIGN 11.2). `x^2/x=0`, `sqrt(x)^2=-1` and `e^ln(x)=-2` have no solution; not checked: a
-  line with two `solve(`. Roots beside a pole of tan, sec, cot or csc are found; a wide numeric search
-  shows `May miss roots`. The steps name a dropped root (`Not allowed in the equation`). Native: 260,285 B,
-  the seven sessions take the same time as before, 33,088 B free after startup, every gate of `build.yml`
-  passes, and 240 random sessions gave the same answers. One of them failed once at 165,360 B and passed
-  when repeated; `ui_ode` fails in some layouts at 157,264 B. Host (WSL, strict depth, not slow): 6,138
-  passed on source and on the bundle. No EVO run yet.
-- **Deleted**: `build/codec.py`, `shim/ti_graphics.py` and their tests; nothing used them.
-
-## On main, not released
-
+- **`analyze`, `area`, `volume`; steps for integrals over `abs`** (2026-12-29; T3.md, "Curves"). A function of
+  the user's own called `area` or `volume` replaces the command. Native: 262,092 B, 33,440 B free after the
+  95,000-byte startup, 201 free names; every gate of `build.yml` passes. **`ui_new` is close to its limit:** it
+  passes in 40 of 40 random layouts at 173,360 B, but 20 more bytes in `parse.ti_rewrite` made it 18 of
+  40, and at 171,312 B it fails with ASLR off. Host (WSL, strict depth, not slow): 6,343 passed on source and on the
+  bundle. The slow tests were not repeated. No EVO run yet.
 - **`converge` and `euler`, and wrong or missing answers fixed** (2026-12-29; T3.md). Definite integrals
   with `abs`, `max` or `min` are exact (`integrate(abs(x^2-1),x,0,3)` is 22/3); limits at the edge of the
   domain work (`x*ln(x)` at 0); `solve` gives the exact root where it had a decimal one (`4^x-2^x-2=0`);

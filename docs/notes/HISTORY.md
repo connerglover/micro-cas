@@ -12,6 +12,41 @@ version, commit, command or suite name; there is no need to read all of it.
 
 ## Deliveries, newest first
 
+### Also in 1.3.1
+
+Measured on `main` before `int/131` was merged.
+
+- **Shared float constants, every pack tight, and half as many collections** (2026-12-23;
+  [FASTBOOT.md](FASTBOOT.md), chosen from [PERF-REVIEW.md](PERF-REVIEW.md)). Native, against
+  1.3.0: 13.5% less time over seven scripted sessions, 263,142 B instead of 267,178, and 32,304 B free
+  after the 95,000-byte startup instead of 30,576. Every gate of `build.yml` passes; 24 free names.
+  Host (WSL, strict depth, not slow): 6,123 passed on source and on the bundle, with 86 archive
+  tests in each. No EVO run yet.
+- **Shorter names, chosen for MicroPython's tables and collector; rule sets compiled on first use;
+  parameters a, b, c; less work per line drawn and per key** (2026-12-23; FASTBOOT.md, "Globals
+  tables"). Native, against 1.3.0 and including the entry above: 20.2% less time over the seven
+  sessions, 258,672 B, 33,088 B free after the 95,000-byte startup, 234 free names. Every gate of
+  `build.yml` passes. Host (WSL, strict depth, not slow): 6,141 passed
+  on source and on the bundle, with 86 archive tests in each. No EVO run yet.
+
+- **No periodic collection while typing** (2026-12-23; FASTBOOT.md, "Garbage between nodes"). Native,
+  against 1.3.0 and including the entries above: 26.5% less time over the seven sessions, 258,673 B,
+  33,088 B free after the 95,000-byte startup. Typing alone takes 28% less than before this entry. Every
+  gate of `build.yml` passes; 240 random sessions at four heaps gave the same answers and none failed.
+  Host (WSL, strict depth, not slow): 6,147 passed on source and on the bundle.
+  It has an effect only if the EVO has `gc.threshold`.
+- **Probes** (2026-12-23): PROBE9 is new and times the installed CAS by itself, any version from 1.2.0;
+  PROBE8 v2 has the pack sizes of this build, and works with 1.3.0. Native and desktop runs only.
+- **`solve` no longer gives roots where the typed equation is undefined, and says when it may miss some**
+  (2026-12-23; DESIGN 11.2). `x^2/x=0`, `sqrt(x)^2=-1` and `e^ln(x)=-2` have no solution; not checked: a
+  line with two `solve(`. Roots beside a pole of tan, sec, cot or csc are found; a wide numeric search
+  shows `May miss roots`. The steps name a dropped root (`Not allowed in the equation`). Native: 260,285 B,
+  the seven sessions take the same time as before, 33,088 B free after startup, every gate of `build.yml`
+  passes, and 240 random sessions gave the same answers. One of them failed once at 165,360 B and passed
+  when repeated; `ui_ode` fails in some layouts at 157,264 B. Host (WSL, strict depth, not slow): 6,138
+  passed on source and on the bundle. No EVO run yet.
+- **Deleted**: `build/codec.py`, `shim/ti_graphics.py` and their tests; nothing used them.
+
 - **1.3.1 prepared (2026-12-10; not tagged, not published).** Branch `int/131` from v1.3.0 (190e276),
   two merges. Same 37 packs and CAS (38 files), so the installer needs no new legacy record. Notes and the
   EVO test list: [RELEASE-1.3.1.md](RELEASE-1.3.1.md); evidence: [STATUS.md](../STATUS.md).

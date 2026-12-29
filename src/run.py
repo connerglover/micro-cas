@@ -313,7 +313,8 @@ def scoped(g):                                                  #@L 7
 
 def okname(v):                                                  #@L 7
     """A valid variable or function name (7.9): [a-z][a-z0-9]*, not a command, function,
-    constant or VALUE word; theta is allowed, and d (D9)."""
+    constant or VALUE word; theta is allowed, and d (D9), and area and volume: a user's own
+    area(r)=r^2 replaces the command."""
     if not v or v[0] < 'a' or v[0] > 'z':
         return False
     for ch in v:
@@ -322,7 +323,7 @@ def okname(v):                                                  #@L 7
     if v == 'theta' or v == 'd':
         return True
     return not (' ' + v + ':' in P.EV or v in P.FNAMES or v in P.VNAMES or v in CMDS or
-                v in ALIAS or v in MACROS or v == 'ans')
+                v in ALIAS or v in MACROS and v not in ('area', 'volume') or v == 'ans')
 
 
 # -- the runner ----------------------------------------------------------------------------------

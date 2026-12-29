@@ -416,7 +416,7 @@ def ti_rewrite(toks):                                           #@L 6
     deq = None                          # rule 0: the '=' of f(x)=... becomes ':='
     p = 0
     if n > 1 and w[0][0] == K_NAME and w[1][0] == K_LP and w[1][2] == w[0][3] and \
-            cm[w[0][1]][0] != C_FN and cm[w[0][1]][0] != C_KEY:
+            (not cm[w[0][1]][0] & C_FN or w[0][1] in ('area', 'volume')):     # C_KEY is 3
         j = 2
         while j < n and w[j][0] == K_NAME:
             j += 1
