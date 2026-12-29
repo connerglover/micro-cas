@@ -46,13 +46,13 @@
         <article aria-labelledby="e1">
           <svg class="plate" viewBox="0 0 420 420" role="img" aria-label="A red square with a yellow strip on two sides and a small black corner"><path class="red" d="M0 0h340v340H0z"/><path class="yellow" d="M340 0h80v340h-80zM0 340h340v80H0z"/><path class="black" d="M340 340h80v80h-80z"/></svg>
           <h2 id="e1">To find how fast a square grows</h2>
-          <p>Let the side of the square <svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="red" d="M0 0h20v20H0z"/></svg> grow a little. It gains two strips <span class="nb"><svg class="in wide" viewBox="0 0 34 20" aria-hidden="true"><path class="yellow" d="M0 0h8v20H0zM14 12h20v8H14z"/></svg>,</span> each as long as the side, and a corner <svg class="in thin" viewBox="0 0 10 20" aria-hidden="true"><path class="black" d="M1 11h8v8H1z"/></svg> too small to count. So it grows at twice its side.</p>
+          <p class="initial">Let the side of the square <svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="red" d="M0 0h20v20H0z"/></svg> grow a little. It gains two strips <span class="nb"><svg class="in wide" viewBox="0 0 34 20" aria-hidden="true"><path class="yellow" d="M0 0h8v20H0zM14 12h20v8H14z"/></svg>,</span> each as long as the side, and a corner <svg class="in thin" viewBox="0 0 10 20" aria-hidden="true"><path class="black" d="M1 11h8v8H1z"/></svg> too small to count. So it grows at twice its side.</p>
           <dl class="ask"><dt>Type</dt><dd><code>diff(x^2,x)</code></dd><dt>Answer</dt><dd class="exact">2<i>x</i></dd></dl>
         </article>
         <article aria-labelledby="e2">
           <svg class="plate" viewBox="0 0 420 420" role="img" aria-label="A red square with a blue strip on two sides; the corner between the strips is missing"><path class="red" d="M0 0h280v280H0z"/><path class="blue" d="M280 0h140v280H280zM0 280h280v140H0z"/><path class="dots" d="M284 416h132V284"/></svg>
           <h2 id="e2">To complete a square</h2>
-          <p>Cut 6<i>x</i> into two strips <svg class="in wide" viewBox="0 0 34 20" aria-hidden="true"><path class="blue" d="M0 0h10v20H0zM14 10h20v10H14z"/></svg> of 3<i>x</i>, and lay them along the square <span class="nb"><svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="red" d="M0 0h20v20H0z"/></svg>.</span> Only the corner is wanting. It is 3 by 3, so put in 9, and take 9 away again.</p>
+          <p class="initial">Cut 6<i>x</i> into two strips <svg class="in wide" viewBox="0 0 34 20" aria-hidden="true"><path class="blue" d="M0 0h10v20H0zM14 10h20v10H14z"/></svg> of 3<i>x</i>, and lay them along the square <span class="nb"><svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="red" d="M0 0h20v20H0z"/></svg>.</span> Only the corner is wanting. It is 3 by 3, so put in 9, and take 9 away again.</p>
           <dl class="ask"><dt>Type</dt><dd><code>csquare(x^2+6x,x)</code></dd><dt>Answer</dt><dd class="exact">(<i>x</i> + 3)<sup>2</sup> − 9</dd></dl>
         </article>
       </section>
@@ -60,7 +60,7 @@
       <section class="halves" aria-labelledby="e3">
         <div class="half h1">
           <h2 id="e3">To add numbers without end</h2>
-          <p>Take half of this page, then half of what is left, and half again, for ever. The pieces come as near to the whole page as you like, and never pass it.</p>
+          <p class="initial">Take half of this page, then half of what is left, and half again, for ever. The pieces come as near to the whole page as you like, and never pass it.</p>
           <dl class="ask"><dt>Type</dt><dd><code>sum(1/2^k,k,1,oo)</code></dd><dt>Answer</dt><dd class="exact">1</dd></dl>
           <span class="frac" aria-hidden="true"><span>1</span><span>2</span></span>
         </div>
@@ -82,9 +82,9 @@
         <div class="between-text">
           <h2 id="e4">To measure the space between two curves</h2>
           <dl class="ask"><dt>Type</dt><dd><code>area(x^3,x,x,-1,1)</code></dd><dt>Answer</dt><dd class="exact"><span class="frac"><span>1</span><span>2</span></span></dd></dl>
-          <p>Press ENTER once more and MicroCAS shows its working:</p>
+          <p class="initial">Press ENTER once more and MicroCAS shows its working. The curves cross three times and enclose two pieces.</p>
           <ol class="steps">
-            <li><b>Split where the sign changes</b><span>The curves cross at 0, which leaves <svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="red" d="M0 30C10 0 20 0 30 0z"/></svg><span class="vh">the red piece</span> and <span class="nb"><svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="blue" d="M30 0C20 30 10 30 0 30z"/></svg><span class="vh">the blue piece</span>.</span></span></li>
+            <li><b>Split where the sign changes</b><span>At 0. That leaves <svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="red" d="M0 30C10 0 20 0 30 0z"/></svg><span class="vh">the red piece</span> and <span class="nb"><svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="blue" d="M30 0C20 30 10 30 0 30z"/></svg><span class="vh">the blue piece</span>.</span></span></li>
             <li><b>One piece</b><span><svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="red" d="M0 30C10 0 20 0 30 0z"/></svg><span class="vh">The red piece</span> is <span class="frac"><span>1</span><span>4</span></span></span></li>
             <li><b>One piece</b><span><svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="blue" d="M30 0C20 30 10 30 0 30z"/></svg><span class="vh">The blue piece</span> is <span class="frac"><span>1</span><span>4</span></span></span></li>
             <li><b>Add the pieces</b><span>Together they are <span class="frac"><span>1</span><span>2</span></span></span></li>
@@ -99,7 +99,7 @@
       <section class="solid" aria-labelledby="e5">
         <div>
           <h2 id="e5">To turn a curve into a solid</h2>
-          <p>Spin the curve √<i>x</i> about its axis. Cut what it sweeps into round slices <span class="nb"><svg class="in thin" viewBox="0 0 10 20" aria-hidden="true"><ellipse class="red" cx="5" cy="10" rx="5" ry="10"/></svg>,</span> as thin as you please, and add them up.</p>
+          <p class="initial">Spin the curve √<i>x</i> about its axis. Cut what it sweeps into round slices <span class="nb"><svg class="in thin" viewBox="0 0 10 20" aria-hidden="true"><ellipse class="red" cx="5" cy="10" rx="5" ry="10"/></svg>,</span> as thin as you please, and add them up.</p>
           <dl class="ask"><dt>Type</dt><dd><code>volume(sqrt(x),x,0,4)</code></dd><dt>Answer</dt><dd class="exact">8<i>π</i></dd></dl>
         </div>
         <svg class="plate" viewBox="-10 -210 520 420" role="img" aria-label="A yellow bowl on its side, cut into round slices, with a red end">
@@ -125,7 +125,7 @@
           </dl></div>
           <div><h3>Differential equations</h3><dl>
             <div><dt><code>desolve(y'=2y,y)</code></dt><dd><i>y</i> = <i>C</i><sub>1</sub><i>e</i><sup>2<i>x</i></sup></dd></div>
-            <div><dt><code>desolve([dy/dx=x*y,y(0)=2])</code></dt><dd><i>y</i> = 2<i>e</i><sup><i>x</i>²/2</sup></dd></div>
+            <div><dt><code>desolve([dy/dx=x*y,y(0)=2])</code></dt><dd><i>y</i> = 2<i>e</i><sup><i>x</i><sup>2</sup>/2</sup></dd></div>
           </dl></div>
           <div><h3>Series and vectors</h3><dl>
             <div><dt><code>converge((x-2)^k/(k*3^k))</code></dt><dd>−1 ≤ <i>x</i> &lt; 5</dd></div>
@@ -145,13 +145,13 @@
         </ol>
         <div id="notice" class="notice" role="alert" hidden></div>
         <noscript><p class="notice">JavaScript is needed to connect your calculator. You can still download the ZIP.</p></noscript>
+        <div id="launch-note" class="launch-note" hidden><strong>Which was to be done.</strong><p>Open <b>Python → CAS → Run</b>.</p></div>
         <div class="actions">
           <button id="primary" class="button" disabled><span id="primary-label">Checking package…</span></button>
           <button id="stop" class="button plain" hidden>Stop after this file</button>
           <button id="disconnect" class="button plain" hidden>Disconnect</button>
         </div>
         <p id="action-note" class="action-note">Chrome or Edge on a computer. No extra software.</p>
-        <div id="launch-note" class="launch-note" hidden><strong>Which was to be done.</strong><p>Open <b>Python → CAS → Run</b>.</p></div>
       </div>
       <div class="package">
         <div id="file-map" class="file-map" aria-hidden="true"></div>

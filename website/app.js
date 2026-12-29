@@ -43,6 +43,7 @@ function controls() {
   $('disconnect').hidden = !connected || working;
   $('connection-dot').classList.toggle('connected', !!connected);
   $('launch-note').hidden = !installed;
+  $('primary').classList.toggle('plain', installed);
 }
 
 function fileState(name, state) {
@@ -111,7 +112,7 @@ function onProgress(event) {
     installed = true;
     pkg.files.forEach(file => fileState(file.name, 'verified'));
     stage(2);
-    $('current-file').textContent = 'Libraries in archive. Launchers in RAM.';
+    $('current-file').textContent = 'The library is in archive, CAS in RAM.';
     $('action-note').textContent = 'Transfer complete. You can disconnect the USB cable.';
     cleanupSummary(event);
     log('Verified every file and its storage location. Calculator execution is the next check.');

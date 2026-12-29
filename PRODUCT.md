@@ -19,12 +19,16 @@ docs/HOSTING.md and docs/STATUS.md for deployment status.
 
 ## Users
 
-TI-84 EVO owners installing MicroCAS, beginning with Conner. The current package
+Students with a TI-84 EVO who are new to MicroCAS: the website has to win them over
+first, then install. The current package
 has 39 compiled library packs and one Python launcher, and replaces a v1 install
 of 236 libraries. Selecting their destinations manually is difficult, and
 sending all files to RAM produces a memory error on the user's calculator.
 
 ## Product Purpose
+
+Show a student in seconds that their calculator can give exact answers with the
+working, using real typed lines, answers and figures. Then:
 
 Connect a calculator in the browser and install the complete, verified MicroCAS
 package with one explicit installation action and visible progress: compiled
@@ -51,7 +55,7 @@ browser transfer experience. Browser permission still requires a user gesture.
 ## Brand Commitments
 
 Name: MicroCAS (the repository keeps the name cas-evo). Clear, direct language.
-This is an installation utility; CalcPlex is a functional reference, not a request to copy its identity.
+The website persuades and installs in one page; CalcPlex is a functional reference, not a request to copy its identity.
 
 ## Evidence on Hand
 
