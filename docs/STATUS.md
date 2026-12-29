@@ -90,7 +90,10 @@ Known limits, all deliberate:
 
 ## Release: 1.4.0
 
-Tag v1.4.0 on `main` (2026-12-29).
+Tag v1.4.0 on `main`. **Published 2026-12-29** (8c56093) by GitHub Actions run 52622823853; every job
+passed. The first run of the tag (52622087474, at b2c7cd5, same program) was cancelled before it published:
+the website's menu covered the class buttons, so the tag was moved to the fix. The site and the Release have the same
+`microcas-v1.4.0.zip`, 192,784 B, SHA-256 `c38e90d96ce5bf0e6f20d3f3204e8dfd6c03b1d2ce098fde22dc324e18f0a863`.
 
 Release notes and the EVO test list: [RELEASE-1.4.0.md](notes/RELEASE-1.4.0.md). The package is 39 packs and
 CAS: 40 files (new: CASCRV, CASSTP).
