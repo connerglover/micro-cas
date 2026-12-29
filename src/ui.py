@@ -108,7 +108,7 @@ ARGPH = ('Argument|Angle|Expr. to simplify|Expr. to expand|Expr. or integer|Vari
          'Variable to delete|More variables|Base (empty: 10)|Radicand|Root index|'
          'Exponent|Expression|Numerator|Denominator|Vector, e.g. [1,2,3]|Integer|'
          'Number of items n|Number chosen k|Real number|Decimals (empty: 0)|Number, e.g. 3+4i|'
-         'Point of contact a|')
+         'Point of contact a|dy/dx = f(x,y)|Start x|Start y|Step size|Number of steps|')
 # The choice boxes: command, argument index and the values that argument takes. Its ARGPH phrase
 # numbers them; the number keys pick one and nothing else can be typed there (choices, pick).
 CHOICE = {'riemann': (5, ('left', 'right', 'mid', 'trap')), 'limit': (3, ('+', '-'))}
@@ -230,7 +230,7 @@ def arghelp(nm, j, n):                                         #@L 4
     else:
         return ''
     k = ord(c)
-    k = k + 4 if k < 58 else k + 2 if k < 65 else k - 65 if k < 91 else k - 71
+    k = k + 34 if k < 48 else k + 4 if k < 58 else k + 2 if k < 65 else k - 65 if k < 91 else k - 71
     i = 0
     for q in range(k):
         i = ARGPH.find('|', i) + 1
@@ -1213,8 +1213,8 @@ def redraw():                                                  #@L 2
                     e[1][:e[1].find('=')] + (' in [0,360)' if e[4] & 8 else ' in [0,2pi)'))
             if e[4] & 256:
                 left = 'May miss roots'
-            if not mode and e[4] & 52 in (32, 36, 48):  # F_STEPS, no numeric solve: ENTER on the
-                left = (left[:13 if e[4] & 4 else 17] + '  ' if left else '') + 'ENTER: steps'      # empty line
+        if not mode and e[4] & 52 in (32, 36, 48):      # F_STEPS, no numeric solve: ENTER on the
+            left = (left[:13 if e[4] & 4 else 17] + '  ' if left else '') + 'ENTER: steps'          # empty line
     else:                                           # the argument help (QPL Q5)
         k = argpos()
         if k != HKEY:
@@ -1614,7 +1614,7 @@ def key(k):                                                    #@L 1
                     pos = empty_slot()
             if pos >= 0:
                 CUR, STATUS = pos, 'Fill in the empty box'
-            elif not s and hist and HERO and hist[-1][2] == R.R_ANS and hist[-1][4] & 52 in (32, 36, 48):
+            elif not s and hist and HERO and hist[-1][4] & 52 in (32, 36, 48):
                 job = ('steps', len(hist) - 1)      # the focused answer's working (STEPS.md)
             elif s or hist:
                 job = ('eval', (s if s == EFAIL else tidy(s)) or

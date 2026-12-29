@@ -12,6 +12,7 @@ CELLS = 256         # the jump scan's grid (an even count: every second sample i
 MAXJUMPS = 24       # jumps per integral: 32 fit native heaps 185,680 and 189,776, 40 do not
 EDGE = 1e-9         # the scan stays this fraction of the interval inside the bounds
 CELLS2 = 16         # exclusion: the interval as a whole, then in this many cells
+RANGE = 10          # no narrow peak: e^u and 1/u vary by less than a factor e^RANGE
 SLACK = 1e-9        # exclusion: rounding margin, relative to the largest bound met
 
 
@@ -106,19 +107,21 @@ def span(order, const, x, lo, hi):                            #@L 3
     return None if r is None else (r[0], r[1], big)
 
 
-def g_clear(u, x, lo, hi):                                    #@L 2
+def g_clear(u, x, lo, hi, peak=0):                            #@L 2
     """True when u provably has no zero on the finite closed [lo, hi]. False proves nothing: the
     caller then asks the solver. A zero never passes, so an integrand this clears is continuous
     there and needs no solver pack: on a tight heap that is the difference between an answer and
-    Out of memory (docs/notes/FASTBOOT.md)."""
+    Out of memory (docs/notes/FASTBOOT.md).
+    peak 1 or 2: True when 1/u or e^u provably has no narrow peak there, so sampling is evidence."""
     order = A.postorder(u)
     const = {}
     for n in order:
         if K.free_of(n, x):
             v = R.MODS['defb'].number(n)
             const[n] = None if v is None or not -1e300 < v < 1e300 else (v, v)
-    for cells in (1, CELLS2):
+    for cells in (CELLS2,) if peak else (1, CELLS2):
         left = lo
+        least = most = None
         good = True
         for j in range(1, cells + 1):
             right = hi if j == cells else lo + (hi - lo) * j / cells
@@ -129,12 +132,17 @@ def g_clear(u, x, lo, hi):                                    #@L 2
             if r is None:
                 yield False
                 return
-            if r[0] <= SLACK * r[2] and r[1] >= -SLACK * r[2]:
+            if peak < 2 and r[0] <= SLACK * r[2] and r[1] >= -SLACK * r[2]:
                 good = False
                 break
+            u, v = r[:2]
+            if peak == 1:
+                u, v = sorted((math.log(abs(u)), math.log(abs(v))))
+            least = u if least is None else min(u, least)
+            most = v if most is None else max(v, most)
             left = right
         if good:
-            yield True
+            yield not peak or most - least <= RANGE
             return
     yield False
 
@@ -147,16 +155,18 @@ def stepat(program, v):                                       #@L 3
         return None
 
 
-def g_steps(f, x, lo, hi):                                    #@L 2
+def g_steps(f, x, lo, hi, kinks=False):                       #@L 2
     """The jumps of f's floor, ceil and sign nodes on a finite (lo, hi), as float nodes, for the
     quadrature to split at; None when f has no such node. Every node is sampled on CELLS cells
     and on half as many: different change counts mean jumps closer than the grid can separate,
-    so no split can be trusted."""
+    so no split can be trusted. kinks: the zeros where the inside of an abs changes sign instead."""
     out = None
     width = hi - lo
     for n in A.postorder(f):
-        if not K.SIGN <= K.N[n][0] <= K.CEIL or K.free_of(n, x):
+        if (K.N[n][0] != K.ABS if kinks else not K.SIGN <= K.N[n][0] <= K.CEIL) or K.free_of(n, x):
             continue
+        if kinks:
+            n = K.fn_(K.SIGN, K.N[n][1])
         try:
             program = A.nprog(n, (x,))
         except K.CasSoft:
@@ -169,6 +179,8 @@ def g_steps(f, x, lo, hi):                                    #@L 2
             u = v
             v = hi - EDGE * width if j == CELLS else lo + width * j / CELLS
             now = stepat(program, v)
+            if kinks and now == 0:      # a sample on the zero itself, or one that only touches 0
+                now = before
             if now != before:
                 fine += 1
                 w = v
@@ -215,7 +227,10 @@ def g_edges(a, b, lo, hi, points):                            #@L 2
             cuts.append((v, p))
     cuts.sort()
     edges = [a]
+    last = lo
     for v, p in cuts:
-        edges.append(p)
+        if v - last > EDGE * (hi - lo) or lo == -float('inf') or hi == float('inf'):
+            edges.append(p)
+            last = v
     edges.append(b)
     yield edges

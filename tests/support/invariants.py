@@ -354,6 +354,8 @@ def scan(K, skip=()):
         elif o == op['SYM'] and on['num']:
             if t == (o, ' or '):        # the head of x<2 or x>3 (src/ineq.py)
                 pass
+            elif len(t) == 2 and str(t[1]).startswith('Converges '):   # a verdict (src/converge.py)
+                pass
             elif len(t) != 2 or type(t[1]) is not str or not t[1] or \
                     any(ord(ch) > 126 or ord(ch) < 33 for ch in t[1]):
                 bad('num', i, 'SYM must be (SYM, ascii name)')

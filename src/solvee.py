@@ -232,3 +232,19 @@ def g_inv(k, T, x, dep, md):                                    #@L 2
             return
         out.extend(v)
     yield tuple(out)
+
+
+def g_exact(f, x, r):                                           #@L 2
+    # the decimal root r of f as the simple fraction it stands for, when that is a root: 2.0 as 2
+    for k in range(1, 13):
+        w = K.N[r][1] * k
+        n = int(w + (0.5 if w > 0 else -0.5)) if abs(w) < 1e6 else 0
+        if abs(w - n) < 1e-9:
+            w = K.num(n, 0, k)
+            try:
+                if R.MODS['norm'].normal(A.subst(f, x, w)) == K.ZERO:
+                    r = w
+            except K.CasSoft:
+                pass
+            break
+    yield r

@@ -42,6 +42,8 @@ CMDS = {
     'csquare': ('tangent', 'g_form', 1, 2, P.F_NOAUTO),
     'quo': ('tangent', 'g_ratio', 2, 3, P.F_NOAUTO),
     'rem': ('tangent', 'g_piece', 2, 3, P.F_NOAUTO),
+    'converge': ('converge', 'g_sum', 1, 2, P.F_NOAUTO),
+    'euler': ('euler', 'g_diff', 5, 5, P.F_NOAUTO),
 }
 ALIAS = {'int': 'integrate', 'd': 'diff', 'deriv': 'diff', 'lim': 'limit', 'series': 'taylor',
          'ratnormal': 'together', 'dsolve': 'desolve', 'gradient': 'grad'}
@@ -74,7 +76,7 @@ DEV = {'cat': 'catalog',
  'factc': 'factorc',
  'factd': 'factord',
  'form': 'forms',
- 'grad': 'grad',
+ 'grad': 'grad', 'converge': 'converge', 'euler': 'euler',
  'ident': 'ident',
  'ineq': 'ineq', 'range': 'ineqb',
  'int': 'integ',
@@ -129,6 +131,7 @@ DEV = {'cat': 'catalog',
  'sumb': 'sumsb',
  'sumc': 'sumsc'}
 PARTS = {'def': ('def', 'defb', 'defc', 'defd'),
+ 'grad': ('grad', 'converge', 'euler'),
  'fact': ('fact', 'factb', 'factc', 'factd', 'form'),
  'ineq': ('ineq', 'range'), 'int': ('int', 'itab'),
  'int3b': ('int3b', 'int3c'),
@@ -142,7 +145,7 @@ PARTS = {'def': ('def', 'defb', 'defc', 'defd'),
  'desolve': ('desolve', 'join', 'split'),
  'solve': ('solve', 'solveb', 'solvec', 'solved', 'solvee'),
  'sum': ('sum', 'sumb', 'sumc')}
-FAMILY = {'cat': 'menu',
+FAMILY = {'cat': 'menu', 'converge': 'grad', 'euler': 'grad',
  'defb': 'def',
  'defc': 'def',
  'defd': 'def',
@@ -514,7 +517,7 @@ def start(job):                                                 #@L 2
         s = job[1]
         if job[0] != 'eval':             # steps: the entry's input again, in the entry's mode
             FORMINDEX = s
-            if HIST[s][2] != R_ANS:      # a message has no working behind it
+            if HIST[s][2] != R_ANS and not HIST[s][4] & F_STEPS:    # a message has no working behind it
                 raise K.CasError(M_NOSTEPS)
             s = HIST[s][0]
             if 'ans()' in s:             # Ans has moved on since that entry
@@ -733,15 +736,17 @@ def last(job, code, tk, ks):                                    #@L 3
             FLAGS |= e[4] & F_SOLN
         fl = TARGET is not None and job[0] == 'eval'    # a stored result: the line would
         for t in tk:                                    # not repeat (=> x); an inequality,
-            if t[1] == 'round' or type(t[1]) is float and f not in ('solve', 'limit', 'desolve') or (
+            if t[1] == 'round' or type(t[1]) is float and f not in (
+                    'solve', 'limit', 'desolve', 'euler', 'converge') or (
                     t[1] != '=' and t[1] in P.RELOPS):
                 fl = True           # or a decimal: the walk is exact, the answer not (x^2.5)
         if (f == 'diff' or f == 'integrate' or f == 'solve' or f == 'limit' or
-                f == 'desolve' and "'" * 2 not in LINE) and not fl:
+                f == 'desolve' and "'" * 2 not in LINE or f == 'euler' or f == 'converge') and not fl:
             FLAGS |= F_STEPS
             if job[0] != 'eval':     # the last command gives way to its walk: '?' cannot
                 STEPS.append(f)      # be typed, and g_eval hands it the evaluated arguments
-                CMDS['?'] = ({'diff': 'sdiff', 'integrate': 'sint', 'desolve': f}.get(f, 'salg'), 'g_walk',
+                CMDS['?'] = ({'diff': 'sdiff', 'integrate': 'sint', 'desolve': f,
+                              'converge': 'euler', 'euler': f}.get(f, 'salg'), 'g_walk',
                              1, 7, P.F_NOAUTO)
                 code[i] = ('F', '?') + tuple(code[i][2:])
     if job[0] != 'eval' and not STEPS:

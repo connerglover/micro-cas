@@ -66,6 +66,8 @@ CAT += tuple(zip(*[iter((
     'Complete the Square;csquare(;Write a quadratic as a*(x+h)^2+k.;csquare(x^2+6*x+5,x);A;'
     'Quotient of Polynomials;quo(;Quotient of a polynomial division.;quo(x^3-1,x-2,x);A;'
     'Remainder of Polynomials;rem(;Remainder of a polynomial division.;rem(x^3-1,x-2,x);A;'
+    'Series Convergence;converge(;Tests a series, or finds the interval of a power series.;converge((-1)^k/k,k);S;'
+    "Euler's Method;euler(;y after n steps of dy/dx=f(x,y), with the table.;euler(x+y,0,1,1/2,4);D;"
     'Tangent Line;tangent(;The tangent line y=m*x+c at x=a.;tangent(x^2,x,1);C;'
     'Greatest Common Divisor;gcd(;Largest integer that divides them all.;gcd(12,18);N;'
     'Least Common Multiple;lcm(;Smallest integer they all divide.;lcm(4,6,10);N;'

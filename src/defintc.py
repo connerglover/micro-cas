@@ -5,7 +5,7 @@ import node as K
 import alg as A
 import run as R
 
-def safe_quad(f, x):                                          #@L 4
+def g_safe(f, x, lo, hi):                                     #@L 2
     for n in A.postorder(f):
         t = K.N[n]
         if t[0] == K.MUL:
@@ -16,8 +16,13 @@ def safe_quad(f, x):                                          #@L 4
                 if u is not None and K.N[u][0] == K.ABS:
                     u = K.N[u][1]      # abs folds a pole, it adds no narrow feature
                 if u is not None and not K.free_of(u, x) and A.quadratic(u, x) is None:
-                    return False       # unresolved narrow features cannot certify sampling
-    return True
+                    tame = False       # unresolved narrow features cannot certify sampling
+                    if -float('inf') < lo and hi < float('inf'):
+                        tame = yield R.MODS['defd'].g_clear(u, x, lo, hi, 2 if u == power else 1)
+                    if not tame:
+                        yield False
+                        return
+    yield True
 
 def candidates(f, x, features=True):                          #@L 4
     out = []

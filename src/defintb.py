@@ -167,3 +167,39 @@ def g_double(inner, x, a, b):                                  #@L 2
     except K.CasSoft:
         pass
     yield None
+
+
+def g_zeros(signs, x, lo, hi, kinks):                         #@L 2
+    """The exact zeros of the insides of the abs nodes; None unless they account for every sign
+    change found by the scan (the solver lists one period of a trigonometric equation)."""
+    out = ()
+    for s, u in signs:
+        out += yield R.MODS['defc'].g_points(K.fn_(K.LN, u), x, lo, hi, False)
+    for k in kinks:
+        v = number(k)
+        for p in out:
+            if abs(number(p) - v) <= 1e-9 * (hi - lo):
+                break
+        else:
+            out = None
+            break
+    yield out
+
+
+def g_variants(F, signs):                                     #@L 2
+    """F with every choice of the signs."""
+    out = [F]
+    for s, u in signs:
+        for G in out[:]:
+            out.append(A.subst(G, s, K.MONE))
+        for j in range(len(out) // 2):
+            out[j] = A.subst(out[j], s, K.ONE)
+    yield out
+
+
+def g_branch(F, signs, x, a, b):                              #@L 2
+    """F with the signs that hold between a and b."""
+    v = (number(a) + number(b)) * 0.5
+    for s, u in signs:
+        F = A.subst(F, s, K.ONE if A.nrun(A.nprog(u, (x,)), (v,)) > 0 else K.MONE)
+    yield F

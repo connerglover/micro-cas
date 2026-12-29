@@ -70,6 +70,7 @@ def g_fin(fs, ds, xs, ss):                                      #@L 2
     for m in A.postorder(fs):
         if K.N[m][0] <= K.FLT and K.N[m][2]:
             real = 0
+    nice = len(xs) == 1 and not K.V[fs[0]] & ~K.V[xs[0]]
     out = []
     for s in ss:
         z = []
@@ -77,6 +78,8 @@ def g_fin(fs, ds, xs, ss):                                      #@L 2
             f = rform(w)
             z.append(P.approx(w) if f == 1 else (w if f else NO.normal(w)))
         z = tuple(z)
+        if nice and K.N[z[0]][0] == K.FLT and not K.N[z[0]][2]:
+            z = (yield R.MODS['solvee'].g_exact(fs[0], xs[0], z[0])),
         ok = yield R.scoped(g_ok(fs, ds, xs, z))    # 0 or 1: a region drops its nodes
         if ok and real:
             ok = R.MODS['solvee'].realat(fs, xs, z)

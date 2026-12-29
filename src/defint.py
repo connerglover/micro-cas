@@ -72,15 +72,23 @@ def g_defint(args, primitive):                                 #@L 2
             return
     points = ()
     steps = None
+    kinks = ()                          # where the inside of an abs changes sign
+    signs = primitive[2] if primitive is not None and len(primitive) > 2 else ()
     if numeric:
         points = yield R.MODS['defc'].g_points(f, x, lo, hi)
         if -float('inf') < lo and hi < float('inf'):
             steps = yield R.MODS['defd'].g_steps(f, x, lo, hi)
+            kinks = (yield R.MODS['defd'].g_steps(f, x, lo, hi, True)) or ()
     exact = None
-    if primitive is not None and (add is not None or primitive[1] == K.ZERO):
+    zeros = ()
+    if signs and primitive[1] == K.ZERO:
+        zeros = yield R.MODS['defb'].g_zeros(signs, x, lo, hi, kinks)
+    if zeros is not None and primitive is not None and (add is not None or primitive[1] == K.ZERO):
         F = primitive[0]
         if numeric:
-            jumps = yield R.MODS['defc'].g_points(F, x, lo, hi)
+            jumps = zeros
+            for G in (yield R.MODS['defb'].g_variants(F, signs)):
+                jumps += yield R.MODS['defc'].g_points(G, x, lo, hi)
             allpoints = []
             ordered = []
             for p in points + jumps:
@@ -98,6 +106,8 @@ def g_defint(args, primitive):                                 #@L 2
         total = [add or K.ZERO]
         good = True
         for j in range(len(edges) - 1):
+            if signs:
+                F = yield R.MODS['defb'].g_branch(primitive[0], signs, x, edges[j], edges[j + 1])
             left = yield g_endpoint(F, x, edges[j], 1)
             right = yield g_endpoint(F, x, edges[j + 1], -1)
             for value, endpoint in ((left, edges[j]), (right, edges[j + 1])):
@@ -129,11 +139,14 @@ def g_defint(args, primitive):                                 #@L 2
                 if divergent is not None:
                     yield divergent
                     return
-        edges = yield R.MODS['defd'].g_edges(a, b, lo, hi, points + (steps or ()))
+        edges = yield R.MODS['defd'].g_edges(a, b, lo, hi, points + (steps or ()) + kinks)
         values = []
         step = steps is not None
-        floor = 64 if step else 32      # a linear piece between jumps converges at level 3
-        for j in range(len(edges) - 1) if step or R.MODS['defc'].safe_quad(f, x) else ():
+        floor = 128 if kinks else 64 if step else 32    # a linear piece between jumps converges at level 3
+        good = step
+        if not good:
+            good = yield R.MODS['defc'].g_safe(f, x, lo, hi)
+        for j in range(len(edges) - 1) if good else ():
             value = yield R.MODS['defb'].g_quad(f, x, edges[j], edges[j + 1], max(floor, MAXEVAL // (len(edges) - 1)), step)
             if value is None:
                 values = []

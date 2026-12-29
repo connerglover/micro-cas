@@ -1,6 +1,6 @@
 # Delivery status
 
-Last reviewed: 2026-12-25. Use [AGENTS.md](../AGENTS.md) for operating instructions. This file is
+Last reviewed: 2026-12-29. Use [AGENTS.md](../AGENTS.md) for operating instructions. This file is
 a dated snapshot: check remote heads, build results and hosting again before you report them as
 current.
 
@@ -125,6 +125,14 @@ Measured on `main` before `int/131` was merged.
 
 ## On main, not released
 
+- **`converge` and `euler`, and wrong or missing answers fixed** (2026-12-29; T3.md). Definite integrals
+  with `abs`, `max` or `min` are exact (`integrate(abs(x^2-1),x,0,3)` is 22/3); limits at the edge of the
+  domain work (`x*ln(x)` at 0); `solve` gives the exact root where it had a decimal one (`4^x-2^x-2=0`);
+  `diff` goes to order 100. Native: 258,530 B instead of 250,411, 33,872 B free after the
+  95,000-byte startup instead of 34,016, 217 free names, about 1% more time over the seven sessions. Every
+  gate of `build.yml` passes, `ui_new` with four of the new cases; 240 random sessions at four heaps, none
+  failed. Host (WSL, strict depth, not slow): 6,311 passed on source and on the bundle; afterwards the
+  steps wrote the ratio with `f` instead of `a`, and the gates and the seven affected test files ran again. No EVO run yet.
 - **Smaller compiled packs** (2026-12-25; PACKAGING.md, "Squeezing"). Native, against 1.3.1: 250,411 B
   instead of 261,868, 34,016 B free after the 95,000-byte startup instead of 33,072, 4.2% less time over
   the seven sessions. Every gate of `build.yml` passes. 240 random

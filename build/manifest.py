@@ -34,7 +34,7 @@ MODULES = (
     ('nodeb',     'CVNODEB',   'R',   320,        8),
     ('alg',       'CVALG',     'R',   885,       20),   # + given, the substitution checks (CASAX)
     ('parse',     'CVPARSE',   'R',   1425,       39),   # + desolve, bars and putin, the substitutions (CASIN)
-    ('printer',   'CVPRINT',   'R',   905,       22),   # + series in powers of x-a (T1.7.md)
+    ('printer',   'CVPRINT',   'R',   910,       22),   # + series in powers of x-a (T1.7.md)
     ('run',       'CVRUN',     'R',   745,       28),   # + the names of other systems in start (CASIN), the loader rows of the new packs, memory-failure recovery (sweep), the steps job, the collection limit
     ('draw',      'CVDRAW',    'R',   1075,      28),   # + the MathPrint layout (MATHPRINT.md 5)
     ('ui',        'CVUI',      'R',   1448,      39),   # + the MathPrint editor and screen (MATHPRINT.md 2-7), the soft restart, the May miss roots note
@@ -54,20 +54,22 @@ MODULES = (
     ('factord',   'CVFACTD',   'L',   148,       4),
     ('solve',     'CVSOLVE',   'L',   172,       6),   # + one logarithm in an answer (solvee.onelog), the typed domain (g_dom)
     ('solveb',    'CVSOLVEB',  'L',   200,       6),   # + several logarithms or angles (integ2d.combine), Sturm's count
-    ('solved',    'CVSOLVED',  'L',   190,       5),   # + the wide numeric search (nsolve far), its window alone
-    ('solvee',    'CVSOLVEE',  'L',   184,       7),   # + onelog, nopole
+    ('solved',    'CVSOLVED',  'L',   195,       6),   # + the wide numeric search (nsolve far), its window alone
+    ('solvee',    'CVSOLVEE',  'L',   197,       7),   # + onelog, nopole, exact
     ('solvec',    'CVSOLVEC',  'L',   151,       5),
     ('ineq',      'CVINEQ',    'L',   175,       5),   # inequalities
     ('ineqb',     'CVINEQB',   'L',   127,       4),   # + the typed domain of an equation too
     ('forms',     'CVFORM',    'L',   75,        3),   # + the primality proof (isprime)
     ('diff',      'CVDIFF',    'L',   165,       6),   # + implicit differentiation (dep, g_imp)
     ('grad',      'CVGRAD',    'L',   150,       5),   # vectors: list arithmetic, dot, cross, norm, grad, div, curl
+    ('converge',  'CVCONV',    'L',   170,       7),   # convergence of a series (notes/T3.md)
+    ('euler',     'CVEULER',   'L',   199,       8),   # the growth of a term, Euler's method, the steps of both
     ('series',    'CVSER',     'L',   134,       4),
     ('seriesb',   'CVSERB',    'L',   139,       5),
-    ('limit',     'CVLIM',     'L',   140,       5),
+    ('limit',     'CVLIM',     'L',   170,       6),   # + x = a+1/t^2, the side in the domain (g_side, outside)
     ('limitb',    'CVLIMB',    'L',   150,       5),
     ('limitc',    'CVLIMC',    'L',   150,       5),
-    ('integ',     'CVINT',     'L',   170,       6),   # + the strategy preconditions (fits), 1/cos (recip)
+    ('integ',     'CVINT',     'L',   180,       6),   # + the strategy preconditions (fits), 1/cos (recip)
     ('itab',      'CVITAB',    'L',   2,         2),
     ('integ2',    'CVINT2',    'L',   150,       5),
     ('integ2b',   'CVINT2B',   'L',   134,       5),
@@ -76,10 +78,10 @@ MODULES = (
     ('integ3',    'CVINT3',    'L',   145,       5),
     ('integ3b',   'CVINT3B',   'L',   110,       5),   # + hyperbolic functions, the changes of integ3c
     ('integ3c',   'CVINT3C',   'L',   150,       6),   # changes of variable: t = root, x^n, e^(a*x), ln(x), 1/x
-    ('defint',    'CVDEF',     'L',   155,       5),   # + closed forms without a primitive (integ2d.whole)
-    ('defintb',   'CVDEFB',    'L',   150,       6),
-    ('defintc',   'CVDEFC',    'L',   130,       5),
-    ('defintd',   'CVDEFD',    'L',   190,       5),
+    ('defint',    'CVDEF',     'L',   170,       6),   # + closed forms without a primitive (integ2d.whole)
+    ('defintb',   'CVDEFB',    'L',   185,       7),   # + the signs of abs (g_zeros, g_branch)
+    ('defintc',   'CVDEFC',    'L',   140,       5),
+    ('defintd',   'CVDEFD',    'L',   199,       6),
     ('sums',      'CVSUM',     'L',   139,       5),
     ('sumsb',     'CVSUMB',    'L',   94,        3),
     ('sumsc',     'CVSUMC',    'L',   108,       4),
@@ -107,7 +109,7 @@ MODULES = (
     ('stepview',  'CVSVIEW',   'U',   120,       4),   # the steps screen
     ('menu',      'CVMENU',    'U',   170,       7),
     ('menub',     'CVMENUB',   'U',   80,        3),
-    ('catalog',   'CVCAT',     'U',   150,       10),   # + the everyday functions
+    ('catalog',   'CVCAT',     'U',   150,       11),   # + the everyday functions
     ('catalogb',  'CVCATB',    'U',   150,       4),
 )
 
@@ -138,6 +140,7 @@ PARTS = {
     'int3b': ('int3b', 'int3c'),
     'lim': ('lim', 'limb', 'limc', 'ser', 'serb'),
     'def': ('def', 'defb', 'defc', 'defd'),
+    'grad': ('grad', 'converge', 'euler'),   # the classroom series and Euler's method (notes/T3.md)
     'sum': ('sum', 'sumb', 'sumc'),
     'ode': ('ode', 'odeb', 'odec'),
     'ode2': ('ode2', 'ode2b', 'ode2c'),     # after the integration: conditions, the explicit form
@@ -208,7 +211,7 @@ PACKS = (
                'draw.mplace', 'draw.mmark', 'draw.mrender'), 'view'),
     ('CASALG', ('poly', 'polyb', 'polyc', 'rules', 'rulesb', 'ident', 'norm', 'normb', 'normc',
                 'diff'), 'family'),
-    ('CASVEC', ('grad',), 'family'),    # no DEPS: list arithmetic loads this pack alone
+    ('CASVEC', ('grad', 'converge', 'euler'), 'family'),    # no DEPS: list arithmetic loads this pack alone
     ('CASFAC', ('factor', 'factorb', 'factorc', 'factord', 'forms'), 'family'),
     ('CASSOL', ('solve', 'solveb', 'solvec', 'solved', 'solvee'), 'family'),
     ('CASINQ', ('ineq', 'ineqb'), 'family'),

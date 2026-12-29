@@ -194,6 +194,10 @@ NEW_CASES = (
     ('solve(e^(2*x)-3*e^x+2>0,x)', 'x<0 or x>ln(2)'),
     ('integrate([1,2]*x,x,0,1)', '[1/2,1]'),
     ('diff(x^3+y^3=6*x*y,x,y,2)', '16*x*y/(2*x-y^2)^3'),     # implicit, with the equation (CASSTD)
+    ('converge((x-2)^k/(k*3^k))', '-1<=x<5'),
+    ('euler(x-y,0,1,1/2,2)', '1/2', '{enter}{clear}'),      # the steps of the entry before
+    ('integrate(abs(x^2-1),x,0,3)', '22/3', '{enter}{clear}'),
+    ('limit(x*ln(x),x,0)', '0'),
     ('2+3', '5', '{f2}{clear}'),
 )
 

@@ -105,15 +105,47 @@ def g_one(f, x, a, side):                                      #@L 2
 
 
 
+def outside(f, x, a, side):                                    #@L 3
+    # f has no real value near a on this side: ln(x) left of 0
+    try:
+        program = A.nprog(f, (x,))
+        center = A.nrun(A.nprog(a, ()), ())
+        for k in (2, 3, 4):
+            value = A.nrun(program, (center + side * NUMSTEP * 10.0 ** -k,))
+            if type(value) is not complex and not A.LEFTREAL[0]:
+                return False
+        return True
+    except K.CasSoft:
+        return False
+
+
+
+def g_side(f, x, a, side):                                     #@L 2
+    # g_one; a finite point it cannot do exactly is tried once more as x = a+1/t^2, t -> oo (t^2: sqrt(x) opens),
+    # where the growth rules decide: ln(x)/x and 1/sqrt(x) at 0
+    r = yield R.scoped(g_one(f, x, a, side))
+    if (r is None or K.N[r][0] == K.FLT) and a != K.OO and not K.isninf(a) and not outside(f, x, a, side):
+        try:
+            u = A.subst(f, x, K.add_([a, K.mul_(K.num(side), [(x, K.num(-2))])]))
+        except K.CasSoft:
+            u = None
+        if u is not None:
+            u = yield R.scoped(g_one(u, x, K.OO, 1))
+            if u is not None and K.N[u][0] != K.FLT:
+                r = u
+    yield r
+
+
+
 def g_lim(f, x, a, side=0):                                    #@L 2
     if K.LST <= K.N[a][0] <= K.GE or K.N[x][0] != K.SYM or not K.free_of(a, x) or \
             side not in (-1, 0, 1):
         raise K.CasError(M_ARG)
     if side or a == K.OO or K.isninf(a):
-        r = yield R.scoped(g_one(f, x, a, side or 1))
+        r = yield g_side(f, x, a, side or 1)
     else:
-        left = yield R.scoped(g_one(f, x, a, -1))
-        right = yield R.scoped(g_one(f, x, a, 1))
+        left = yield g_side(f, x, a, -1)
+        right = yield g_side(f, x, a, 1)
         r = None
         if left is not None and right is not None:
             if left == right:
@@ -124,6 +156,9 @@ def g_lim(f, x, a, side=0):                                    #@L 2
                 r = K.flt((K.N[left][1] + K.N[right][1]) * 0.5)
             else:
                 r = K.mk((K.DNE, left, right))
+        elif left is not None or right is not None:     # as sqrt(x) at 0: the side in the domain
+            if outside(f, x, a, -1 if left is None else 1):
+                r = right if left is None else left
     if r is None:
         args = (K.CALL, K.sym('limit'), f, x, a)
         if side:

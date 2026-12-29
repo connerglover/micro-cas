@@ -185,8 +185,17 @@ def g_prim(args):                                               #@L 2
     if finite and stepped(f, x):
         yield None
         return
-    r = yield R.scoped(g_int(R.MODS['norm'].normal(f, 1), x, 0))
-    yield r
+    f = R.MODS['norm'].normal(f, 1)
+    signs = ()
+    if finite:              # abs(u) is s*u with s constant between the zeros of u
+        for n in A.postorder(f):
+            if K.N[n][0] == K.ABS and not K.free_of(n, x):
+                s = K.sym('_s%d' % len(signs))
+                u = K.N[n][1]
+                signs += ((s, u),)
+                f = A.subst(f, n, scale(s, u))
+    r = yield R.scoped(g_int(f, x, 0))
+    yield r + (signs,) if r is not None and signs else r
 
 
 def g_integrate(args, ctx):                                     #@L 2

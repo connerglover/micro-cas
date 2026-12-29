@@ -130,6 +130,10 @@ def test_roots_where_a_subexpression_is_not_real(text, want):
     assert ans(text) == want
 
 
+def test_a_touching_numeric_root_is_made_exact():
+    assert ans('solve(e^(x-1/3)-x-2/3=0,x)') == 'x=1/3'     # no sign change there
+
+
 def test_no_root_where_both_sides_are_imaginary():
     assert msg('solve(sqrt(x-5)=sqrt(3-x),x)') == 'No solution'
 
@@ -139,7 +143,6 @@ def test_no_root_where_both_sides_are_imaginary():
     ('solve(x+ln(x)=20,x)', [17.1575610462156]),
     ('solve(sqrt(x)+ln(x)=10,x)', [39.8710193565767]),
     ('solve(e^x=x+20,x)', [-19.9999999979388, 3.14163330280104]),
-    ('solve(e^(x-1/3)-x-2/3=0,x)', [1 / 3]),                 # a touching root: no sign change
 ])
 def test_numeric_roots_outside_the_old_window(text, roots):
     got = [float(p.split('=')[1]) for p in ans(text).split(',')]

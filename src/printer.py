@@ -24,6 +24,7 @@ LONGPOLY = 70               # a longer (sum)/integer prints term by term (fmt 1.
 # the registry flag P.F_SOLN, which the runner passes for an F_SOLN command.
 R_ANS = 'ans'
 R_MSG = 'msg'
+F_STEPS = 32                # run.F_STEPS
 F_PLUSC = 1                 # an antiderivative: the view draws + C
 F_PURGEHINT = 2             # a store into a working variable
 F_APPROX = 4                # the answer is numeric although the input had no float
@@ -1050,6 +1051,8 @@ def record(val, job):                                           #@L 2
             m = M_DNE % tuple(m)
     elif op == K.DIVG:
         w = N[t[1]]
+        if w[0] == K.SYM:               # converge's verdict: the only message with steps
+            return (R_MSG, w[1], None, fl & F_STEPS)
         m = M_DIVG[w[1] if w[0] == K.NUM and not w[2] and w[3] == 1 and 0 <= w[1] <= 2
                    else 0]
     if m is None and job[0] == 'eval' and gap(val):

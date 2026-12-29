@@ -149,7 +149,7 @@ def test_mixed_partials(line, want):
 
 @pytest.mark.parametrize('line', [
     'diff(x^4,x,2,3)', 'diff(x^4,x,1/2)', 'diff(x^4,2,x)', 'diff(x*y,x,2*y)', 'diff(x^4,x,-1)',
-    'diff(x*y,x,20,y)', 'diff(x^2+y^2=1,x,2,y)', 'diff(x^2+y^2=1,x,y,2,x)'])
+    'diff(x*y,x,100,y)', 'diff(x^2+y^2=1,x,2,y)', 'diff(x^2+y^2=1,x,y,2,x)'])
 def test_bad_orders(line):
     assert ev(line) == ('msg', 'Invalid argument')
 

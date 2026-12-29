@@ -41,7 +41,7 @@ ARGS = (';simplify:11C;expand:11D;factor:11EF;solve:12GH;together:11I;partfrac:1
         'surd:2201;sqrt:110;exp:112;abs:113;sign:11A;floor:11A;ceil:11A;/:2245;^:112;'
         'gcd:227*;lcm:227*;mod:2245;nCr:2289;nPr:2289;min:22<*;max:22<*;round:123=;re:11>;im:11>;'
         'conj:11>;arg:11>;'
-        'tangent:33vF?;tangent#2:22vU;csquare:113F;quo:2245F;rem:2245F;')
+        'tangent:33vF?;tangent#2:22vU;csquare:113F;quo:2245F;rem:2245F;converge:12Za;euler:55@!"#$;')
 MPREC = {'=>': 1, ':=': 1, '|': 2, '=': 3, '!=': 3, '<': 3, '<=': 3, '>': 3, '>=': 3, '+': 4, '-': 4,
          '*': 5, '/': 5, '^': 7}
 # parse.FNT: the functions the engine cuts out of a longer name (ysin( is y*sin(, kln( k*ln()

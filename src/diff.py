@@ -12,7 +12,7 @@ DT = {K.SIN: 'cos(U)', K.COS: '-sin(U)', K.TAN: 'sec(U)^2',
       K.ASIN: '1/sqrt(1-U^2)', K.ACOS: '-1/sqrt(1-U^2)', K.ATAN: '1/(1+U^2)',
       K.SINH: 'cosh(U)', K.COSH: 'sinh(U)', K.TANH: '1/cosh(U)^2',
       K.LN: '1/U', K.ABS: 'sign(U)', K.SIGN: '0', K.FLOOR: '0', K.CEIL: '0'}
-MAXORDER = 20
+MAXORDER = 100
 M_ARG = 'Invalid argument'
 
 

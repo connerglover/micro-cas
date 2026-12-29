@@ -105,7 +105,7 @@ def test_nth_derivative_and_constant():
     assert deriv('sin(y)+7') == K.ZERO
 
 
-@pytest.mark.parametrize('order', ['-1', '21', '1/2', 'i', '2*x'])
+@pytest.mark.parametrize('order', ['-1', '101', '1/2', 'i', '2*x'])
 def test_invalid_order(order):
     with pytest.raises(K.CasError):
         drive(R.MODS['diff'].g_diff((nd('x^2'), K.sym('x'), nd(order)), [0, None, 0, 0]))
