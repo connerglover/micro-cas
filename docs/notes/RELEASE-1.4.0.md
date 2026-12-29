@@ -1,6 +1,6 @@
 # MicroCAS 1.4.0
 
-**State:** prepared on `main` (2026-12-29), not tagged and not published. No run of this build on a
+**State:** released from `main` as tag v1.4.0 (2026-12-29). No run of this build on a
 TI-84 EVO is recorded. Host and native evidence: [STATUS.md](../STATUS.md).
 
 ## Release notes

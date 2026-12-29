@@ -88,7 +88,9 @@ Known limits, all deliberate:
   or step functions, parameters, `gcd`, `min`, `max`, or lists of inequalities.
 - `|` takes only `name=value`, and refuses what it cannot prove (`Cannot substitute here`).
 
-## On main, not released: 1.4.0
+## Release: 1.4.0
+
+Tag v1.4.0 on `main` (2026-12-29).
 
 Release notes and the EVO test list: [RELEASE-1.4.0.md](notes/RELEASE-1.4.0.md). The package is 39 packs and
 CAS: 40 files (new: CASCRV, CASSTP).
