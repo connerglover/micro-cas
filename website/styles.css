@@ -88,9 +88,10 @@ math { font-family: "Formulae", "Cambria Math", "STIX Two Math", math; font-size
 .button.plain { background: none; color: inherit; box-shadow: inset 0 0 0 2px; padding: 12px 20px; font-size: 1.25rem; }
 .button.plain:hover { background: var(--black); color: var(--white); }
 
-.site-header { position: absolute; inset: 0 0 auto; z-index: 2; max-width: 1440px; margin: auto; padding: 30px var(--edge) 0; }
+/* its empty part lies over the class buttons: let clicks through */
+.site-header { pointer-events: none; position: absolute; inset: 0 0 auto; z-index: 2; max-width: 1440px; margin: auto; padding: 30px var(--edge) 0; }
 .site-header nav { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 2.4vw, 36px); }
-.site-header a { padding: 12px 0; text-decoration: none; }
+.site-header a { pointer-events: auto; padding: 12px 0; text-decoration: none; }
 .site-header a:hover { background: none; text-decoration: underline; text-decoration-color: var(--red); text-decoration-thickness: 3px; }
 
 .hero { max-width: 1440px; min-height: min(900px, 100svh); margin: auto; padding: 0 0 0 var(--edge); display: grid; grid-template-columns: minmax(0, 40fr) minmax(0, 60fr); align-items: center; }
@@ -260,6 +261,8 @@ footer :focus-visible, .h1 :focus-visible { outline-color: var(--white); }
   .index-lists { columns: 1; }
   .install, .help { grid-template-columns: minmax(0, 1fr); }
 }
+/* the menu reaches over the figure here: start below it */
+@media (min-width: 761px) and (max-width: 1000px) { .figures { padding-top: 86px; } }
 @media (max-width: 760px) {
   body { font-size: 1.1875rem; }
   .site-header { padding-top: 12px; }
