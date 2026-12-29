@@ -98,6 +98,9 @@ CAS: 40 files (new: CASCRV, CASSTP).
   installer tests and `check_pages.py` pass; in headless Chrome with a fake calculator the page connected, installed,
   stopped, failed, tried again and finished, at 1440 and 390 px, without a script error. **Not tried
   with a real EVO.**
+  Later that day: every example is set as a printed formula (MathML, a Garamond-Math subset), and the examples
+  cover algebra, geometry, trigonometry, calculus, probability, series, differential equations and vectors; the first
+  figure changes with the class. Each typed line on the page was run on the host engine and agrees.
 - **`analyze`, `area`, `volume`; steps for integrals over `abs`** (2026-12-29; T3.md, "Curves"). A function of
   the user's own called `area` or `volume` replaces the command. Native: 262,092 B, 33,440 B free after the
   95,000-byte startup, 201 free names; every gate of `build.yml` passes. **`ui_new` is close to its limit:** it

@@ -181,12 +181,12 @@
       "css": ".ds-initial { display: flow-root; margin: 0; max-width: 21em; color: var(--black); font: 400 1.375rem/1.45 var(--text); } .ds-initial::first-letter { float: left; font: 400 78px/90px var(--title); color: var(--white); padding: 0 18px; margin: 5px 18px 0 0; background: var(--red) var(--engraving) 0 0 / 100% 100%; }"
     },
     {
-      "name": "Typed Line and Answer",
+      "name": "Formula and Typed Line",
       "kind": "custom",
       "refersTo": "typed-line",
       "description": "A real typed line with the engine's answer.",
-      "html": "<dl class=\"ds-ask\"><dt>Type</dt><dd><code>diff(x^2,x)</code></dd><dt>Answer</dt><dd class=\"ds-exact\">2<i>x</i></dd></dl>",
-      "css": ".ds-ask { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0; color: var(--black); font: 400 1.375rem/1.45 var(--text); } .ds-ask dt { font-style: italic; } .ds-ask dd { margin: 0; } .ds-ask code { display: inline-block; border: 2px solid; padding: 6px 12px; font: 500 .92em/1.4 var(--typed); } .ds-ask .ds-exact { font: 400 clamp(3rem, 4.6vw, 4.25rem)/1.1 var(--title); } .ds-exact i { font-family: var(--text); }"
+      "html": "<p class=\"ds-eq\"><math display=\"block\"><mfrac><mi>d</mi><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><msup><mi>x</mi><mn>2</mn></msup><mo>=</mo><mn>2</mn><mi>x</mi></math></p><p class=\"ds-ask\"><i>Type</i> <code>diff(x^2,x)</code></p>",
+      "css": ".ds-ask { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0; color: var(--black); font: 400 1.375rem/1.45 var(--text); } .ds-ask code { border: 2px solid; padding: 6px 12px; font: 500 .92em/1.4 var(--typed); } .ds-eq { margin: 0 0 16px; font-size: clamp(1.75rem, 2.9vw, 2.625rem); } .ds-eq math { width: fit-content; font-family: \"Formulae\", \"Cambria Math\", math; }"
     },
     {
       "name": "Square on Each Side",
