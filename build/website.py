@@ -25,8 +25,9 @@ def build(package, output):
         if hashlib.sha256((ROOT / 'website/vendor' / name).read_bytes()).hexdigest() != digest:
             raise ValueError('pinned runtime asset changed: ' + name)
     output.mkdir(parents=True, exist_ok=True)
-    for name in ['index.html', 'styles.css', 'app.js', 'installer.js', 'transport.js',
-                 'isolation.js', 'sw.js', 'licenses.html', '_headers'] + list(LEGACY):
+    for name in ['index.html', 'styles.css', 'app.js', 'figure.js', 'installer.js', 'transport.js',
+                 'isolation.js', 'sw.js', 'licenses.html', '_headers',
+                 'screen-answer.png', 'screen-split.png', 'screen-pieces.png'] + list(LEGACY):
         shutil.copyfile(ROOT / 'website' / name, output / name)
     # The records of earlier-release objects that the installer may remove or replace.
     legacy = {}

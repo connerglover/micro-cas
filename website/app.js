@@ -65,10 +65,12 @@ function showPackage() {
   $('manifest-count').textContent = pkg.files.length;
   $('progress').max = pkg.files.length;
   $('progress-count').textContent = `0 / ${pkg.files.length}`;
-  for (const file of pkg.files) {
+  for (const [i, file] of pkg.files.entries()) {
     const cell = document.createElement('span');
     cell.className = 'file-cell';
-    cell.title = `${file.name} · ${file.destination}`;
+    // Two triangles make a square, eight squares a row.
+    cell.style.gridArea = `${(i >> 4) + 1} / ${(i >> 1) % 8 + 1}`;
+    cell.dataset.to = file.destination;
     cells.set(file.name, cell);
     $('file-map').append(cell);
     const row = document.createElement('tr');
@@ -116,6 +118,7 @@ function onProgress(event) {
   }
   if (event.phase === 'error') {
     for (const [name, state] of states) if (state === 'sending') fileState(name, 'failed');
+    $('action-note').textContent = 'The installation is not complete. Install again to finish.';
     cleanupSummary(event);
   }
   if (event.phase === 'stopped') {
@@ -171,6 +174,9 @@ $('primary').addEventListener('click', async () => {
     controls();
   }
 });
+
+// The button at the top of the page: its link goes to the installer, and the click also connects.
+$('start').addEventListener('click', () => { if (!transport?.connected) $('primary').click(); });
 
 $('stop').addEventListener('click', () => {
   installer?.stop();

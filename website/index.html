@@ -3,73 +3,185 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#edf0f4">
-  <meta name="description" content="Install MicroCAS on your TI-84 EVO over USB. Compiled libraries in archive, a tiny launcher in RAM.">
-  <title>Install MicroCAS · TI-84 EVO</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232144ad'/%3E%3Cpath d='M23 9H11l7 7-7 7h12' fill='none' stroke='white' stroke-width='3'/%3E%3C/svg%3E">
-  <link rel="preload" href="fonts/public-sans.ttf" as="font" type="font/ttf" crossorigin>
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="MicroCAS gives exact answers on a TI-84 EVO and shows the working. Install it from this page over USB.">
+  <title>MicroCAS: exact answers on the TI-84 EVO</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23fff' d='M0 0h32v32H0z'/%3E%3Cpath fill='%23d8352a' d='M2 17h13v13H2z'/%3E%3Cpath fill='%23f2b705' d='M2 17V4l13 13z'/%3E%3Cpath fill='%231f4e9c' d='M2 4 15 17 28 4 15-9z'/%3E%3C/svg%3E">
+  <link rel="preload" href="fonts/im-fell-great-primer-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="fonts/im-fell-dw-pica-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
   <script src="isolation.js" defer></script>
   <script src="vendor/webtilp.js" defer></script>
+  <script type="module" src="figure.js"></script>
   <script type="module" src="app.js"></script>
 </head>
 <body>
-  <a class="skip" href="#main">Skip to installer</a>
+  <a class="skip" href="#install">Skip to the installer</a>
   <header class="site-header">
-    <a class="brand" href="./" aria-label="MicroCAS installer home">
-      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect width="30" height="30" rx="5" fill="currentColor"/><path d="M21 8H10l7 7-7 7h11" fill="none" stroke="white" stroke-width="2.3" stroke-linejoin="round"/></svg>
-      <span>MicroCAS</span>
-    </a>
-    <nav aria-label="Main"><a href="#help">Installation help</a><a href="microcas-calculator.zip" download>Download ZIP</a></nav>
+    <nav aria-label="Main"><a href="./" aria-current="page">MicroCAS</a><a href="#exercises">Exercises</a><a href="#install">Install</a><a href="#help">Help</a></nav>
   </header>
   <main id="main">
-    <div class="workspace">
-      <section class="setup" aria-labelledby="title">
-        <h1 id="title">Your calculator.<br>A little more capable.</h1>
-        <p class="intro">Install MicroCAS on your TI-84 EVO.<br>Compiled libraries in archive. A tiny launcher in RAM.</p>
-        <ol class="stages" aria-label="Installation stages">
-          <li id="stage-connect" class="current" aria-current="step"><span class="stage-number">1</span><div><h2>Connect your EVO</h2><p>Use a USB data cable. Close TI Connect and other calculator tabs first.</p></div></li>
-          <li id="stage-install"><span class="stage-number">2</span><div><h2>Install the complete package</h2><p>Outdated MicroCAS files are deleted first. Every new file goes to its correct location. Keep your calculator connected.</p></div></li>
-          <li id="stage-open"><span class="stage-number">3</span><div><h2>Open CAS</h2><p>On your calculator, open Python, select CAS, and run it.</p></div></li>
-        </ol>
-        <div id="notice" class="notice" role="alert" hidden></div>
-        <noscript><p class="notice">JavaScript is needed to connect your calculator. You can still download the ZIP above.</p></noscript>
-        <div class="actions">
-          <button id="primary" class="primary" disabled><span id="primary-label">Checking package…</span><svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <button id="stop" class="secondary" hidden>Stop after this file</button>
-          <button id="disconnect" class="text-button" hidden>Disconnect</button>
-        </div>
-        <p id="action-note" class="action-note">Chrome or Edge on a computer. No extra software.</p>
-        <div id="launch-note" class="launch-note" hidden><strong>Ready on your calculator.</strong><p>Open <b>Python → CAS → Run</b>.</p></div>
+    <section class="hero" aria-labelledby="title">
+      <div class="hero-text">
+        <h1 id="title">To find the exact answer to a given problem</h1>
+        <p class="initial">Type it on a TI-84 EVO, as it is printed. MicroCAS gives the answer exactly, and shows the working.</p>
+        <a class="button" id="start" href="#install">Connect your EVO</a>
+      </div>
+      <figure class="squares" id="squares">
+        <svg viewBox="-300 -600 900 900" role="group" aria-label="A right triangle with a square on each side">
+          <path id="sq-hyp" class="blue" d="M0-200 300 0 500-300 200-500z"/>
+          <path id="sq-up" class="black" d="M0-200V0H-200V-200z"/>
+          <path id="sq-base" class="red" d="M0 0H300V300H0z"/>
+          <path id="tri" class="yellow line" d="M0 0V-200L300 0z"/>
+          <g class="areas" aria-hidden="true"><text id="n-hyp" x="250" y="-250">13</text><text id="n-up" x="-100" y="-100">4</text><text id="n-base" x="150" y="150">9</text></g>
+          <g class="pull" id="pull-up" transform="translate(0 -200)" tabindex="0" role="slider" aria-orientation="vertical" aria-label="Height of the triangle" aria-valuemin="1" aria-valuemax="3" aria-valuenow="2"><circle class="reach" r="48"/><circle r="17"/></g>
+          <g class="pull" id="pull-base" transform="translate(300 0)" tabindex="0" role="slider" aria-orientation="horizontal" aria-label="Base of the triangle" aria-valuemin="1" aria-valuemax="3" aria-valuenow="3"><circle class="reach" r="48"/><circle r="17"/></g>
+        </svg>
+        <figcaption><code id="f-typed">sqrt(2^2+3^2)</code><output id="f-exact" class="exact"><span class="root"><span class="vh">√</span>13</span></output><span class="pull-hint">Pull a black point.</span></figcaption>
+      </figure>
+    </section>
+
+    <div id="exercises" class="exercises">
+      <section class="pair" aria-label="Two answers from one figure">
+        <article aria-labelledby="e1">
+          <svg class="plate" viewBox="0 0 420 420" role="img" aria-label="A red square with a yellow strip on two sides and a small black corner"><path class="red" d="M0 0h340v340H0z"/><path class="yellow" d="M340 0h80v340h-80zM0 340h340v80H0z"/><path class="black" d="M340 340h80v80h-80z"/></svg>
+          <h2 id="e1">To find how fast a square grows</h2>
+          <p>Let the side of the square <svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="red" d="M0 0h20v20H0z"/></svg> grow a little. It gains two strips <span class="nb"><svg class="in wide" viewBox="0 0 34 20" aria-hidden="true"><path class="yellow" d="M0 0h8v20H0zM14 12h20v8H14z"/></svg>,</span> each as long as the side, and a corner <svg class="in thin" viewBox="0 0 10 20" aria-hidden="true"><path class="black" d="M1 11h8v8H1z"/></svg> too small to count. So it grows at twice its side.</p>
+          <dl class="ask"><dt>Type</dt><dd><code>diff(x^2,x)</code></dd><dt>Answer</dt><dd class="exact">2<i>x</i></dd></dl>
+        </article>
+        <article aria-labelledby="e2">
+          <svg class="plate" viewBox="0 0 420 420" role="img" aria-label="A red square with a blue strip on two sides; the corner between the strips is missing"><path class="red" d="M0 0h280v280H0z"/><path class="blue" d="M280 0h140v280H280zM0 280h280v140H0z"/><path class="dots" d="M284 416h132V284"/></svg>
+          <h2 id="e2">To complete a square</h2>
+          <p>Cut 6<i>x</i> into two strips <svg class="in wide" viewBox="0 0 34 20" aria-hidden="true"><path class="blue" d="M0 0h10v20H0zM14 10h20v10H14z"/></svg> of 3<i>x</i>, and lay them along the square <span class="nb"><svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="red" d="M0 0h20v20H0z"/></svg>.</span> Only the corner is wanting. It is 3 by 3, so put in 9, and take 9 away again.</p>
+          <dl class="ask"><dt>Type</dt><dd><code>csquare(x^2+6x,x)</code></dd><dt>Answer</dt><dd class="exact">(<i>x</i> + 3)<sup>2</sup> − 9</dd></dl>
+        </article>
       </section>
 
-      <section class="package" aria-labelledby="package-title">
-        <div class="package-heading"><div class="package-name"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 7h18v14H3zM2 3h20v4H2zM9 11h6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><h2 id="package-title">MicroCAS <span id="package-version"></span></h2></div><span class="destination">Compiled for EVO</span></div>
-        <div class="package-description"><p>Exact answers. On your EVO.</p><p>Algebra, calculus, series and differential equations, with an editor and typeset results.</p></div>
-        <dl class="package-facts"><div><dt>Package</dt><dd id="file-count">Loading…</dd></div><div><dt>Transfer size</dt><dd id="source-size">Checking…</dd></div><div><dt>Launchers only</dt><dd id="ram-size">Checking…</dd></div></dl>
-        <div class="transfer">
-          <div class="transfer-heading"><span id="status-text" role="status" aria-live="polite">Verifying package integrity</span><span id="progress-count" class="numeric">—</span></div>
-          <progress id="progress" value="0" max="1" aria-label="Package files sent"></progress>
-          <div id="file-map" class="file-map" aria-hidden="true"></div>
-          <div class="map-caption"><span id="current-file">Each square is one file.</span><span id="integrity" class="integrity">Checking SHA-256</span></div>
+      <section class="halves" aria-labelledby="e3">
+        <div class="half h1">
+          <h2 id="e3">To add numbers without end</h2>
+          <p>Take half of this page, then half of what is left, and half again, for ever. The pieces come as near to the whole page as you like, and never pass it.</p>
+          <dl class="ask"><dt>Type</dt><dd><code>sum(1/2^k,k,1,oo)</code></dd><dt>Answer</dt><dd class="exact">1</dd></dl>
+          <span class="frac" aria-hidden="true"><span>1</span><span>2</span></span>
         </div>
-        <div class="device-line"><span class="connection-dot" id="connection-dot" aria-hidden="true"></span><span id="device-name">No calculator connected</span><span id="archive-free" class="numeric"></span></div>
-        <details class="manifest"><summary>View package files <span id="manifest-count"></span></summary><div class="manifest-toolbar"><label for="file-search">Find a file</label><input id="file-search" type="search" placeholder="For example, CASUI" autocomplete="off" spellcheck="false"></div><div class="file-list-wrap" tabindex="0" aria-label="Scrollable package file list"><table><thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Location</th><th scope="col">Status</th></tr></thead><tbody id="file-list"></tbody></table><p id="no-files" hidden>No matching files.</p></div></details>
-        <p class="package-footnote">Outdated MicroCAS files are deleted and the rest replaced. Other files are left alone.</p>
+        <div class="half h2" aria-hidden="true"><span class="frac"><span>1</span><span>4</span></span></div>
+        <div class="half h3" aria-hidden="true"><span class="frac"><span>1</span><span>8</span></span></div>
+        <div class="half h4" aria-hidden="true"><span class="frac"><span>1</span><span>16</span></span></div>
+        <div class="half h5" aria-hidden="true"><span class="frac"><span>1</span><span>32</span></span></div>
+        <div class="half h6" aria-hidden="true"></div>
+        <div class="half h7" aria-hidden="true"></div>
+        <div class="half h8" aria-hidden="true"></div>
+      </section>
+
+      <section class="between" aria-labelledby="e4">
+        <svg class="plate" viewBox="-320 -320 640 640" role="img" aria-label="The curve x cubed and the line x cross three times and enclose two equal pieces, one red and one blue">
+          <path class="axis" d="M-320 0H320M0-320V320"/>
+          <path class="red" d="M-300 300C-200 0-100 0 0 0z"/><path class="blue" d="M300-300C200 0 100 0 0 0z"/>
+          <path class="line" d="M-312 312 312-312"/><path class="dots" d="M-300 300C-200 0-100 0 0 0S200 0 300-300"/>
+        </svg>
+        <div class="between-text">
+          <h2 id="e4">To measure the space between two curves</h2>
+          <dl class="ask"><dt>Type</dt><dd><code>area(x^3,x,x,-1,1)</code></dd><dt>Answer</dt><dd class="exact"><span class="frac"><span>1</span><span>2</span></span></dd></dl>
+          <p>Press ENTER once more and MicroCAS shows its working:</p>
+          <ol class="steps">
+            <li><b>Split where the sign changes</b><span>The curves cross at 0, which leaves <svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="red" d="M0 30C10 0 20 0 30 0z"/></svg><span class="vh">the red piece</span> and <span class="nb"><svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="blue" d="M30 0C20 30 10 30 0 30z"/></svg><span class="vh">the blue piece</span>.</span></span></li>
+            <li><b>One piece</b><span><svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="red" d="M0 30C10 0 20 0 30 0z"/></svg><span class="vh">The red piece</span> is <span class="frac"><span>1</span><span>4</span></span></span></li>
+            <li><b>One piece</b><span><svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="blue" d="M30 0C20 30 10 30 0 30z"/></svg><span class="vh">The blue piece</span> is <span class="frac"><span>1</span><span>4</span></span></span></li>
+            <li><b>Add the pieces</b><span>Together they are <span class="frac"><span>1</span><span>2</span></span></span></li>
+          </ol>
+        </div>
+        <figure class="screens">
+          <div><img src="screen-answer.png" width="640" height="420" alt="Calculator screen: area of x cubed and x from minus 1 to 1, answer one half, with the hint ENTER: steps" loading="lazy"><img src="screen-split.png" width="640" height="420" alt="Calculator screen: step 1, split where the sign changes, with the two integrals" loading="lazy"><img src="screen-pieces.png" width="640" height="420" alt="Calculator screen: steps 2 and 3, each piece equals one quarter" loading="lazy"></div>
+          <figcaption>The same exercise on the calculator. MicroCAS drew these screens on a PC; the lettering on your EVO differs a little.</figcaption>
+        </figure>
+      </section>
+
+      <section class="solid" aria-labelledby="e5">
+        <div>
+          <h2 id="e5">To turn a curve into a solid</h2>
+          <p>Spin the curve √<i>x</i> about its axis. Cut what it sweeps into round slices <span class="nb"><svg class="in thin" viewBox="0 0 10 20" aria-hidden="true"><ellipse class="red" cx="5" cy="10" rx="5" ry="10"/></svg>,</span> as thin as you please, and add them up.</p>
+          <dl class="ask"><dt>Type</dt><dd><code>volume(sqrt(x),x,0,4)</code></dd><dt>Answer</dt><dd class="exact">8<i>π</i></dd></dl>
+        </div>
+        <svg class="plate" viewBox="-10 -210 520 420" role="img" aria-label="A yellow bowl on its side, cut into round slices, with a red end">
+          <path class="yellow" d="M440-200Q-440 0 440 200A55 200 0 0 0 440-200z"/>
+          <g class="engraved"><path d="M27.500-50A14 50 0 0 0 27.500 50M61.900-75A21 75 0 0 0 61.900 75M110-100A28 100 0 0 0 110 100M171.900-125A34 125 0 0 0 171.900 125M247.500-150A41 150 0 0 0 247.500 150M336.900-175A48 175 0 0 0 336.900 175"/></g>
+          <ellipse class="red" cx="440" cy="0" rx="55" ry="200"/><path class="line" d="M440-200Q-440 0 440 200"/><path class="dots" d="M0 0H505"/>
+        </svg>
+      </section>
+
+      <section class="index" aria-labelledby="more">
+        <h2 id="more">And whatever else is set</h2>
+        <div class="index-lists">
+          <div><h3>Algebra</h3><dl>
+            <div><dt><code>factor(x^3-8)</code></dt><dd>(<i>x</i> − 2)(<i>x</i><sup>2</sup> + 2<i>x</i> + 4)</dd></div>
+            <div><dt><code>solve(x^2-5x+6&gt;0,x)</code></dt><dd><i>x</i> &lt; 2 or <i>x</i> &gt; 3</dd></div>
+            <div><dt><code>solve([x+y=5,x-y=1],[x,y])</code></dt><dd><i>x</i> = 3, <i>y</i> = 2</dd></div>
+          </dl></div>
+          <div><h3>Calculus</h3><dl>
+            <div><dt><code>integrate(x*sin(x),x)</code></dt><dd>sin <i>x</i> − <i>x</i> cos <i>x</i> + <i>C</i></dd></div>
+            <div><dt><code>limit(sin(3x)/x,x,0)</code></dt><dd>3</dd></div>
+            <div><dt><code>diff(x^2+y^2=25,x,y)</code></dt><dd>−<i>x</i>/<i>y</i></dd></div>
+            <div><dt><code>analyze(x^3-3x)</code></dt><dd><i>f</i>(−1) = 2, <i>f</i>(1) = −2</dd></div>
+          </dl></div>
+          <div><h3>Differential equations</h3><dl>
+            <div><dt><code>desolve(y'=2y,y)</code></dt><dd><i>y</i> = <i>C</i><sub>1</sub><i>e</i><sup>2<i>x</i></sup></dd></div>
+            <div><dt><code>desolve([dy/dx=x*y,y(0)=2])</code></dt><dd><i>y</i> = 2<i>e</i><sup><i>x</i>²/2</sup></dd></div>
+          </dl></div>
+          <div><h3>Series and vectors</h3><dl>
+            <div><dt><code>converge((x-2)^k/(k*3^k))</code></dt><dd>−1 ≤ <i>x</i> &lt; 5</dd></div>
+            <div><dt><code>cross([1,2,3],[4,5,6])</code></dt><dd>[−3, 6, −3]</dd></div>
+          </dl></div>
+        </div>
       </section>
     </div>
 
-    <section class="help" id="help" aria-labelledby="help-title">
-      <div><h2 id="help-title">A smoother way in.</h2><p>The installer selects every file and its location. Only the launcher CAS needs to appear in your Python program list.</p><a href="microcas-calculator.zip" download>Prefer a manual install? Download the ZIP.</a></div>
-      <div class="questions">
-        <details><summary>Why use two storage locations?</summary><p>CAS is a small source launcher, so it goes to RAM and appears in Python. The libraries are compiled EVO modules (.8mp2), stored in archive and imported as needed. This avoids compiling the engine on the calculator. Imported code still needs working memory; archive is not extra RAM. Ordinary archived .py files are not a substitute.</p></details>
-        <details><summary>My calculator isn’t in the list.</summary><p>Turn it on and use a USB cable that supports data. Close TI Connect and other calculator tabs. In Chrome or Edge, select the TI-84 EVO serial port when prompted. This installer supports the EVO and EVO-T, not the TI-84 Plus CE.</p></details>
-        <details><summary>A transfer stopped. What now?</summary><p>Keep any files that arrived. Reconnect, then install again: the same MicroCAS filenames are replaced. If you stopped the transfer yourself, choose Install again. If the connection timed out, reload this page first. Wait for archive verification before running CAS.</p></details>
-        <details><summary>What happens to an earlier version?</summary><p>Earlier versions, including those released as cas-evo, are recognized. The new version uses far fewer files. The installer reads the calculator’s file list once, deletes every Python file named after an earlier MicroCAS file that the new version no longer uses, and replaces the rest. Rename your own programs first if one shares a MicroCAS name (CAS, or a name starting with CAS or CV). Your other programs stay untouched.</p></details>
+    <section class="install" id="install" aria-labelledby="install-title">
+      <div class="setup">
+        <h2 id="install-title">To put it on your calculator</h2>
+        <ol class="stages" aria-label="Installation stages">
+          <li id="stage-connect" class="current" aria-current="step"><h3>Connect your EVO</h3><p>Use a USB data cable. Close TI Connect and other calculator tabs first.</p></li>
+          <li id="stage-install"><h3>Install the complete package</h3><p>Outdated MicroCAS files are deleted first. Every new file goes to its correct place. Keep the cable connected.</p></li>
+          <li id="stage-open"><h3>Open CAS</h3><p>On your calculator, open Python, select CAS, and run it.</p></li>
+        </ol>
+        <div id="notice" class="notice" role="alert" hidden></div>
+        <noscript><p class="notice">JavaScript is needed to connect your calculator. You can still download the ZIP.</p></noscript>
+        <div class="actions">
+          <button id="primary" class="button" disabled><span id="primary-label">Checking package…</span></button>
+          <button id="stop" class="button plain" hidden>Stop after this file</button>
+          <button id="disconnect" class="button plain" hidden>Disconnect</button>
+        </div>
+        <p id="action-note" class="action-note">Chrome or Edge on a computer. No extra software.</p>
+        <div id="launch-note" class="launch-note" hidden><strong>Which was to be done.</strong><p>Open <b>Python → CAS → Run</b>.</p></div>
+      </div>
+      <div class="package">
+        <div id="file-map" class="file-map" aria-hidden="true"></div>
+        <div class="transfer">
+          <p class="transfer-heading"><span id="status-text" role="status" aria-live="polite">Verifying package integrity</span><span id="progress-count" class="numeric">0</span></p>
+          <progress id="progress" class="vh" value="0" max="1" aria-label="Package files sent"></progress>
+          <p class="map-caption"><span id="current-file">Each triangle is one file.</span></p>
+        </div>
+        <p class="package-facts">MicroCAS <span id="package-version"></span> is <span id="file-count">one package</span>, <span id="source-size">size not known yet</span>. The blue ones <svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="blue" d="M0 0v20h20z"/></svg> are its library and go to archive. The red one <svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="red" d="M0 0v20h20z"/></svg> is the program CAS: <span id="ram-size">it goes to RAM</span>.</p>
+        <p class="device-line"><span class="connection-dot" id="connection-dot" aria-hidden="true"></span><span id="device-name">No calculator connected</span><span id="archive-free" class="numeric"></span><span id="integrity" class="integrity">Checking SHA-256</span></p>
+        <details class="manifest"><summary>View the <span id="manifest-count"></span> files</summary><div class="manifest-toolbar"><label for="file-search">Find a file</label><input id="file-search" type="search" placeholder="For example, CASUI" autocomplete="off" spellcheck="false"></div><div class="file-list-wrap" tabindex="0" role="region" aria-label="Scrollable package file list"><table><thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Location</th><th scope="col">Status</th></tr></thead><tbody id="file-list"></tbody></table><p id="no-files" hidden>No matching files.</p></div></details>
+        <p class="by-hand">Your other files are left alone. To install by hand, <a href="microcas-calculator.zip" download>download the ZIP</a>.</p>
       </div>
     </section>
-    <details class="diagnostics"><summary>Connection details</summary><p>These details stay in this browser. Copy them if a transfer fails.</p><button id="copy-log" class="secondary">Copy details</button><pre id="log" tabindex="0" aria-label="Connection log">Waiting for a connection.</pre></details>
+
+    <section class="help" id="help" aria-labelledby="help-title">
+      <h2 id="help-title">If something goes wrong</h2>
+      <div class="questions">
+        <details><summary>My calculator isn’t in the list.</summary><p>Turn it on and use a USB cable that supports data. Close TI Connect and other calculator tabs. In Chrome or Edge, select the TI-84 EVO serial port when prompted. This installer supports the EVO and EVO-T, not the TI-84 Plus CE.</p></details>
+        <details><summary>A transfer stopped. What now?</summary><p>Keep any files that arrived. Reconnect, then install again: the same MicroCAS filenames are replaced. If you stopped the transfer yourself, choose Install again. If the connection timed out, reload this page first. Wait for archive verification before running CAS.</p></details>
+        <details><summary>What happens to an earlier version?</summary><p>Earlier versions, including those released as cas-evo, are recognized. The installer reads the calculator’s file list once, deletes every Python file named after an earlier MicroCAS file that the new version no longer uses, and replaces the rest. Rename your own programs first if one shares a MicroCAS name (CAS, or a name starting with CAS or CV). Your other programs stay untouched.</p></details>
+        <details><summary>Why use two storage locations?</summary><p>CAS is a small source launcher, so it goes to RAM and appears in Python. The libraries are compiled EVO modules (.8mp2), stored in archive and imported as needed. This avoids compiling the engine on the calculator. Imported code still needs working memory; archive is not extra RAM. Ordinary archived .py files are not a substitute.</p></details>
+        <details class="diagnostics"><summary>Connection details</summary><p>These details stay in this browser. Copy them if a transfer fails.</p><button id="copy-log" class="button plain">Copy details</button><pre id="log" tabindex="0" role="region" aria-label="Connection log">Waiting for a connection.</pre></details>
+      </div>
+    </section>
   </main>
-  <footer><span>MicroCAS / calculator installer</span><span>Powered by <a href="https://github.com/adriweb/tilibs" target="_blank" rel="noreferrer">WebTILP</a><span class="footer-separator">·</span><a href="licenses.html">Credits &amp; source</a></span></footer>
+  <footer>
+    <p class="qed">Q. E. D.</p>
+    <p><a href="#install">Install MicroCAS</a><a href="https://github.com/connerglover/micro-cas" target="_blank" rel="noreferrer">Source on GitHub</a><a href="licenses.html">Credits &amp; licenses</a></p>
+    <p>The figures are after Oliver Byrne’s Euclid of 1847. The installer is powered by <a href="https://github.com/adriweb/tilibs" target="_blank" rel="noreferrer">WebTILP</a>.</p>
+  </footer>
 </body>
 </html>

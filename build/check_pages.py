@@ -11,7 +11,8 @@ MAX_FILES = 20000
 LEGACY = ('legacy-v1.json', 'legacy-packs-v1.json', 'legacy-mathprint-da7f036.json',
           'legacy-mathprint-1b94211.json')
 REQUIRED = (
-    'index.html', 'app.js', 'installer.js', 'transport.js', 'isolation.js',
+    'index.html', 'app.js', 'figure.js', 'screen-answer.png', 'screen-split.png', 'screen-pieces.png',
+    'installer.js', 'transport.js', 'isolation.js',
     'styles.css', 'sw.js', '_headers', 'package.json', 'package-meta.json',
     'microcas-calculator.zip', 'licenses.html', 'webtilp-source.zip',
     'installer-source.zip', 'vendor/COPYING', 'vendor/TIVarsLib-LICENSE',

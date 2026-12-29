@@ -2,71 +2,43 @@
 version: 1
 slug: "website-index-html"
 primary_target: "website/index.html"
-related_targets: ["website/styles.css","website/app.js"]
+related_targets: ["website/styles.css","website/app.js","website/figure.js"]
 ---
 
-# Installer surface
+# Website: students first, installer included
 
-Scope: website/index.html. Mode: Operate.
-Task: connect an EVO, inspect storage, install compiled libraries to archive and launchers to RAM,
-then launch CAS. The standing instruction to work autonomously and ask no
-questions takes precedence over the skill's interview and approval rounds.
-This session uses direct implementation with a browser-reviewed contract;
-no standing build-path preference is inferred for future work.
-
-Grounded candidates, ordered: laboratory commissioning panel; school workbook
-checkpoints; calculator soft-key display; graph-paper problem sheet; desktop
-setup assistant; departure-board queue; desktop file manager and archive manifest.
-The seventh is assigned by Impeccable seed e8810e15. The familiar website hero
-and the all-terminal opposite were excluded.
+Scope: website/index.html (licenses.html shares the stylesheet). Mode: Persuade, with one operating
+section, the installer. Audience: students new to MicroCAS, on a computer, a TI-84 EVO at hand.
+Job: understand in seconds that the calculator will give exact answers with working; connect; install.
+Proof: real typed lines, answers, steps and screens taken from the engine; the figures are drawn to scale.
+Constraints: installer.js, transport.js and isolation.js unchanged; every element id app.js uses stays;
+fonts self-hosted (COEP); no claim of a hardware test; no request to other sites.
+User's answers: win over students new to it; look chosen on the decision page: "Coloured Euclid"
+(`.impeccable/mocks/decision/pick.html`), code-led.
+Changed from the sketch on purpose: the blue shape was not the square on any side; the built figure is
+the true one of Euclid I.47, mirrored so the large tilted blue square still rises to the upper right.
 
 ## Direction contract
 
-THESIS: a complete package moves into its required storage locations. The installer is a file-workspace,
-with an inspectable manifest and one clear action, rather than a marketing page.
+THESIS: mathematics proved with coloured shapes instead of claims; it refuses the product-shot hero with
+feature cards. Every figure on the page is a correct one, and the answer beside it is the engine's own.
 
-OWN-WORLD: white workspace, cool silver surroundings, ink-blue selection and
-restrained sage completion; Public Sans text, monospaced filenames, crisp rules,
-square list rows and solid buttons. Daytime desk use makes light surfaces legible.
+OWN-WORLD: Byrne's Euclid of 1847. White page, flat woodblock red #d8352a, yellow #f2b705, blue #1f4e9c
+and black #151515, heavy black and dotted rules, engraved red initials, coloured shapes set inside
+sentences in place of words. IM Fell Great Primer for headings, IM Fell DW Pica for text; Public Sans only
+for what is typed, file names and the log. Square corners, no shadows.
 
-STORY: see what will install, connect, confirm storage, follow each file,
-then open CAS. Destinations are automatic: compiled libraries in archive,
-one source launcher, CAS, in RAM. No destination toggle is offered.
+STORY: sees a problem turned into an exact answer; tries the figure; reads five short proofs of what it does,
+one with every step and the calculator's own screens; connects the EVO; each file fills one triangle of
+the figure; opens CAS.
 
-FIRST VIEWPORT: a compact brand/header above an asymmetric two-column workspace.
-The left column contains the heading, three installation stages and the main
-button. The right column contains package details, a live file map and the
-manifest. On mobile, the action precedes the manifest.
+FIRST VIEWPORT: plain nav at the top left; left column the 74px heading "To find the exact answer to a given
+problem", an engraved red initial with one sentence, and the blue block button "Connect your EVO";
+right half the large figure: yellow right triangle, black, red and blue squares on its sides, two black
+points to pull, and the typed line with its exact answer at the lower right.
 
-FORM: desktop file manager/archive manifest, candidate 7, seed e8810e15.
-Signature interaction: actual file cells fill as acknowledged transfers finish;
-the current filename and a numeric progress value accompany every state change.
-Transitions are short state changes; reduced motion removes them.
+FORM: illustrated proof, the decision page's pick (Coloured Euclid); SEED REFERENCE seed:aa4e9932c8a07c0d.
+Signature interaction: pull the triangle's points; squares, typed line and exact answer follow.
+Motion: the figure constructs itself once on load; files fill triangles as they are acknowledged. Nothing else moves.
 
 FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
-
-## Challenger judgments
-
-- Data-sublime field: declined on identification and clarity. Keep its discipline
-  of depicting every real item; the file map has one cell per package file.
-- Vertical media feed: declined on both axes. Keep its singular active action,
-  expressed through one primary button that advances the install state.
-- Centre-rail reference setting: competitive on clarity, weaker on identification.
-  Preserve an aligned stage rail and keep troubleshooting beside the task.
-- Labanotation score: declined on both axes. Keep exact progress rather than an
-  indeterminate or decorative progress animation.
-- Metro tiles: competitive on identification, weaker on clarity. Preserve strong
-  typographic hierarchy and complete live-state treatment without tile navigation.
-- Crouwel specimen: competitive on identification, weaker on clarity. Keep a
-  strict column grid and the whole-package overview rather than decorative grids.
-
-No shipping raster imagery is necessary for this operating surface.
-
-## Quality bar
-
-The complete package is inspectable before connection; no simulated success or
-unverified hardware claim. At desktop and mobile sizes, the next action and file
-destinations stay legible. Progress names actual files and acknowledges real
-transfers. Error, retry, stop, integrity and keyboard states are part of the task.
-Code-led implementation under the user's autonomous instruction: no approved
-comp or generated decision comp exists. Review the actual surface and contract.
