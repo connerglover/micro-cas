@@ -24,10 +24,10 @@ typography:
     fontWeight: 400
     lineHeight: 1.2
   answer:
-    fontFamily: '"Figures", "Fell Title", "Palatino Linotype", Palatino, serif'
-    fontSize: "clamp(3rem, 4.6vw, 4.25rem)"
+    fontFamily: '"Formulae", "Cambria Math", "STIX Two Math", math'
+    fontSize: "clamp(1.75rem, 2.9vw, 2.625rem)"
     fontWeight: 400
-    lineHeight: 1.1
+    lineHeight: 1.2
   body:
     fontFamily: '"Figures", "Fell", "Palatino Linotype", Palatino, serif'
     fontSize: "1.375rem"
@@ -138,7 +138,7 @@ The site is a page from Oliver Byrne's Euclid of 1847, put to work for a calcula
 
 The figures are the argument. A coloured shape can take the place of a word inside a sentence. Whole sections can be one figure: a page cut in halves, or a yellow field where each file fills a triangle. The page has no cards, gradients or shadows.
 
-Every figure is drawn true, and every answer is the one the engine gives. Words are plain and short. Headings set a problem to solve, such as "To complete a square".
+Every figure is drawn true, and every answer is the one the engine gives. Words are plain and short. Headings name the class and set a problem, such as "In algebra, to complete a square". The examples come from the whole maths course, not only geometry.
 
 **Key Characteristics:**
 
@@ -183,6 +183,7 @@ The palette is four woodblock inks printed flat on white paper.
 **Display Font:** IM Fell Great Primer (`Fell Title`), then Palatino Linotype, Palatino, serif.
 **Body Font:** IM Fell DW Pica (`Fell`), regular and italic, with the same fallbacks.
 **Figures Font:** Libre Caslon Text (`Figures`), for the digits 0 to 9 only.
+**Formula Font:** Garamond-Math (`Formulae`), a subset, for MathML only.
 **Typed Font:** Public Sans, then system-ui, sans-serif.
 
 The Fell faces are rough and warm, like letterpress. Public Sans is plain, so what you type looks different from what you read. All fonts are self-hosted, because the page allows no font request to another site.
@@ -192,9 +193,9 @@ The Fell faces are rough and warm, like letterpress. Public Sans is plain, so wh
 - **Display** (400, clamp(2.75rem, 5.15vw, 4.75rem), 1.02): the page heading, balanced over its lines.
 - **Headline** (400, clamp(2.1rem, 3.6vw, 3.25rem), 1.06): one problem for each section.
 - **Title** (400, 1.75rem, 1.2): install stages, list groups and the transfer status. Help questions use 1.6rem.
-- **Answer** (400, clamp(3rem, 4.6vw, 4.25rem), 1.1): the exact answer, set as mathematics with real fractions, roots and powers. It grows to clamp(5rem, 10vw, 9rem) on the page of halves.
+- **Formula** (400, clamp(1.75rem, 2.9vw, 2.625rem), 1.2): the problem and its exact answer, with real fractions, roots, sums and integrals. Steps and the long list use a smaller size.
 - **Body** (400, 1.375rem, 1.45): reading text, at most 34em wide. It is 1.1875rem at 760px and below. The hero sentence is larger (1.5625rem, 1.4).
-- **Italic body**: labels such as Type and Answer, step names, captions and short hints. Italic does the work that bold does elsewhere.
+- **Italic body**: labels such as Type, step names, captions and short hints. Italic does the work that bold does elsewhere.
 - **Typed** (500, 0.92em, 1.4): typed lines. The search field uses 1rem, the file table 0.9375rem and the log 0.875rem, all at weight 400.
 - **Q. E. D.** (400, clamp(4.5rem, 15vw, 13rem), 0.9): the closing mark in the footer.
 
@@ -210,7 +211,7 @@ The Fell faces are rough and warm, like letterpress. Public Sans is plain, so wh
 
 Content sits in a centred column of at most 1440px, with `edge` as the side margin and `gap` between sections. The halves, the install field and the footer run the full width of the window. Fields keep their content on the same margins as the rest.
 
-Most sections have two columns: a figure and its words, or a heading and its list. Columns are not always equal: the hero is 40 to 60, and the solid and the installer are 5 to 6. The side with the figure changes from section to section. The hero fills the window up to 900px, with its figure on the right.
+Most sections have two columns: a figure and its words, or a heading and its list. Columns are not always equal: the hero is 40 to 60, and the slope field and the installer are 5 to 6. The side with the figure changes from section to section. The hero fills the window up to 900px, with its figure on the right.
 
 | Width | Change |
 | --- | --- |
@@ -227,13 +228,13 @@ There are no drop shadows. Depth comes from flat colour next to flat colour, and
 
 ## Shapes
 
-Corners are square. Round forms are real circles or true curves: the points of the figure, the slices of the solid, the dots of a dotted line, and the connection dot.
+Corners are square. Round forms are real circles or true curves: the points of the figure, the dots of a dotted line, and the connection dot.
 
 **Lines in figures** (in the units of each figure):
 
 - Heavy line: 7, with sharp corners. It marks a side or an edge.
-- Dotted line: 7, round dots 14 apart. It marks a second curve, an axis of turning, or a part that is missing.
-- Engraved line: 2.5. It marks slices.
+- Dotted line: 7, round dots 14 apart. It marks a second curve, a level, or a part that is missing.
+- Slope stroke: 6. Blue rises, red falls, black is level.
 - Axis: 1.5.
 
 **Rules in the page:** 5px opens a list, 2px divides rows and steps, and 1px divides the long index. Notices have a 4px border. Calculator screens have a thick black frame (clamp(8px, 1vw, 14px)).
@@ -261,13 +262,13 @@ The first letter of an exercise is white on a red block with an engraved border 
 
 A small SVG shape (0.95em high) stands in the line where Byrne would put one. Keep the word beside it when the sentence needs it. When the shape replaces the word, add hidden text with the word. Do not let the shape break away from its punctuation.
 
-### Typed line and answer
+### Formula and typed line
 
-A two-column list: Type and Answer in italic, the typed line in a 2px box, and the exact answer in large type. The typed line must be real MicroCAS input, and the answer must be what the engine returns for it. The minus sign, fractions and roots are set as mathematics, with no change of value.
+The problem and its answer stand together as one formula, set as a maths book prints it. Under it, Type in italic and the typed line in a 2px box. The typed line must be real MicroCAS input, and the formula must say what the engine returns for it, with no change of value. Formulas are MathML, so they stay text: sharp at any size and readable by screen readers. A term may take red or blue when it is a part of the figure beside it.
 
 ### The pulled figure
 
-This is the signature figure: a right triangle with the square on each side (Euclid I.47). Two black points can be pulled, or moved with the arrow keys, over the sides 1, 2 and 3. The squares, their areas, the typed line and the exact answer all follow. Each possible answer is in a table in `website/figure.js`. If the range grows, get the new answers from the engine first.
+This is the signature figure. It has one figure for each of five classes: a parabola (algebra), the squares on a right triangle (geometry), an angle in a circle (trigonometry), the space under a curve (calculus) and nine columns of counts (probability). Words above it choose the class. It opens on trigonometry. The black points can be pulled, or moved with the arrow keys; the shapes, the formula and the typed line follow. Each possible answer is in a table in `website/figure.js`. If a range grows, get the new answers from the engine first.
 
 The points are sliders with a name and a value for screen readers. Each has a larger invisible area to touch, grows a little on hover, and shows a black ring on focus.
 
@@ -291,7 +292,7 @@ A notice is a white box with a 4px black border, with words that say what to do.
 
 ### Motion
 
-- The first figure grows to its size once, in 1.4s, and follows a pulled point in 0.45s. Both slow down at the end.
+- The first figure grows to its size once, in 1.4s (0.9s when another class is chosen), and follows a pulled point in 0.45s. Both slow down at the end.
 - A file triangle changes colour in 0.35s, a help marker turns in 0.25s, and a point grows in 0.2s, all with `cubic-bezier(.16, 1, .3, 1)`.
 - With reduced motion, the figure moves at once and all transitions are off.
 

@@ -18,6 +18,10 @@ User's answers: win over students new to it; look chosen on the decision page: "
 Changed from the sketch on purpose: the blue shape was not the square on any side; the built figure is
 the true one of Euclid I.47, mirrored so the large tilted blue square still rises to the upper right.
 
+Changed on the user's request (2026-12-29): every example is shown as a printed formula, and the examples
+come from the whole maths course. The hero figure is one of five, chosen by class; the squares are the
+geometry one. This replaces the triangle-only wording below.
+
 ## Direction contract
 
 THESIS: mathematics proved with coloured shapes instead of claims; it refuses the product-shot hero with

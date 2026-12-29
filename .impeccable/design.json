@@ -186,7 +186,7 @@
       "refersTo": "typed-line",
       "description": "A real typed line with the engine's answer.",
       "html": "<dl class=\"ds-ask\"><dt>Type</dt><dd><code>diff(x^2,x)</code></dd><dt>Answer</dt><dd class=\"ds-exact\">2<i>x</i></dd></dl>",
-      "css": ".ds-ask { display: grid; grid-template-columns: auto 1fr; gap: 6px 20px; align-items: center; margin: 0; color: var(--black); font: 400 1.375rem/1.45 var(--text); } .ds-ask dt { font-style: italic; } .ds-ask dd { margin: 0; } .ds-ask code { display: inline-block; border: 2px solid; padding: 6px 12px; font: 500 .92em/1.4 var(--typed); } .ds-ask .ds-exact { font: 400 clamp(3rem, 4.6vw, 4.25rem)/1.1 var(--title); } .ds-exact i { font-family: var(--text); }"
+      "css": ".ds-ask { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; margin: 0; color: var(--black); font: 400 1.375rem/1.45 var(--text); } .ds-ask dt { font-style: italic; } .ds-ask dd { margin: 0; } .ds-ask code { display: inline-block; border: 2px solid; padding: 6px 12px; font: 500 .92em/1.4 var(--typed); } .ds-ask .ds-exact { font: 400 clamp(3rem, 4.6vw, 4.25rem)/1.1 var(--title); } .ds-exact i { font-family: var(--text); }"
     },
     {
       "name": "Square on Each Side",

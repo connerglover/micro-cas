@@ -24,44 +24,67 @@
     <section class="hero" aria-labelledby="title">
       <div class="hero-text">
         <h1 id="title">To find the exact answer to a given problem</h1>
-        <p class="initial">Type it on a TI-84 EVO, as it is printed. MicroCAS gives the answer exactly, and shows the working.</p>
+        <p class="initial">Whatever the class, type the problem on a TI-84 EVO. MicroCAS gives the answer exactly, and can show the working.</p>
         <a class="button" id="start" href="#install">Connect your EVO</a>
       </div>
-      <figure class="squares" id="squares">
-        <svg viewBox="-300 -600 900 900" role="group" aria-label="A right triangle with a square on each side">
-          <path id="sq-hyp" class="blue" d="M0-200 300 0 500-300 200-500z"/>
-          <path id="sq-up" class="black" d="M0-200V0H-200V-200z"/>
-          <path id="sq-base" class="red" d="M0 0H300V300H0z"/>
-          <path id="tri" class="yellow line" d="M0 0V-200L300 0z"/>
-          <g class="areas" aria-hidden="true"><text id="n-hyp" x="250" y="-250">13</text><text id="n-up" x="-100" y="-100">4</text><text id="n-base" x="150" y="150">9</text></g>
-          <g class="pull" id="pull-up" transform="translate(0 -200)" tabindex="0" role="slider" aria-orientation="vertical" aria-label="Height of the triangle" aria-valuemin="1" aria-valuemax="3" aria-valuenow="2"><circle class="reach" r="48"/><circle r="17"/></g>
-          <g class="pull" id="pull-base" transform="translate(300 0)" tabindex="0" role="slider" aria-orientation="horizontal" aria-label="Base of the triangle" aria-valuemin="1" aria-valuemax="3" aria-valuenow="3"><circle class="reach" r="48"/><circle r="17"/></g>
+      <figure class="figures" id="figures">
+        <fieldset><legend class="vh">Choose a class</legend>
+          <label><input type="radio" name="class" value="algebra">Algebra</label>
+          <label><input type="radio" name="class" value="geometry">Geometry</label>
+          <label><input type="radio" name="class" value="trigonometry" checked>Trigonometry</label>
+          <label><input type="radio" name="class" value="calculus">Calculus</label>
+          <label><input type="radio" name="class" value="probability">Probability</label>
+        </fieldset>
+        <svg viewBox="0 0 1100 850" role="group" aria-labelledby="f-about">
+          <title id="f-about">A circle, an angle in it, and the upright line that is its sine</title>
+          <g id="shapes"></g>
+          <g class="pull" id="pull-0" tabindex="0" role="slider"><circle class="reach" r="52"/><circle r="18"/></g>
+          <g class="pull" id="pull-1" tabindex="0" role="slider" display="none"><circle class="reach" r="52"/><circle r="18"/></g>
         </svg>
-        <figcaption><code id="f-typed">sqrt(2^2+3^2)</code><output id="f-exact" class="exact"><span class="root"><span class="vh">√</span>13</span></output><span class="pull-hint">Pull a black point.</span></figcaption>
+        <figcaption><output id="f-exact" class="eq"><math display="block"><mrow><mi>sin</mi><mspace width=".17em"/><mfrac><mrow><mn>5</mn><mi>π</mi></mrow><mrow><mn>12</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><msqrt><mrow><mn>6</mn></mrow></msqrt></mrow><mrow><mn>4</mn></mrow></mfrac><mo>+</mo><mfrac><mrow><msqrt><mrow><mn>2</mn></mrow></msqrt></mrow><mrow><mn>4</mn></mrow></mfrac></mrow></math></output><p class="ask"><i>Type</i> <code id="f-typed">sin(5pi/12)</code> <i class="pull-hint">Pull the black point.</i></p></figcaption>
       </figure>
     </section>
 
     <div id="exercises" class="exercises">
-      <section class="pair" aria-label="Two answers from one figure">
+      <section class="pair" aria-label="Algebra and calculus">
         <article aria-labelledby="e1">
-          <svg class="plate" viewBox="0 0 420 420" role="img" aria-label="A red square with a yellow strip on two sides and a small black corner"><path class="red" d="M0 0h340v340H0z"/><path class="yellow" d="M340 0h80v340h-80zM0 340h340v80H0z"/><path class="black" d="M340 340h80v80h-80z"/></svg>
-          <h2 id="e1">To find how fast a square grows</h2>
-          <p class="initial">Let the side of the square <svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="red" d="M0 0h20v20H0z"/></svg> grow a little. It gains two strips <span class="nb"><svg class="in wide" viewBox="0 0 34 20" aria-hidden="true"><path class="yellow" d="M0 0h8v20H0zM14 12h20v8H14z"/></svg>,</span> each as long as the side, and a corner <svg class="in thin" viewBox="0 0 10 20" aria-hidden="true"><path class="black" d="M1 11h8v8H1z"/></svg> too small to count. So it grows at twice its side.</p>
-          <dl class="ask"><dt>Type</dt><dd><code>diff(x^2,x)</code></dd><dt>Answer</dt><dd class="exact">2<i>x</i></dd></dl>
+          <svg class="plate" viewBox="0 0 420 420" role="img" aria-label="A red square with a blue strip on two sides; the corner between the strips is missing"><path class="red" d="M0 0h280v280H0z"/><path class="blue" d="M280 0h140v280H280zM0 280h280v140H0z"/><path class="dots" d="M284 416h132V284"/></svg>
+          <h2 id="e1">In algebra, to complete a square</h2>
+          <p class="initial">Cut 6<i>x</i> into two strips <svg class="in wide" viewBox="0 0 34 20" aria-hidden="true"><path class="blue" d="M0 0h10v20H0zM14 10h20v10H14z"/></svg> of 3<i>x</i>, and lay them along the square <span class="nb"><svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="red" d="M0 0h20v20H0z"/></svg>.</span> Only the corner is wanting. It is 3 by 3, so put in 9, and take 9 away again.</p>
+          <p class="eq"><math display="block"><mrow><mstyle class="m-red"><mrow><msup><mi>x</mi><mn>2</mn></msup></mrow></mstyle><mo>+</mo><mstyle class="m-blue"><mrow><mn>6</mn><mi>x</mi></mrow></mstyle><mo>=</mo><mo stretchy="false">(</mo><mi>x</mi><mo>+</mo><mn>3</mn><msup><mo stretchy="false">)</mo><mn>2</mn></msup><mo>−</mo><mn>9</mn></mrow></math></p>
+          <p class="ask"><i>Type</i> <code>csquare(x^2+6x,x)</code></p>
         </article>
         <article aria-labelledby="e2">
-          <svg class="plate" viewBox="0 0 420 420" role="img" aria-label="A red square with a blue strip on two sides; the corner between the strips is missing"><path class="red" d="M0 0h280v280H0z"/><path class="blue" d="M280 0h140v280H280zM0 280h280v140H0z"/><path class="dots" d="M284 416h132V284"/></svg>
-          <h2 id="e2">To complete a square</h2>
-          <p class="initial">Cut 6<i>x</i> into two strips <svg class="in wide" viewBox="0 0 34 20" aria-hidden="true"><path class="blue" d="M0 0h10v20H0zM14 10h20v10H14z"/></svg> of 3<i>x</i>, and lay them along the square <span class="nb"><svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="red" d="M0 0h20v20H0z"/></svg>.</span> Only the corner is wanting. It is 3 by 3, so put in 9, and take 9 away again.</p>
-          <dl class="ask"><dt>Type</dt><dd><code>csquare(x^2+6x,x)</code></dd><dt>Answer</dt><dd class="exact">(<i>x</i> + 3)<sup>2</sup> − 9</dd></dl>
+          <svg class="plate" viewBox="0 0 420 420" role="img" aria-label="The curve x squared on yellow, a black line touching it at one point, and a step under the line: one across, two up">
+            <path class="yellow" d="M10.5 15.9Q210 774 409.5 15.9z"/><path class="axis" d="M0 395H420M210 0V420"/><path class="red" d="M315 290H420V80z"/><path class="line" d="M10.5 15.9Q210 774 409.5 15.9"/><path class="line" d="M246.8 426.5L430.5 59"/><circle class="black" cx="315" cy="290" r="13"/></svg>
+          <h2 id="e2">In calculus, to find a slope</h2>
+          <p class="initial">Lay a straight line along the curve <i>x</i><sup>2</sup> so that it only touches. At 1, each step across <span class="nb"><svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="red" d="M0 20H20V0z"/></svg></span> takes it two steps up. Everywhere, the slope is twice <i>x</i>.</p>
+          <p class="eq"><math display="block"><mrow><mfrac><mrow><mi>d</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mspace width="0.167em" /><msup><mi>x</mi><mn>2</mn></msup><mo>=</mo><mn>2</mn><mi>x</mi></mrow></math></p>
+          <p class="ask"><i>Type</i> <code>diff(x^2,x)</code></p>
         </article>
       </section>
 
-      <section class="halves" aria-labelledby="e3">
+      <section class="wave" aria-labelledby="e3">
+        <svg viewBox="0 0 1440 440" role="img" aria-label="One full wave of the sine. A dotted line at one half cuts the first arch at two points">
+          <path class="yellow" d="M0.0 220.0L30.0 193.9L60.0 168.2L90.0 143.5L120.0 120.0L150.0 98.2L180.0 78.6L210.0 61.3L240.0 46.8L270.0 35.2L300.0 26.8L330.0 21.7L360.0 20.0L390.0 21.7L420.0 26.8L450.0 35.2L480.0 46.8L510.0 61.3L540.0 78.6L570.0 98.2L600.0 120.0L630.0 143.5L660.0 168.2L690.0 193.9L720.0 220.0z"/><path class="red" d="M120.0 120.0L140.0 105.3L160.0 91.4L180.0 78.6L200.0 66.8L220.0 56.2L240.0 46.8L260.0 38.7L280.0 32.1L300.0 26.8L320.0 23.0L340.0 20.8L360.0 20.0L380.0 20.8L400.0 23.0L420.0 26.8L440.0 32.1L460.0 38.7L480.0 46.8L500.0 56.2L520.0 66.8L540.0 78.6L560.0 91.4L580.0 105.3L600.0 120.0z"/><path class="blue" d="M720.0 220.0L750.0 246.1L780.0 271.8L810.0 296.5L840.0 320.0L870.0 341.8L900.0 361.4L930.0 378.7L960.0 393.2L990.0 404.8L1020.0 413.2L1050.0 418.3L1080.0 420.0L1110.0 418.3L1140.0 413.2L1170.0 404.8L1200.0 393.2L1230.0 378.7L1260.0 361.4L1290.0 341.8L1320.0 320.0L1350.0 296.5L1380.0 271.8L1410.0 246.1L1440.0 220.0z"/>
+          <path class="axis" d="M0 220H1440"/><path class="dots" d="M7 120H1440"/><circle class="black" cx="120" cy="120" r="15"/><circle class="black" cx="600" cy="120" r="15"/>
+        </svg>
+        <div>
+          <h2 id="e3">In trigonometry, to find every angle</h2>
+          <p class="initial">A wave comes back to the same height again and again. In one turn, twice the sine is 1 at two angles, one on each side of the red cap <span class="nb"><svg class="in wide" viewBox="0 0 34 20" aria-hidden="true"><path class="red" d="M0 18C10-5 24-5 34 18z"/></svg>.</span> MicroCAS finds both.</p>
+        </div>
+        <div>
+          <p class="eq"><math display="block"><mrow><mn>2</mn><mspace width="0.167em" /><mi>sin</mi><mspace width=".17em"/><mi>x</mi><mo>=</mo><mn>1</mn></mrow></math></p><p class="eq"><math display="block"><mrow><mi>x</mi><mo>=</mo><mfrac><mrow><mi>π</mi></mrow><mrow><mn>6</mn></mrow></mfrac><mo>,</mo><mspace width="1em" /><mi>x</mi><mo>=</mo><mfrac><mrow><mn>5</mn><mi>π</mi></mrow><mrow><mn>6</mn></mrow></mfrac></mrow></math></p>
+          <p class="ask"><i>Type</i> <code>solve(2sin(x)=1,x)</code></p>
+        </div>
+      </section>
+
+      <section class="halves" aria-labelledby="e4">
         <div class="half h1">
-          <h2 id="e3">To add numbers without end</h2>
+          <h2 id="e4">In series, to add numbers without end</h2>
           <p class="initial">Take half of this page, then half of what is left, and half again, for ever. The pieces come as near to the whole page as you like, and never pass it.</p>
-          <dl class="ask"><dt>Type</dt><dd><code>sum(1/2^k,k,1,oo)</code></dd><dt>Answer</dt><dd class="exact">1</dd></dl>
+          <p class="eq"><math display="block"><mrow><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo>∞</mo></mrow></munderover><mfrac><mrow><mn>1</mn></mrow><mrow><msup><mn>2</mn><mi>k</mi></msup></mrow></mfrac><mo>=</mo><mn>1</mn></mrow></math></p>
+          <p class="ask"><i>Type</i> <code>sum(1/2^k,k,1,oo)</code></p>
           <span class="frac" aria-hidden="true"><span>1</span><span>2</span></span>
         </div>
         <div class="half h2" aria-hidden="true"><span class="frac"><span>1</span><span>4</span></span></div>
@@ -73,21 +96,22 @@
         <div class="half h8" aria-hidden="true"></div>
       </section>
 
-      <section class="between" aria-labelledby="e4">
+      <section class="between" aria-labelledby="e5">
         <svg class="plate" viewBox="-320 -320 640 640" role="img" aria-label="The curve x cubed and the line x cross three times and enclose two equal pieces, one red and one blue">
           <path class="axis" d="M-320 0H320M0-320V320"/>
           <path class="red" d="M-300 300C-200 0-100 0 0 0z"/><path class="blue" d="M300-300C200 0 100 0 0 0z"/>
           <path class="line" d="M-312 312 312-312"/><path class="dots" d="M-300 300C-200 0-100 0 0 0S200 0 300-300"/>
         </svg>
         <div class="between-text">
-          <h2 id="e4">To measure the space between two curves</h2>
-          <dl class="ask"><dt>Type</dt><dd><code>area(x^3,x,x,-1,1)</code></dd><dt>Answer</dt><dd class="exact"><span class="frac"><span>1</span><span>2</span></span></dd></dl>
+          <h2 id="e5">In calculus, to measure the space between two curves</h2>
+          <p class="eq"><math display="block"><mrow><msubsup><mo>∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mrow><mn>1</mn></mrow></msubsup><mrow><mo stretchy="true" fence="true" form="prefix">|</mo><mi>x</mi><mo>−</mo><msup><mi>x</mi><mn>3</mn></msup><mo stretchy="true" fence="true" form="postfix">|</mo></mrow><mi>d</mi><mi>x</mi><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math></p>
+          <p class="ask"><i>Type</i> <code>area(x^3,x,x,-1,1)</code></p>
           <p class="initial">Press ENTER once more and MicroCAS shows its working. The curves cross three times and enclose two pieces.</p>
           <ol class="steps">
-            <li><b>Split where the sign changes</b><span>At 0. That leaves <svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="red" d="M0 30C10 0 20 0 30 0z"/></svg><span class="vh">the red piece</span> and <span class="nb"><svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="blue" d="M30 0C20 30 10 30 0 30z"/></svg><span class="vh">the blue piece</span>.</span></span></li>
-            <li><b>One piece</b><span><svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="red" d="M0 30C10 0 20 0 30 0z"/></svg><span class="vh">The red piece</span> is <span class="frac"><span>1</span><span>4</span></span></span></li>
-            <li><b>One piece</b><span><svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="blue" d="M30 0C20 30 10 30 0 30z"/></svg><span class="vh">The blue piece</span> is <span class="frac"><span>1</span><span>4</span></span></span></li>
-            <li><b>Add the pieces</b><span>Together they are <span class="frac"><span>1</span><span>2</span></span></span></li>
+            <li><b>Split where the sign changes</b><math display="block"><mrow><mstyle class="m-blue"><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msup><mi>x</mi><mn>3</mn></msup><mo stretchy="false">)</mo><mspace width="0.167em" /><mi>d</mi><mi>x</mi></mrow></mstyle><mo>+</mo><mstyle class="m-red"><mrow><msubsup><mo>∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mn>0</mn></msubsup><mo stretchy="false">(</mo><msup><mi>x</mi><mn>3</mn></msup><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.167em" /><mi>d</mi><mi>x</mi></mrow></mstyle></mrow></math></li>
+            <li><b>One piece <svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="red" d="M0 30C10 0 20 0 30 0z"/></svg></b><math display="block"><mrow><msubsup><mo>∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mn>0</mn></msubsup><mo stretchy="false">(</mo><msup><mi>x</mi><mn>3</mn></msup><mo>−</mo><mi>x</mi><mo stretchy="false">)</mo><mspace width="0.167em" /><mi>d</mi><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></mrow></math></li>
+            <li><b>One piece <svg class="in lobe" viewBox="0 0 30 30" aria-hidden="true"><path class="blue" d="M30 0C20 30 10 30 0 30z"/></svg></b><math display="block"><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>1</mn></msubsup><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><msup><mi>x</mi><mn>3</mn></msup><mo stretchy="false">)</mo><mspace width="0.167em" /><mi>d</mi><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac></mrow></math></li>
+            <li><b>Add the pieces</b><math display="block"><mrow><msubsup><mo>∫</mo><mrow><mo>−</mo><mn>1</mn></mrow><mn>1</mn></msubsup><mrow><mo stretchy="true" fence="true" form="prefix">|</mo><mi>x</mi><mo>−</mo><msup><mi>x</mi><mn>3</mn></msup><mo stretchy="true" fence="true" form="postfix">|</mo></mrow><mi>d</mi><mi>x</mi><mo>=</mo><mfrac><mn>1</mn><mn>2</mn></mfrac></mrow></math></li>
           </ol>
         </div>
         <figure class="screens">
@@ -96,41 +120,53 @@
         </figure>
       </section>
 
-      <section class="solid" aria-labelledby="e5">
+      <section class="solid" aria-labelledby="e6">
         <div>
-          <h2 id="e5">To turn a curve into a solid</h2>
-          <p class="initial">Spin the curve √<i>x</i> about its axis. Cut what it sweeps into round slices <span class="nb"><svg class="in thin" viewBox="0 0 10 20" aria-hidden="true"><ellipse class="red" cx="5" cy="10" rx="5" ry="10"/></svg>,</span> as thin as you please, and add them up.</p>
-          <dl class="ask"><dt>Type</dt><dd><code>volume(sqrt(x),x,0,4)</code></dd><dt>Answer</dt><dd class="exact">8<i>π</i></dd></dl>
+          <h2 id="e6">In differential equations, to find a curve from its slopes</h2>
+          <p class="initial">At every point you are told only which way to go: up <span class="nb"><svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="stroke blue" d="M2 18 18 2"/></svg>,</span> or down <span class="nb"><svg class="in" viewBox="0 0 20 20" aria-hidden="true"><path class="stroke red" d="M2 2 18 18"/></svg>.</span> Start from the black point and obey. One curve fits, and MicroCAS writes it down.</p>
+          <p class="eq"><math display="block"><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mi>x</mi><mo>−</mo><mi>y</mi><mo>,</mo><mspace width="1em" /><mi>y</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow></math></p>
+          <p class="eq"><math display="block"><mrow><mi>y</mi><mo>=</mo><mi>x</mi><mo>+</mo><mn>2</mn><msup><mi>e</mi><mrow><mo>−</mo><mi>x</mi></mrow></msup><mo>−</mo><mn>1</mn></mrow></math></p>
+          <p class="ask"><i>Type</i> <code>desolve([dy/dx=x-y,y(0)=1])</code></p>
         </div>
-        <svg class="plate" viewBox="-10 -210 520 420" role="img" aria-label="A yellow bowl on its side, cut into round slices, with a red end">
-          <path class="yellow" d="M440-200Q-440 0 440 200A55 200 0 0 0 440-200z"/>
-          <g class="engraved"><path d="M27.500-50A14 50 0 0 0 27.500 50M61.900-75A21 75 0 0 0 61.900 75M110-100A28 100 0 0 0 110 100M171.900-125A34 125 0 0 0 171.900 125M247.500-150A41 150 0 0 0 247.500 150M336.900-175A48 175 0 0 0 336.900 175"/></g>
-          <ellipse class="red" cx="440" cy="0" rx="55" ry="200"/><path class="line" d="M440-200Q-440 0 440 200"/><path class="dots" d="M0 0H505"/>
+        <svg class="plate" viewBox="0 0 500 500" role="img" aria-label="A field of short strokes, red where the curve must fall and blue where it must rise, with one black curve through them">
+          <path class="stroke red" d="M7 437L33 447M9 395L31 412M11 354L29 376M12 315L28 338M14 276L26 301M14 237L26 263M15 199L25 225M16 160L24 187M16 122L24 148M16 83L24 110M17 45L23 72M17 6L23 34M45 398L71 408M47 356L69 374M49 316L68 337M51 277L66 300M52 238L65 262M53 199L64 225M53 160L63 186M54 122L63 148M54 83L62 110M55 45L62 72M55 6L62 34M84 360L110 370M86 318L108 335M87 278L106 299M89 238L104 262M90 199L103 224M91 161L102 186M92 122L102 148M92 83L101 110M93 45L101 72M93 6L100 34M122 322L148 332M124 280L146 297M126 239L144 261M127 200L143 223M129 161L141 186M129 122L141 148M130 84L140 110M131 45L139 72M131 7L139 33M160 283L186 293M162 242L184 259M164 201L183 222M166 162L181 185M167 123L180 147M168 84L179 110M168 45L178 71M169 7L178 33M199 245L225 255M201 203L223 220M202 163L221 184M204 123L219 147M205 84L218 109M206 46L217 71M207 7L217 33M237 207L263 217M239 165L261 182M241 124L259 146M242 85L258 108M244 46L256 71M244 7L256 33M275 168L301 178M277 127L299 144M279 86L297 107M281 47L296 70M282 8L295 32M314 130L340 140M316 88L338 105M317 48L336 69M319 8L334 32M352 92L378 102M354 50L376 67M356 9L374 31M390 53L416 63M392 12L414 29M429 15L455 25"/><path class="stroke blue" d="M45 485L71 475M86 489L108 471M84 447L110 437M126 491L144 469M124 450L146 433M122 408L148 398M166 492L181 468M164 452L183 431M162 412L184 395M160 370L186 360M205 492L218 468M204 453L219 430M202 414L221 393M201 374L223 356M199 332L225 322M244 493L256 467M244 454L256 429M242 415L258 392M241 376L259 354M239 335L261 318M237 293L263 283M283 493L293 467M283 455L294 429M282 416L295 391M281 377L296 353M279 337L297 316M277 297L299 280M275 255L301 245M322 493L331 467M322 455L332 429M321 416L332 391M320 377L333 353M319 338L334 315M317 299L336 278M316 259L338 242M314 217L340 207M361 493L369 467M361 455L369 428M360 416L370 390M359 378L371 352M358 339L371 314M357 300L373 277M356 261L374 239M354 220L376 203M352 178L378 168M400 494L407 466M399 455L407 428M399 417L408 390M398 378L408 352M398 340L409 314M397 301L410 276M396 262L411 238M394 222L412 201M392 182L414 165M390 140L416 130M438 494L445 466M438 455L445 428M438 417L446 390M437 378L446 352M437 340L447 314M436 301L447 276M435 262L448 238M434 223L449 200M432 184L451 163M431 144L453 127M429 102L455 92M477 494L483 466M477 455L483 428M476 417L483 390M476 378L484 352M476 340L484 313M475 301L485 275M474 263L486 237M473 224L486 199M472 185L488 162M471 146L489 124M469 105L491 88M467 63L493 53"/><path class="stroke black" d="M6 480L34 480M44 442L72 442M83 403L111 403M121 365L149 365M159 327L187 327M198 288L226 288M236 250L264 250M274 212L302 212M313 173L341 173M351 135L379 135M389 97L417 97M428 58L456 58M466 20L494 20"/><path class="line" d="M0.0 56.3L12.5 107.7L25.0 151.6L37.5 188.9L50.0 220.3L62.5 246.5L75.0 268.2L87.5 285.9L100.0 300.0L112.5 311.0L125.0 319.2L137.5 325.0L150.0 328.7L162.5 330.4L175.0 330.5L187.5 329.1L200.0 326.4L212.5 322.6L225.0 317.7L237.5 311.9L250.0 305.4L262.5 298.1L275.0 290.2L287.5 281.8L300.0 272.9L312.5 263.6L325.0 253.9L337.5 243.9L350.0 233.6L362.5 223.0L375.0 212.2L387.5 201.2L400.0 190.0L412.5 178.7L425.0 167.2L437.5 155.7L450.0 144.0L462.5 132.2L475.0 120.3L487.5 108.3L500.0 96.3"/><circle class="black" cx="100" cy="300" r="13"/>
         </svg>
       </section>
 
       <section class="index" aria-labelledby="more">
-        <h2 id="more">And whatever else is set</h2>
+        <h2 id="more">And the rest of the course</h2>
         <div class="index-lists">
-          <div><h3>Algebra</h3><dl>
-            <div><dt><code>factor(x^3-8)</code></dt><dd>(<i>x</i> − 2)(<i>x</i><sup>2</sup> + 2<i>x</i> + 4)</dd></div>
-            <div><dt><code>solve(x^2-5x+6&gt;0,x)</code></dt><dd><i>x</i> &lt; 2 or <i>x</i> &gt; 3</dd></div>
-            <div><dt><code>solve([x+y=5,x-y=1],[x,y])</code></dt><dd><i>x</i> = 3, <i>y</i> = 2</dd></div>
-          </dl></div>
-          <div><h3>Calculus</h3><dl>
-            <div><dt><code>integrate(x*sin(x),x)</code></dt><dd>sin <i>x</i> − <i>x</i> cos <i>x</i> + <i>C</i></dd></div>
-            <div><dt><code>limit(sin(3x)/x,x,0)</code></dt><dd>3</dd></div>
-            <div><dt><code>diff(x^2+y^2=25,x,y)</code></dt><dd>−<i>x</i>/<i>y</i></dd></div>
-            <div><dt><code>analyze(x^3-3x)</code></dt><dd><i>f</i>(−1) = 2, <i>f</i>(1) = −2</dd></div>
-          </dl></div>
-          <div><h3>Differential equations</h3><dl>
-            <div><dt><code>desolve(y'=2y,y)</code></dt><dd><i>y</i> = <i>C</i><sub>1</sub><i>e</i><sup>2<i>x</i></sup></dd></div>
-            <div><dt><code>desolve([dy/dx=x*y,y(0)=2])</code></dt><dd><i>y</i> = 2<i>e</i><sup><i>x</i><sup>2</sup>/2</sup></dd></div>
-          </dl></div>
-          <div><h3>Series and vectors</h3><dl>
-            <div><dt><code>converge((x-2)^k/(k*3^k))</code></dt><dd>−1 ≤ <i>x</i> &lt; 5</dd></div>
-            <div><dt><code>cross([1,2,3],[4,5,6])</code></dt><dd>[−3, 6, −3]</dd></div>
-          </dl></div>
+          <div><h3>Algebra</h3><ul>
+            <li><math display="block"><mrow><msup><mi>x</mi><mn>3</mn></msup><mo>−</mo><mn>8</mn><mo>=</mo><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mn>2</mn><mi>x</mi><mo>+</mo><mn>4</mn><mo stretchy="false">)</mo></mrow></math><code>factor(x^3-8)</code></li>
+            <li><math display="block"><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>−</mo><mn>5</mn><mi>x</mi><mo>+</mo><mn>6</mn><mo>&gt;</mo><mn>0</mn><mo>⇒</mo><mi>x</mi><mo>&lt;</mo><mn>2</mn><mtext> or </mtext><mi>x</mi><mo>&gt;</mo><mn>3</mn></mrow></math><code>solve(x^2-5x+6&gt;0,x)</code></li>
+            <li><math display="block"><mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>=</mo><mn>5</mn><mo>,</mo><mspace width="0.278em" /><mi>x</mi><mo>−</mo><mi>y</mi><mo>=</mo><mn>1</mn><mo>⇒</mo><mi>x</mi><mo>=</mo><mn>3</mn><mo>,</mo><mspace width="0.278em" /><mi>y</mi><mo>=</mo><mn>2</mn></mrow></math><code>solve([x+y=5,x-y=1],[x,y])</code></li>
+          </ul></div>
+          <div><h3>Trigonometry</h3><ul>
+            <li><math display="block"><mrow><mi>cos</mi><mspace width=".17em"/><mfrac><mrow><mn>5</mn><mi>π</mi></mrow><mrow><mn>12</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><msqrt><mn>6</mn></msqrt></mrow><mrow><mn>4</mn></mrow></mfrac><mo>−</mo><mfrac><mrow><msqrt><mn>2</mn></msqrt></mrow><mrow><mn>4</mn></mrow></mfrac></mrow></math><code>cos(5pi/12)</code></li>
+            <li><math display="block"><mrow><msup><mi>sin</mi><mn>2</mn></msup><mspace width=".17em"/><mi>x</mi><mo>+</mo><msup><mi>cos</mi><mn>2</mn></msup><mspace width=".17em"/><mi>x</mi><mo>=</mo><mn>1</mn></mrow></math><code>simplify(sin(x)^2+cos(x)^2)</code></li>
+          </ul></div>
+          <div><h3>Calculus</h3><ul>
+            <li><math display="block"><mrow><mo>∫</mo><mi>x</mi><mspace width="0.167em" /><mi>sin</mi><mspace width=".17em"/><mi>x</mi><mspace width="0.167em" /><mi>d</mi><mi>x</mi><mo>=</mo><mi>sin</mi><mspace width=".17em"/><mi>x</mi><mo>−</mo><mi>x</mi><mspace width="0.167em" /><mi>cos</mi><mspace width=".17em"/><mi>x</mi><mo>+</mo><mi>C</mi></mrow></math><code>integrate(x*sin(x),x)</code></li>
+            <li><math display="block"><mrow><munder><mo movablelimits="false">lim</mo><mrow><mi>x</mi><mo>→</mo><mn>0</mn></mrow></munder><mfrac><mrow><mi>sin</mi><mspace width=".17em"/><mn>3</mn><mi>x</mi></mrow><mrow><mi>x</mi></mrow></mfrac><mo>=</mo><mn>3</mn></mrow></math><code>limit(sin(3x)/x,x,0)</code></li>
+            <li><math display="block"><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><mn>25</mn><mo>⇒</mo><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mo form="prefix">−</mo><mfrac><mrow><mi>x</mi></mrow><mrow><mi>y</mi></mrow></mfrac></mrow></math><code>diff(x^2+y^2=25,x,y)</code></li>
+            <li><math display="block"><mrow><msubsup><mo>∫</mo><mn>0</mn><mn>4</mn></msubsup><mi>π</mi><mi>x</mi><mspace width="0.167em" /><mi>d</mi><mi>x</mi><mo>=</mo><mn>8</mn><mi>π</mi></mrow></math><code>volume(sqrt(x),x,0,4)</code></li>
+          </ul></div>
+          <div><h3>Series</h3><ul>
+            <li><math display="block"><mrow><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo>∞</mo></mrow></munderover><mfrac><mrow><mn>1</mn></mrow><mrow><msup><mi>k</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mfrac><mrow><msup><mi>π</mi><mn>2</mn></msup></mrow><mrow><mn>6</mn></mrow></mfrac></mrow></math><code>sum(1/k^2,k,1,oo)</code></li>
+            <li><math display="block"><mrow><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><mrow><mo>∞</mo></mrow></munderover><mfrac><mrow><mo stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>2</mn><msup><mo stretchy="false">)</mo><mi>k</mi></msup></mrow><mrow><mi>k</mi><mspace width="0.167em" /><msup><mn>3</mn><mi>k</mi></msup></mrow></mfrac><mtext> converges for </mtext><mo form="prefix">−</mo><mn>1</mn><mo>≤</mo><mi>x</mi><mo>&lt;</mo><mn>5</mn></mrow></math><code>converge((x-2)^k/(k*3^k))</code></li>
+          </ul></div>
+          <div><h3>Differential equations</h3><ul>
+            <li><math display="block"><mrow><msup><mi>y</mi><mi>′</mi></msup><mo>=</mo><mn>2</mn><mi>y</mi><mo>⇒</mo><mi>y</mi><mo>=</mo><msub><mi>C</mi><mn>1</mn></msub><msup><mi>e</mi><mrow><mn>2</mn><mi>x</mi></mrow></msup></mrow></math><code>desolve(y'=2y,y)</code></li>
+            <li><math display="block"><mrow><mfrac><mrow><mi>d</mi><mi>y</mi></mrow><mrow><mi>d</mi><mi>x</mi></mrow></mfrac><mo>=</mo><mi>x</mi><mi>y</mi><mo>,</mo><mspace width="0.278em" /><mi>y</mi><mo stretchy="false">(</mo><mn>0</mn><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mo>⇒</mo><mi>y</mi><mo>=</mo><mn>2</mn><msup><mi>e</mi><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>&#x0002F;</mo><mn>2</mn></mrow></msup></mrow></math><code>desolve([dy/dx=x*y,y(0)=2])</code></li>
+          </ul></div>
+          <div><h3>Vectors</h3><ul>
+            <li><math display="block"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false">)</mo><mo>×</mo><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>6</mn><mo stretchy="false">)</mo><mo>=</mo><mo stretchy="false">(</mo><mo form="prefix">−</mo><mn>3</mn><mo>,</mo><mn>6</mn><mo>,</mo><mo form="prefix">−</mo><mn>3</mn><mo stretchy="false">)</mo></mrow></math><code>cross([1,2,3],[4,5,6])</code></li>
+            <li><math display="block"><mrow><mo stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false">)</mo><mo>·</mo><mo stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo>,</mo><mn>6</mn><mo stretchy="false">)</mo><mo>=</mo><mn>32</mn></mrow></math><code>dot([1,2,3],[4,5,6])</code></li>
+          </ul></div>
+          <div><h3>Numbers and chance</h3><ul>
+            <li><math display="block"><mrow><mn>360</mn><mo>=</mo><msup><mn>2</mn><mn>3</mn></msup><mo>·</mo><msup><mn>3</mn><mn>2</mn></msup><mo>·</mo><mn>5</mn></mrow></math><code>factor(360)</code></li>
+            <li><math display="block"><mrow><mo minsize="2.047em" maxsize="2.047em">(</mo><mfrac linethickness="0"><mrow><mn>10</mn></mrow><mrow><mn>3</mn></mrow></mfrac><mo minsize="2.047em" maxsize="2.047em">)</mo><mo>=</mo><mn>120</mn></mrow></math><code>nCr(10,3)</code></li>
+          </ul></div>
         </div>
       </section>
     </div>
@@ -181,7 +217,7 @@
   <footer>
     <p class="qed">Q. E. D.</p>
     <p><a href="#install">Install MicroCAS</a><a href="https://github.com/connerglover/micro-cas" target="_blank" rel="noreferrer">Source on GitHub</a><a href="licenses.html">Credits &amp; licenses</a></p>
-    <p>The figures are after Oliver Byrne’s Euclid of 1847. The installer is powered by <a href="https://github.com/adriweb/tilibs" target="_blank" rel="noreferrer">WebTILP</a>.</p>
+    <p>The figures are in the manner of Oliver Byrne’s Euclid of 1847. The installer is powered by <a href="https://github.com/adriweb/tilibs" target="_blank" rel="noreferrer">WebTILP</a>.</p>
   </footer>
 </body>
 </html>
