@@ -97,12 +97,12 @@ def fits(v, x):                                                 #@L 3
     m |= 1 if nd == 1 else 0
     for n in A.postorder(v):
         z = K.N[n]
-        if K.SIN <= z[0] <= K.TANH:
-            return m | 2
+        if K.SIN <= z[0] <= K.TANH or z[0] == K.ABS:
+            m |= 4 if z[0] == K.ABS else 2
         for j in range(2, len(z), 2) if z[0] == K.MUL else ():
             wz = K.N[z[j + 1]]
             if wz[0] == K.NUM and not wz[2] and wz[3] == 2:
-                return m | 2
+                m |= 2
     return m
 
 
@@ -149,7 +149,7 @@ def g_walk(args, ctx):                                          #@L 2
         raise K.CasError(R.M_NOSTEPS)
     ctx[P.X_MV], IN, NO, M = x, R.need('int'), R.need('norm'), R.MODS
     NB, DF, S, out, used, work = M['normb'], M['diff'], R.STEPS, [], [x], ['I', args[0], x, 0]
-    if args[3:] and R.HIST[R.FORMINDEX][4] & 4: work = []       # F_APPROX: a numeric value (sintd.g_approx)
+    if args[3:] and (R.HIST[R.FORMINDEX][4] & 4 or fits(args[0], x) & 4 and (yield R.need('parts').g_pieces(args, out))): work = []  # F_APPROX: a numeric value (sintd.g_approx)
     while work and len(S) <= MAXSTEPS and K.NN < MAXNODES:
         q, x, f, tag = work.pop(), work.pop(), work.pop(), work.pop()
         if tag == 'B':

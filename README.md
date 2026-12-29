@@ -24,7 +24,8 @@
 - Step-by-step working for derivatives, integrals, limits, equations and differential equations
 - Vectors: arithmetic, dot and cross product, norm, gradient, divergence and curl
 - Differential equations as written in class: `desolve([dp/dt=k(600-p),p(0)=200,p(2)=500])` finds `p` and `k` ([what to type](docs/notes/WORKSHEET-7.md))
-- Arc length and polar/parametric areas
+- Curve sketching: `analyze(x^3-3x)` gives the maxima, minima and inflection points, where the curve rises and falls, and its zeros
+- Area between curves with the working (`area(x^3,x,x,-1,1)`), volumes of revolution (`volume(sqrt(x),x,0,4)`), arc length and polar/parametric areas
 - Everyday functions such as `gcd`, `lcm`, `mod`, `nCr`, `nPr`, `min`, `max`, `round`, `re` and `im`
 - Substitution with `|`: `diff(x^3,x)|x=2` gives `12`
 - MathPrint 2D editor with fraction, root, integral, sum and limit templates

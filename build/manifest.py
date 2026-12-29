@@ -15,7 +15,7 @@ The numbers are provisional. The M0.5 memory gate sets FACTOR, PEAKB, LAZYMAX an
 
 # The release version (release.json and archive.json 'release'; the About screen in src/menu.py
 # repeats it, tests/test_release.py keeps the two equal). Tags are v<VERSION> (docs/HOSTING.md).
-VERSION = '1.3.1'
+VERSION = '1.4.0'
 
 # The entry program (DESIGN 0.6): the RAM launcher CAS (src/casevo.py), which the user runs
 # from the Python app; a program runs as ``from CAS import *``. No pack may share its name.
@@ -63,6 +63,7 @@ MODULES = (
     ('diff',      'CVDIFF',    'L',   165,       6),   # + implicit differentiation (dep, g_imp)
     ('grad',      'CVGRAD',    'L',   150,       5),   # vectors: list arithmetic, dot, cross, norm, grad, div, curl
     ('converge',  'CVCONV',    'L',   170,       7),   # convergence of a series (notes/T3.md)
+    ('analyze',   'CVCURVE',   'L',   150,       6),   # analyze(f,x): a curve sketch in words (notes/T3.md)
     ('euler',     'CVEULER',   'L',   199,       8),   # the growth of a term, Euler's method, the steps of both
     ('series',    'CVSER',     'L',   134,       4),
     ('seriesb',   'CVSERB',    'L',   139,       5),
@@ -100,6 +101,7 @@ MODULES = (
     ('sintb',     'CVSINTB',   'L',   200,       10),
     ('sintc',     'CVSINTC',   'L',   200,       10),
     ('sintd',     'CVSINTD',   'L',   130,       5),   # F(b)-F(a); partial-fraction unknowns; changed bounds, a numeric value
+    ('sparts',    'CVSPARTS',  'L',   60,        3),   # the pieces of an integral over abs(u)
     ('salg',      'CVSALG',    'L',   196,       8),   # + decimal input, the roots not allowed
     ('sexp',      'CVSEXP',    'L',   150,       6),   # equations with exponentials and logarithms
     ('slim',      'CVSLIM',    'L',   190,       8),   # limits
@@ -122,7 +124,7 @@ KEYS = {
     'int2': 'integ2', 'int2b': 'integ2b', 'int2c': 'integ2c', 'int2d': 'integ2d', 'int3': 'integ3', 'int3b': 'integ3b', 'int3c': 'integ3c',
     'def': 'defint', 'defb': 'defintb', 'defc': 'defintc', 'defd': 'defintd', 'sum': 'sums', 'sumb': 'sumsb', 'sumc': 'sumsc',
     'form': 'forms', 'cat': 'catalog', 'catb': 'catalogb',
-    'stepv': 'stepview', 'range': 'ineqb', 'real': 'number', 'imag': 'numberb', 'exp': 'sexp', 'inf': 'slim',
+    'stepv': 'stepview', 'range': 'ineqb', 'real': 'number', 'imag': 'numberb', 'exp': 'sexp', 'inf': 'slim', 'parts': 'sparts',
     'desolve': 'sode', 'join': 'sodeb', 'split': 'sodec', 'replace': 'sdiffb',
 }
 
@@ -227,6 +229,7 @@ PACKS = (
     ('CASSUM', ('sums', 'sumsb', 'sumsc'), 'family'),
     ('CASODE', ('ode', 'odeb', 'odec'), 'family'),
     ('CASODE2', ('ode2', 'ode2b', 'ode2c'), 'family'),  # loaded once the integrals are found
+    ('CASCRV', ('analyze',), 'family'),
     ('CASNUM', ('number', 'numberb'), 'family'),    # the everyday functions (docs/notes/EVERYDAY.md)
     ('CASMNU', ('catalog', 'menu', 'menub'), 'family'),
     # Step-by-step working (docs/notes/STEPS.md): one walk per pack (derivatives; integrals;
@@ -238,6 +241,7 @@ PACKS = (
     ('CASSTB', ('sintb',), 'family'),
     ('CASSTC', ('sintc',), 'family'),
     ('CASSTF', ('sintd',), 'family'),
+    ('CASSTP', ('sparts',), 'family'),
     ('CASSTA', ('salg',), 'family'),
     ('CASSTE', ('sexp',), 'family'),        # beside CASSTA: exponentials, limits
     ('CASSTL', ('slim',), 'family'),

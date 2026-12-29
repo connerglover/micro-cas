@@ -3177,6 +3177,8 @@ HINT = {'diff': 'diff(f,x,[n])', 'integrate': 'integrate(f,x,[a,b])',
 | `quo`, `rem` | | `quo(a,b,[x])`, `rem(a,b,[x])`: polynomial division | T2 |
 | `sum` | | `sum(f,k,a,b)` | T3 |
 | `riemann` | | `riemann(f,x,a,b,n,[left\|right\|mid\|trap])` | T3 |
+| `analyze` | | `analyze(f,[x])`: domain, zeros, maxima, minima, monotony, inflection points | T3 |
+| `area`, `volume` | | macros: `area(f,g,x,a,b)`, `volume(f,[g],x,a,b)` about the x axis | T3 |
 | `converge` | | `converge(f,[k])`: convergence of a series, or the interval of a power series | T3 |
 | `euler` | | `euler(f,x0,y0,h,n)`: Euler's method for `dy/dx=f(x,y)` | T3 |
 | `desolve` | `dsolve` | `desolve(eq or [eq,conds],[y])` | T3 |

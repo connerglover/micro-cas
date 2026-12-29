@@ -133,6 +133,9 @@ def g_approx(args, out):                                        #@L 2
 
 
 def g_ftc(args, out):                                           #@L 2
+    if R.STEPS[-1] == 'Add the pieces':             # all done (g_pieces)
+        yield True
+        return
     if not out:                                     # sint left the walk out
         yield g_approx(args, out)
         yield True
@@ -143,8 +146,8 @@ def g_ftc(args, out):                                           #@L 2
         r = yield R.scoped(R.MODS['int'].g_int(f, x, 1))
         if r is not None and r[1] == K.ZERO:
             F = yield R.scoped(NB.g_polish(r[0], x, True))
-            hi = yield R.scoped(NB.g_polish(NO.normal(A.subst(F, x, b)), x, True))
-            lo = yield R.scoped(NB.g_polish(NO.normal(A.subst(F, x, a)), x, True))
+            hi = yield R.scoped(NB.g_polish(NO.normal(A.subst(F, x, b))))
+            lo = yield R.scoped(NB.g_polish(NO.normal(A.subst(F, x, a))))
             if not (bad(hi) or bad(lo)):
                 Fb, Fa = SI.call('F', (b,)), SI.call('F', (a,))
                 n = yield g_bounds(args, out)
@@ -154,6 +157,6 @@ def g_ftc(args, out):                                           #@L 2
                 SI.add(out, 'Upper bound', Fb, hi)
                 SI.add(out, 'Lower bound', Fa, lo)
                 d = K.add_([hi, K.mul_(K.MONE, [(lo, K.ONE)])])
-                SI.add(out, '~' + str(4 + n), K.UNDEF, (yield R.scoped(NB.g_polish(NO.normal(d), x, True))))
+                SI.add(out, '~' + str(4 + n), K.UNDEF, (yield R.scoped(NB.g_polish(NO.normal(d)))))
     SI.add(out, 'Evaluate at the bounds', SI.call('integrate', args), K.UNDEF)
     yield True

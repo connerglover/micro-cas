@@ -136,7 +136,9 @@ TSLOT = 14
 NSLOT = 15
 # macros whose expansion depends on the argument count (R.MACROS entry with template None)
 AMAC = {'arclen': ('integrate(sqrt(1+diff(#1,#2)^2),#2,#3,#4)',
-                   'integrate(sqrt(diff(#1,#3)^2+diff(#2,#3)^2),#3,#4,#5)')}
+                   'integrate(sqrt(diff(#1,#3)^2+diff(#2,#3)^2),#3,#4,#5)'),
+        # turned about the x axis: discs, or washers between two curves
+        'volume': ('integrate(pi*(#1)^2,#2,#3,#4)', 'integrate(pi*abs((#1)^2-(#2)^2),#3,#4,#5)')}
 NOSES = {}          # VARS, FUNCS and MACROS when there is no session
 
 

@@ -73,6 +73,7 @@ NAMES = {'simplify(': 'Simplify', 'expand(': 'Expand', 'factor(': 'Factor', 'sol
          'diff(': 'Derivative', 'integrate(': 'Integral', 'limit(': 'Limit',
          'taylor(': 'Taylor Polynomial', 'sum(': 'Sum', 'riemann(': 'Riemann Sum',
          'desolve(': 'Differential Equation Solver', 'grad(': 'Gradient',
+         'analyze(': 'Analyze a Function', 'area(': 'Area Between Curves', 'volume(': 'Volume of Revolution',
          'converge(': 'Series Convergence', 'euler(': "Euler's Method", 'tangent(': 'Tangent Line', 'csquare(': 'Complete the Square',
          'quo(': 'Quotient of Polynomials', 'rem(': 'Remainder of Polynomials',
          'polararea(': 'Polar Area', 'paramarea(': 'Parametric Area', 'arclen(': 'Arc Length',
@@ -233,7 +234,7 @@ def test_menu_insertion_boxes_and_the_first_box(engine):
     by = dict((row[1], row) for row in engine.need('cat').CAT)
     want = {'simplify(': 'simplify()', 'factor(': 'factor()', 'solve(': 'solve(,)',
             'taylor(': 'taylor(,,)', 'riemann(': 'riemann(,,,,,)', 'desolve(': 'desolve(,)',
-            'converge(': 'converge(,)', 'euler(': 'euler(,,,,)', 'tangent(': 'tangent(,,)', 'csquare(': 'csquare()', 'quo(': 'quo(,)',
+            'analyze(': 'analyze()', 'area(': 'area(,,,,)', 'volume(': 'volume(,,,)', 'converge(': 'converge(,)', 'euler(': 'euler(,,,,)', 'tangent(': 'tangent(,,)', 'csquare(': 'csquare()', 'quo(': 'quo(,)',
             'grad(': 'grad()', 'polararea(': 'polararea(,,,)', 'paramarea(': 'paramarea(,,,,)',
             'arclen(': 'arclen(,,,)', 'purge(': 'purge()', 'sin(': 'sin()', 'ln(': 'ln()',
             'sign(': 'sign()', 'diff(': 'diff(,)', 'integrate(': 'integrate(,,,)',
@@ -305,6 +306,8 @@ def test_a_failed_line_stays_1d():
     ('riemann', 5, 6, '1 left 2 right 3 mid 4 trap'),
     ('desolve', 1, 2, 'Function, e.g. y (optional)'),
     ('euler', 0, 5, 'dy/dx = f(x,y) (required)'), ('euler', 4, 5, 'Number of steps (required)'),
+    ('analyze', 1, 2, 'Variable (optional)'), ('area', 1, 5, 'Curve g(x) (required)'),
+    ('volume', 1, 4, 'Variable (required)'), ('volume', 1, 5, 'Curve g(x) (required)'),
     ('converge', 1, 2, 'Index variable (optional)'),
     ('tangent', 0, 3, 'Curve f(x) (required)'),
     ('tangent', 2, 3, 'Point of contact a (required)'),
@@ -344,7 +347,7 @@ def test_every_argument_text_fits_the_hint_row():
             assert t and len(t) <= 31 and all(32 <= ord(c) < 127 for c in t), (entry, j, t)
             seen += 1
     assert seen > 70
-    assert U.ARGPH.endswith('|') and U.ARGPH.count('|') <= 81
+    assert U.ARGPH.endswith('|') and U.ARGPH.count('|') <= 82
 
 
 @pytest.mark.parametrize('before, text', [

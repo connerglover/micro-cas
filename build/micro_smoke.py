@@ -198,6 +198,9 @@ NEW_CASES = (
     ('euler(x-y,0,1,1/2,2)', '1/2', '{enter}{clear}'),      # the steps of the entry before
     ('integrate(abs(x^2-1),x,0,3)', '22/3', '{enter}{clear}'),
     ('limit(x*ln(x),x,0)', '0'),
+    ('analyze(x^3-3*x)', 'f(-1)=2,f(1)=-2'),
+    ('area(x^3,x,x,-1,1)', '1/2', '{enter}{clear}'),
+    ('volume(sqrt(x),x,0,4)', '8*pi', '{enter}{clear}'),
     ('2+3', '5', '{f2}{clear}'),
 )
 

@@ -44,12 +44,14 @@ CMDS = {
     'rem': ('tangent', 'g_piece', 2, 3, P.F_NOAUTO),
     'converge': ('converge', 'g_sum', 1, 2, P.F_NOAUTO),
     'euler': ('euler', 'g_diff', 5, 5, P.F_NOAUTO),
+    'analyze': ('analyze', 'g_form', 1, 2, P.F_SOLN),
 }
 ALIAS = {'int': 'integrate', 'd': 'diff', 'deriv': 'diff', 'lim': 'limit', 'series': 'taylor',
          'ratnormal': 'together', 'dsolve': 'desolve', 'gradient': 'grad'}
 MACROS = {'polararea': (4, 4, 'integrate((#1)^2/2,#2,#3,#4)'),
           'paramarea': (5, 5, 'integrate((#2)*diff(#1,#3),#3,#4,#5)'),
-          'arclen': (4, 5, None)}       # None: P.AMAC by argument count
+          'area': (5, 5, 'integrate(abs((#1)-(#2)),#3,#4,#5)'),
+          'arclen': (4, 5, None), 'volume': (4, 5, None)}       # None: P.AMAC by argument count
 # The hint-line signatures are UI data: ui.HINT (the UI shows them before the engine loads).
 
 # -- the loader tables (DESIGN 4.3, 18.4); the bundler rewrites DEV, PARTS, FAMILY, CLOSURE,
@@ -60,7 +62,7 @@ DEPS = {'norm': (),                     # poly, rules, ident and diff are parts 
         'int2b': ('norm', 'int2'),      # partial fractions call need('fact') themselves
         'lim': ('norm',),
         'def': ('norm',),               # integration, solve and limits are separate phases
-        'sum': ('norm',),
+        'sum': ('norm',), 'analyze': ('norm',),
         'ode': ('norm',), 'ode2': ('norm',),
         'menu': ()}             # sdiff, sint, salg, stepv (docs/notes/STEPS.md) need nothing
                                 # here: a walk loads norm and its command's families itself
@@ -76,7 +78,7 @@ DEV = {'cat': 'catalog',
  'factc': 'factorc',
  'factd': 'factord',
  'form': 'forms',
- 'grad': 'grad', 'converge': 'converge', 'euler': 'euler',
+ 'grad': 'grad', 'converge': 'converge', 'euler': 'euler', 'analyze': 'analyze',
  'ident': 'ident',
  'ineq': 'ineq', 'range': 'ineqb',
  'int': 'integ',
@@ -123,7 +125,7 @@ DEV = {'cat': 'catalog',
  'sint': 'sint',
  'sintb': 'sintb',
  'sintc': 'sintc',
- 'sintd': 'sintd',
+ 'sintd': 'sintd', 'parts': 'sparts',
  'desolve': 'sode', 'join': 'sodeb', 'split': 'sodec',   # keys that are names already
  'stepv': 'stepview',
  'tangent': 'tangent',
@@ -182,7 +184,7 @@ FAMILY = {'cat': 'menu', 'converge': 'grad', 'euler': 'grad',
  'sumc': 'sum',
  'tangent': 'sdiff', 'replace': 'sdiff'}
 CLOSURE = {'catb': ('catb',),
- 'def': ('norm', 'def'),
+ 'def': ('norm', 'def'), 'analyze': ('norm', 'analyze'),
  'fact': ('norm', 'fact'),
  'grad': ('grad',),
  'ineq': ('ineq',),
@@ -206,7 +208,7 @@ CLOSURE = {'catb': ('catb',),
  'sint': ('sint',),
  'sintb': ('sintb',),
  'sintc': ('sintc',),
- 'sintd': ('sintd',),
+ 'sintd': ('sintd',), 'parts': ('parts',),
  'desolve': ('desolve',),
  'stepv': ('stepv',),
  'sum': ('norm', 'sum')}
@@ -737,16 +739,16 @@ def last(job, code, tk, ks):                                    #@L 3
         fl = TARGET is not None and job[0] == 'eval'    # a stored result: the line would
         for t in tk:                                    # not repeat (=> x); an inequality,
             if t[1] == 'round' or type(t[1]) is float and f not in (
-                    'solve', 'limit', 'desolve', 'euler', 'converge') or (
+                    'solve', 'limit', 'desolve', 'euler', 'converge', 'analyze') or (
                     t[1] != '=' and t[1] in P.RELOPS):
                 fl = True           # or a decimal: the walk is exact, the answer not (x^2.5)
         if (f == 'diff' or f == 'integrate' or f == 'solve' or f == 'limit' or
-                f == 'desolve' and "'" * 2 not in LINE or f == 'euler' or f == 'converge') and not fl:
+                f == 'desolve' and "'" * 2 not in LINE or f in ('euler', 'converge', 'analyze')) and not fl:
             FLAGS |= F_STEPS
             if job[0] != 'eval':     # the last command gives way to its walk: '?' cannot
                 STEPS.append(f)      # be typed, and g_eval hands it the evaluated arguments
                 CMDS['?'] = ({'diff': 'sdiff', 'integrate': 'sint', 'desolve': f,
-                              'converge': 'euler', 'euler': f}.get(f, 'salg'), 'g_walk',
+                              'converge': 'euler', 'euler': f, 'analyze': f}.get(f, 'salg'), 'g_walk',
                              1, 7, P.F_NOAUTO)
                 code[i] = ('F', '?') + tuple(code[i][2:])
     if job[0] != 'eval' and not STEPS:

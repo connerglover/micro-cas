@@ -108,7 +108,7 @@ ARGPH = ('Argument|Angle|Expr. to simplify|Expr. to expand|Expr. or integer|Vari
          'Variable to delete|More variables|Base (empty: 10)|Radicand|Root index|'
          'Exponent|Expression|Numerator|Denominator|Vector, e.g. [1,2,3]|Integer|'
          'Number of items n|Number chosen k|Real number|Decimals (empty: 0)|Number, e.g. 3+4i|'
-         'Point of contact a|dy/dx = f(x,y)|Start x|Start y|Step size|Number of steps|')
+         'Point of contact a|dy/dx = f(x,y)|Start x|Start y|Step size|Number of steps|Curve g(x)|')
 # The choice boxes: command, argument index and the values that argument takes. Its ARGPH phrase
 # numbers them; the number keys pick one and nothing else can be typed there (choices, pick).
 CHOICE = {'riemann': (5, ('left', 'right', 'mid', 'trap')), 'limit': (3, ('+', '-'))}
